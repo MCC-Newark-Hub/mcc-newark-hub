@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Plus, Download, FileUp, Link2 } from "lucide-react";
 import { fill } from "@/i18n/strings";
-import { guestsCsv, GUEST_STATUSES, isAttendedStatus, statusCounts } from "@/lib/trumpets";
+import { guestsCsv, GUEST_STATUSES, isAttendedStatus, statusCounts, groupByInviter, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
 import { listGuests, createGuest, updateGuest, setStatus, deleteGuest } from "@/lib/trumpetsApi";
 import TrumpetGuestModal from "./TrumpetGuestModal";
 import TrumpetsSheetButton from "./TrumpetsSheetButton";
@@ -10,6 +10,9 @@ import TrumpetsShareModal from "./TrumpetsShareModal";
 import { downloadCsvFile } from "@/lib/csv";
 
 const byName = (a, b) => a.name.localeCompare(b.name, "pt");
+const ORDER_KEY = "mcc_tf_leader_order";
+const readOrder = () => { try { const v = localStorage.getItem(ORDER_KEY); return isListOrder(v) ? v : "name"; } catch { return "name"; } };
+const writeOrder = (v) => { try { localStorage.setItem(ORDER_KEY, v); } catch { /* private mode */ } };
 
 // The GA leader's own list: the only place guest names and phones appear (spec rev. 3). Add / edit / attendance /
 // delete, a full CSV for the leader, the image for the WhatsApp group (motivos + names + who invited) and a shareable
@@ -22,6 +25,7 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
   const [modal, setModal] = useState(null); // null | { guest?: Guest }
   const [importing, setImporting] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [order, setOrder] = useState(readOrder); // A–Z by default, or grouped by who invited
   const fail = (e) => notify(tt.errors[e?.message] || tt.errors.generic);
 
   useEffect(() => {
@@ -38,6 +42,7 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
   const inGa = (guests || []).filter((g) => g.gaId === ga?.id).sort(byName);
   const q = query.trim().toLowerCase();
   const rows = inGa.filter((g) => !q || g.name.toLowerCase().includes(q));
+  const pickOrder = (v) => { setOrder(v); writeOrder(v); };
 
   const replace = (g) => setGuests((prev) => (prev || []).map((x) => (x.id === g.id ? g : x)));
   const changed = () => onChanged?.();
@@ -70,6 +75,20 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
     deleteGuest(g.id).then(changed).catch(fail);
   };
 
+  const rowOf = (g) => (
+    <div key={g.id} className="tf-row">
+      <div style={{ minWidth: 0 }}>
+        <button type="button" className="tf-name" onClick={() => setModal({ guest: g })}>{g.name}</button>
+        <div className="tf-muted">{g.phone && <a href={`tel:${g.phone}`}>{g.phone}</a>}{g.phone && g.email ? " · " : ""}{g.email}</div>
+      </div>
+      <div className="tf-muted tf-hide">{memberName[g.invitedByMemberId] || "—"}</div>
+      <div className="tf-muted tf-hide" title={g.notes}>{g.notes}</div>
+      <select className={`tf-status tf-st-${g.status}`} aria-label={fill(tt.statusOf, { name: g.name })} value={g.status} onChange={(e) => pickStatus(g, e.target.value)}>
+        {GUEST_STATUSES.map((st) => <option key={st} value={st}>{tt.statuses[st]}</option>)}
+      </select>
+    </div>
+  );
+
   const csvLabels = { name: tt.name, phone: tt.phone, email: tt.email, invitedBy: tt.invitedBy, ga: tt.ga, status: tt.status, statuses: tt.statuses, attended: tt.attended, yes: tt.yes, no: tt.no };
 
   return (
@@ -99,6 +118,12 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <input type="search" placeholder={tt.search} value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: "1 1 160px" }} />
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700 }}>
+          {tt.listOrderLabel}
+          <select value={order} onChange={(e) => pickOrder(e.target.value)}>
+            {LIST_ORDERS.map((o) => <option key={o} value={o}>{tt.listOrders[o]}</option>)}
+          </select>
+        </label>
         <button className="btn btn-primary" onClick={() => setModal({})} style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <Plus size={16} /> {tt.add}
         </button>
@@ -128,21 +153,16 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
       ) : !rows.length ? (
         <div style={{ color: "var(--muted)", textAlign: "center", padding: 24 }}>{tt.empty}</div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {rows.map((g) => (
-            <div key={g.id} className="tf-row">
-              <div style={{ minWidth: 0 }}>
-                <button type="button" className="tf-name" onClick={() => setModal({ guest: g })}>{g.name}</button>
-                <div className="tf-muted">{g.phone && <a href={`tel:${g.phone}`}>{g.phone}</a>}{g.phone && g.email ? " · " : ""}{g.email}</div>
-              </div>
-              <div className="tf-muted tf-hide">{memberName[g.invitedByMemberId] || "—"}</div>
-              <div className="tf-muted tf-hide" title={g.notes}>{g.notes}</div>
-              <select className={`tf-status tf-st-${g.status}`} aria-label={fill(tt.statusOf, { name: g.name })} value={g.status} onChange={(e) => pickStatus(g, e.target.value)}>
-                {GUEST_STATUSES.map((st) => <option key={st} value={st}>{tt.statuses[st]}</option>)}
-              </select>
+        order === "name" ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>{rows.map(rowOf)}</div>
+        ) : (
+          groupByInviter(rows.map((g) => ({ ...g, invitedBy: memberName[g.invitedByMemberId] || "" })), order).map((grp) => (
+            <div key={grp.inviter || "-"} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <h4 style={{ margin: "6px 0 0", fontSize: 14, fontWeight: 800 }}>{grp.inviter || tt.sharedNoInviter} · {grp.guests.length}</h4>
+              {grp.guests.map(rowOf)}
             </div>
-          ))}
-        </div>
+          ))
+        )
       )}
 
       {importing && (

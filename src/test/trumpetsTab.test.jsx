@@ -102,6 +102,35 @@ describe("Trombetas e Festas tab", () => {
     expect(screen.queryByRole("button", { name: /Editar motivos/ })).toBeNull();
   });
 
+  it("GA leader list opens A–Z and can group by who invited, most → fewest, fewest → most or A–Z", async () => {
+    members.push({ id: "M2", name: "Bruno", church: "Newark, NJ - EUA" });
+    api.listGuests.mockResolvedValue([
+      rita,
+      { ...rita, id: "g2", name: "Zuleica" },
+      { ...rita, id: "g3", name: "Carla", invitedByMemberId: "M2" },
+      { ...rita, id: "g4", name: "Bete", invitedByMemberId: null },
+    ]);
+    try {
+      renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
+      await screen.findByText("Rita");
+      const names = () => [...document.querySelectorAll(".tf-row .tf-name")].map((b) => b.textContent);
+      const groups = () => screen.queryAllByRole("heading", { level: 4 }).map((h) => h.textContent);
+      const order = screen.getByRole("combobox", { name: "Ordenar" });
+      expect(order.value).toBe("name");
+      expect(names()).toEqual(["Bete", "Carla", "Rita", "Zuleica"]);
+      expect(groups()).toEqual([]);
+      fireEvent.change(order, { target: { value: "most" } });
+      expect(groups()).toEqual(["Ana · 2", "Bruno · 1", "Sem convidante informado · 1"]);
+      expect(names()).toEqual(["Rita", "Zuleica", "Carla", "Bete"]);
+      fireEvent.change(order, { target: { value: "least" } });
+      expect(groups()).toEqual(["Bruno · 1", "Ana · 2", "Sem convidante informado · 1"]);
+      fireEvent.change(order, { target: { value: "inviterAz" } });
+      expect(groups()).toEqual(["Ana · 2", "Bruno · 1", "Sem convidante informado · 1"]);
+    } finally {
+      members.pop();
+    }
+  });
+
   it("a GA leader with no GA gets the empty state and no API calls for lists", async () => {
     api.fetchSummary.mockResolvedValue({ invited: 0, attended: 0, pct: 0, goal: null, churches: [] });
     renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: [] });

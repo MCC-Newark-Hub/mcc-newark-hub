@@ -220,17 +220,27 @@ export function toSharedList(rows, { members = [], ga, year }) {
   return { year, ga: ga?.name || "", church: ga?.church || "", guests };
 }
 
-// The public list grouped by who invited: most guests first, then by name; guests without an inviter last.
-export function groupByInviter(guests) {
+// How a guest list is shown (leader list and the shared page): "name" = flat A–Z (the default); the others group by
+// who invited — most guests first, fewest first, or the inviters A–Z.
+export const LIST_ORDERS = ["name", "most", "least", "inviterAz"];
+export const isListOrder = (v) => LIST_ORDERS.includes(v);
+
+const byNamePt = (a, b) => String(a).localeCompare(String(b), "pt", { sensitivity: "base" });
+
+// Guests grouped by `invitedBy` (a name), guests A–Z inside each group; guests without an inviter always last.
+export function groupByInviter(guests, order = "most") {
   const map = new Map();
   for (const g of guests || []) {
     const k = g.invitedBy || "";
     if (!map.has(k)) map.set(k, []);
     map.get(k).push(g);
   }
+  const bySize = order === "least" ? (a, b) => a.guests.length - b.guests.length
+    : order === "inviterAz" ? () => 0
+    : (a, b) => b.guests.length - a.guests.length;
   return [...map.entries()]
-    .map(([inviter, list]) => ({ inviter, guests: list }))
-    .sort((a, b) => (!a.inviter) - (!b.inviter) || b.guests.length - a.guests.length || a.inviter.localeCompare(b.inviter, "pt"));
+    .map(([inviter, list]) => ({ inviter, guests: [...list].sort((a, b) => byNamePt(a.name, b.name)) }))
+    .sort((a, b) => (!a.inviter) - (!b.inviter) || bySize(a, b) || byNamePt(a.inviter, b.inviter));
 }
 
 // Search on the public list: by the guest's or the inviter's name, accents and case ignored.

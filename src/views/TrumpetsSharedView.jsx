@@ -4,11 +4,17 @@ import { Search } from "lucide-react";
 import ICMLogo from "@/components/ICMLogo";
 import { STRINGS, fill } from "@/i18n/strings";
 import { fetchSharedList } from "@/lib/trumpetsApi";
-import { groupByInviter, matchesShared, statusCounts } from "@/lib/trumpets";
+import { groupByInviter, matchesShared, statusCounts, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
 
 const REFRESH_MS = 60000;
 const VIEW_KEY = "mcc_tf_shared_view";
-const readView = () => { try { return localStorage.getItem(VIEW_KEY) === "inviter" ? "inviter" : "guest"; } catch { return "guest"; } };
+// "inviter" was the old saved value (one grouping, most first)
+const readView = () => {
+  try {
+    const v = localStorage.getItem(VIEW_KEY);
+    return v === "inviter" ? "most" : isListOrder(v) ? v : "name";
+  } catch { return "name"; }
+};
 const writeView = (v) => { try { localStorage.setItem(VIEW_KEY, v); } catch { /* private mode */ } };
 
 const CSS = `
@@ -24,9 +30,8 @@ const CSS = `
 .tsv-search{position:relative}
 .tsv-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .tsv-search input{width:100%;box-sizing:border-box;padding:12px 14px 12px 38px;font-size:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
-.tsv-seg{display:flex;background:var(--bg);border-radius:12px;padding:4px;gap:4px}
-.tsv-seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:700;color:var(--text-secondary);cursor:pointer}
-.tsv-seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tsv-order{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--text-secondary)}
+.tsv-order select{flex:1;min-height:44px;padding:8px 12px;font-size:16px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text)}
 .tsv-group{margin-bottom:18px}
 .tsv-group h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px;margin:0 0 6px;padding-bottom:6px;border-bottom:2px solid var(--border)}
 .tsv-group h2 span{font-family:'Montserrat',sans-serif;font-size:13px;color:var(--muted);white-space:nowrap}
@@ -46,7 +51,7 @@ const CSS = `
 `;
 
 // Public page of a GA's shareable link (/trombetas/:token, migration 057): the guest names, who invited each one and
-// their status — never phones or e-mails. A–Z (default) or grouped by inviter, with a search. Refreshes every minute and
+// their status — never phones or e-mails. A–Z (default) or grouped by inviter (most first, fewest first or A–Z), with a search. Refreshes every minute and
 // when the phone wakes up. Outside PublicLayout, so it stays open in maintenance mode.
 export default function TrumpetsSharedView({ lang, setLang }) {
   const { token } = useParams();
@@ -118,18 +123,20 @@ export default function TrumpetsSharedView({ lang, setLang }) {
                 <Search size={18} aria-hidden="true" />
                 <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tt.sharedSearchShort} aria-label={tt.sharedSearch} />
               </div>
-              <div className="tsv-seg" role="group" aria-label={tt.sharedViewLabel}>
-                <button type="button" aria-pressed={view === "guest"} onClick={() => pickView("guest")}>{tt.sharedByName}</button>
-                <button type="button" aria-pressed={view === "inviter"} onClick={() => pickView("inviter")}>{tt.sharedByInviter}</button>
-              </div>
+              <label className="tsv-order">
+                {tt.listOrderLabel}
+                <select value={view} onChange={(e) => pickView(e.target.value)}>
+                  {LIST_ORDERS.map((o) => <option key={o} value={o}>{tt.listOrders[o]}</option>)}
+                </select>
+              </label>
             </div>
 
             {!list.guests.length ? (
               <p className="tsv-note">{tt.empty}</p>
             ) : !shown.length ? (
               <p className="tsv-note">{tt.sharedNoMatch}</p>
-            ) : view === "inviter" ? (
-              groupByInviter(shown).map((grp) => (
+            ) : view !== "name" ? (
+              groupByInviter(shown, view).map((grp) => (
                 <section className="tsv-group" key={grp.inviter || "-"}>
                   <h2>{grp.inviter || tt.sharedNoInviter}<span>{fill(grp.guests.length === 1 ? tt.sharedOneGuest : tt.sharedNGuests, { n: grp.guests.length })}</span></h2>
                   <ul className="tsv-list">{grp.guests.map((g) => nameRow(g, false))}</ul>
