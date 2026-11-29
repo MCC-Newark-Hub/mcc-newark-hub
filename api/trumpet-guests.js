@@ -14,7 +14,8 @@
 //   POST { action: "delete",  id }                           → { ok: true }
 //   POST { action: "goals",   year }                         → { goals: [{ church, goal }] }
 //   POST { action: "setGoal", year, church, goal }           → { ok: true }   admin / pastor; goal 0 removes it
-//   POST { action: "stats",   year }                         → { stats }      admin / pastor
+//   POST { action: "stats",   year, church? }                → { stats }      admin / pastor (all, or one church) and
+//        Secretaria (their churches); stats.church / stats.churches say which church it shows and which it may pick
 //   POST { action: "summary", year }                         → { summary }    numbers church → GA → member
 //   POST { action: "edition", year }                         → { edition: { reasons, reasonsEn, selfOpen } }
 //   POST { action: "setEdition", year, reasons, reasonsEn }  → { ok: true }   admin / pastor
@@ -414,13 +415,13 @@ export default async function handler(req, res) {
       if (!year) return fail(400, "invalid_year");
       const scoped = gas.filter((x) => seen.has(x.id));
       const rows = scoped.length
-        ? await fetchAll(rest, `trumpet_guests?year=eq.${year}&ga_id=in.(${scoped.map((x) => x.id).join(",")})&pending=is.false&select=church,ga_id,invited_by_member_id,attended_at&order=ga_id,id`)
+        ? await fetchAll(rest, `trumpet_guests?year=eq.${year}&ga_id=in.(${scoped.map((x) => x.id).join(",")})&pending=is.false&select=church,ga_id,invited_by_member_id,attended_at,status&order=ga_id,id`)
         : [];
       const inviterIds = [...new Set(rows.map((r) => r.invited_by_member_id).filter(Boolean))];
       const members = inviterIds.length ? await fetchAll(rest, `members?id=in.(${inviterIds.join(",")})&select=id,name&order=id`) : [];
       const gr = scoped.length ? await rest(`trumpet_goals?year=eq.${year}&select=church,goal`) : { ok: true, data: [] };
       if (!gr.ok) throw new Error(`goals_read_failed:${gr.status}`);
-      const rowsOnly = rows.map(({ church, ga_id, invited_by_member_id, attended_at }) => ({ church, ga_id, invited_by_member_id, attended_at }));
+      const rowsOnly = rows.map(({ church, ga_id, invited_by_member_id, attended_at, status }) => ({ church, ga_id, invited_by_member_id, attended_at, status }));
       return res.status(200).json({ summary: buildSummary(rowsOnly, { gas: scoped, members, goals: gr.data || [] }) });
     }
 
@@ -488,17 +489,31 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    // The dashboard: admin / pastor (every church, optionally one) and the Secretaria (their churches only; with one
+    // church it opens on it). GA leaders don't get it: it names members across GAs.
     if (body.action === "stats") {
-      if (!canManagePanel(roles)) return fail(403, "forbidden");
+      const manager = canManagePanel(roles);
+      if (!manager && !roles.includes("clerk")) return fail(403, "forbidden");
       const year = yearOf(body.year);
       if (!year) return fail(400, "invalid_year");
-      const rows = await fetchAll(rest, `trumpet_guests?year=in.(${year},${year - 1})&pending=is.false&select=year,church,ga_id,invited_by_member_id,attended_at,status,created_at&order=created_at,id`);
+      const scoped = gas.filter((x) => seen.has(x.id));
+      if (!scoped.length) return fail(403, "forbidden");
+      const churches = [...new Set(scoped.map((x) => x.church).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+      let church = String(body.church || "").slice(0, 120);
+      if (church && !churches.includes(church)) return fail(403, "forbidden");
+      if (!church && !manager && churches.length === 1) church = churches[0];
+      const scope = `${manager ? "" : `&ga_id=in.(${scoped.map((x) => x.id).join(",")})`}${church ? `&church=eq.${encodeURIComponent(church)}` : ""}`;
+      const rows = await fetchAll(rest, `trumpet_guests?year=in.(${year},${year - 1})&pending=is.false${scope}&select=year,church,ga_id,invited_by_member_id,attended_at,status,created_at&order=created_at,id`);
       const inviterIds = [...new Set(rows.filter((r) => r.year === year).map((r) => r.invited_by_member_id).filter(Boolean))];
       const members = inviterIds.length ? await fetchAll(rest, `members?id=in.(${inviterIds.join(",")})&select=id,name&order=id`) : [];
       const gr = await rest(`trumpet_goals?year=eq.${year}&select=church,goal`);
       if (!gr.ok) throw new Error(`goals_read_failed:${gr.status}`);
-      const stats = buildStats(rows, { year, gas, members, goals: gr.data || [], today: todayNY() });
-      return res.status(200).json({ stats });
+      // the headline goal: the church's when one is picked, the overall one for admin / pastor, none otherwise
+      const allGoals = gr.data || [];
+      const headline = church ? allGoals.find((g) => g.church === church)?.goal : manager ? allGoals.find((g) => g.church === "")?.goal : null;
+      const goals = [...allGoals.filter((g) => g.church !== ""), ...(headline ? [{ church: "", goal: headline }] : [])];
+      const stats = buildStats(rows, { year, gas, members, goals, today: todayNY() });
+      return res.status(200).json({ stats: { ...stats, church, churches } });
     }
 
     if (body.action === "shareGet" || body.action === "shareCreate" || body.action === "shareRevoke") {

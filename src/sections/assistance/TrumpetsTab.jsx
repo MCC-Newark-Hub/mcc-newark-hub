@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { MonitorPlay, Copy } from "lucide-react";
+import { MonitorPlay, Copy, FileSpreadsheet } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import { useAppDataContext } from "@/context/AppDataContext";
-import { listGaIds, profileOf, canManagePanel } from "@/lib/trumpets";
+import { listGaIds, profileOf, canManagePanel, canSeeDashboard, reportCsv } from "@/lib/trumpets";
+import { downloadCsvFile } from "@/lib/csv";
 import { fetchSummary, getEdition, saveEdition, saveGoal, setSelfOpen, selfPageUrl } from "@/lib/trumpetsApi";
 import TrumpetsReasons from "./TrumpetsReasons";
 import TrumpetsDrill from "./TrumpetsDrill";
@@ -32,6 +33,7 @@ export default function TrumpetsTab({ lang }) {
   const { user, gas = [], members = [], notify = () => {} } = useAppDataContext() || {};
   const profile = useMemo(() => profileOf(user), [user]);
   const manager = canManagePanel(profile.roles);
+  const dashboard = canSeeDashboard(profile.roles); // panel + report: admin / pastor, and the Secretaria for their churches
   const staff = manager || profile.roles.includes("clerk");
   const myGas = useMemo(() => {
     const ids = new Set(listGaIds(profile, gas));
@@ -103,10 +105,17 @@ export default function TrumpetsTab({ lang }) {
             <label htmlFor="tf-goal" style={{ fontSize: 13, fontWeight: 600, marginLeft: 8 }}>{tt.goalOverall}</label>
             <input id="tf-goal" type="number" min={0} key={`${year}-${summary?.goal ?? ""}`} defaultValue={summary?.goal ?? ""} style={{ width: 100 }}
               onBlur={(e) => commitGoal(e.target.value)} title={tt.goalHint} />
-            <Link className="btn btn-ghost" to={`/assistance/trombetas/painel/${year}`} style={{ display: "flex", gap: 6, alignItems: "center", marginLeft: "auto" }}>
+          </>
+        )}
+        {dashboard && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginLeft: "auto" }}>
+            <button type="button" className="btn btn-ghost" disabled={!summary} onClick={() => downloadCsvFile(`trombetas_relatorio_${year}.csv`, reportCsv(summary, tt.report))} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <FileSpreadsheet size={16} /> {tt.report.button}
+            </button>
+            <Link className="btn btn-ghost" to={`/assistance/trombetas/painel/${year}`} style={{ display: "flex", gap: 6, alignItems: "center" }}>
               <MonitorPlay size={16} /> {tt.openPanel}
             </Link>
-          </>
+          </div>
         )}
       </div>
 

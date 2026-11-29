@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { AppDataContext } from "@/context/AppDataContext";
 
@@ -28,10 +28,28 @@ beforeEach(() => { vi.useFakeTimers({ shouldAdvanceTime: true }); fetchStats.moc
 afterEach(() => vi.useRealTimers());
 
 describe("T&F panel", () => {
-  it("is closed to clerks and GA leaders without calling the API", () => {
-    renderAs({ sysRoles: ["clerk"] });
-    expect(screen.getByText("O painel é só para pastores e administradores.")).toBeTruthy();
+  it("is closed to GA leaders without calling the API", () => {
+    renderAs({ sysRoles: ["ga_leader"] });
+    expect(screen.getByText("O painel é para pastores, administradores e Secretaria.")).toBeTruthy();
     expect(fetchStats).not.toHaveBeenCalled();
+  });
+
+  it("the Secretaria gets the panel of their church, named in the title, with no church picker", async () => {
+    fetchStats.mockResolvedValue({ ...STATS, church: "Newark, NJ - EUA", churches: ["Newark, NJ - EUA"] });
+    renderAs({ sysRoles: ["clerk"], church: "Newark" });
+    expect(await screen.findByText("Trombetas e Festas 2026 · Newark")).toBeTruthy();
+    expect(fetchStats).toHaveBeenCalledWith(2026, "");
+    expect(screen.queryByLabelText("Igreja")).toBeNull();
+  });
+
+  it("admin picks one church or all; the pick goes to the API and stays in the address", async () => {
+    fetchStats.mockImplementation(async (y, church) => ({ ...STATS, church, churches: ["Kearny, NJ - EUA", "Newark, NJ - EUA"] }));
+    renderAs({ sysRoles: ["admin"] });
+    const pick = await screen.findByLabelText("Igreja");
+    expect([...pick.options].map((o) => o.textContent)).toEqual(["Todas as igrejas", "Kearny", "Newark"]);
+    fireEvent.change(pick, { target: { value: "Kearny, NJ - EUA" } });
+    await waitFor(() => expect(fetchStats).toHaveBeenLastCalledWith(2026, "Kearny, NJ - EUA"));
+    expect(await screen.findByText("Trombetas e Festas 2026 · Kearny")).toBeTruthy();
   });
 
   it("shows totals, goal, year over year, rankings and per day for a pastor", async () => {
@@ -45,7 +63,7 @@ describe("T&F panel", () => {
     expect(screen.getByText("GA Central")).toBeTruthy();
     expect(screen.getByText("Ana Souza")).toBeTruthy();
     expect(screen.getAllByTestId("tf-day")).toHaveLength(2);
-    expect(fetchStats).toHaveBeenCalledWith(2026);
+    expect(fetchStats).toHaveBeenCalledWith(2026, "");
     expect(screen.getByText("Pela salvação")).toBeTruthy();
   });
 
@@ -59,7 +77,7 @@ describe("T&F panel", () => {
   it("uses the current year without a param", async () => {
     renderAs({ sysRoles: ["admin"] }, "/assistance/trombetas/painel");
     await screen.findByTestId("tf-invited");
-    expect(fetchStats).toHaveBeenCalledWith(new Date().getFullYear());
+    expect(fetchStats).toHaveBeenCalledWith(new Date().getFullYear(), "");
   });
 
   it("keeps the last numbers and says so when a refresh fails", async () => {

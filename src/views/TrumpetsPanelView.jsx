@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Maximize } from "lucide-react";
 import ICMLogo from "@/components/ICMLogo";
 import { STRINGS, fill } from "@/i18n/strings";
 import { useAppDataContext } from "@/context/AppDataContext";
-import { canManagePanel, profileOf, cityOf } from "@/lib/trumpets";
+import { canSeeDashboard, profileOf, cityOf } from "@/lib/trumpets";
 import { fetchStats, getEdition } from "@/lib/trumpetsApi";
 import ReasonsMarkdown from "@/components/ReasonsMarkdown";
 
@@ -66,15 +66,19 @@ function yoy(now, before) {
   return `${sign}${Math.abs(d)} (${sign}${pct}%)`;
 }
 
-// /assistance/trombetas/painel/:year? — Trombetas e Festas numbers for the big screen. Pastor / admin
-// only: it shows members' names (who invited the most). Refreshed every 20s from /api/trumpet-guests.
+// /assistance/trombetas/painel/:year?[?igreja=…] — Trombetas e Festas numbers for the big screen (the dashboard).
+// Pastor / admin see every church or pick one; the Secretaria sees only their churches (the server scopes it, and with
+// one church it opens on it). GA leaders don't get it: it names members across GAs. Refreshed every 20s.
 export default function TrumpetsPanelView({ lang = "pt" }) {
   const tt = STRINGS[lang === "en" ? "en" : "pt"].tf;
   const tp = tt.panel;
   const { year: param } = useParams();
   const year = /^\d{4}$/.test(param || "") ? Number(param) : new Date().getFullYear();
   const { user } = useAppDataContext() || {};
-  const allowed = canManagePanel(profileOf(user).roles);
+  const allowed = canSeeDashboard(profileOf(user).roles);
+  const [params, setParams] = useSearchParams();
+  const church = params.get("igreja") || "";
+  const pickChurch = (v) => setParams(v ? { igreja: v } : {}, { replace: true });
   const [state, setState] = useState({ status: "loading", data: null });
   const [reasons, setReasons] = useState("");
 
@@ -86,13 +90,13 @@ export default function TrumpetsPanelView({ lang = "pt" }) {
   useEffect(() => {
     if (!allowed) return;
     let off = false;
-    const run = () => fetchStats(year)
+    const run = () => fetchStats(year, church)
       .then((data) => !off && setState({ status: "ready", data }))
       .catch((e) => { console.error("trumpets stats:", e); if (!off) setState((s) => ({ status: s.data ? "stale" : "error", data: s.data })); });
     run();
     const t = setInterval(run, POLL_MS);
     return () => { off = true; clearInterval(t); };
-  }, [allowed, year]);
+  }, [allowed, year, church]);
 
   if (!allowed) return <div style={{ padding: 48, textAlign: "center", color: "var(--muted)" }}>{tp.noAccess}</div>;
 
@@ -108,8 +112,17 @@ export default function TrumpetsPanelView({ lang = "pt" }) {
       <div className="tp-card">
         <div className="tp-head">
           <ICMLogo height={48} />
-          <h1>{fill(tp.title, { year })}</h1>
-          <button className="btn btn-ghost" style={{ marginLeft: "auto" }} onClick={() => document.documentElement.requestFullscreen?.()} aria-label={tp.fullscreen}>
+          <h1>{fill(tp.title, { year })}{d?.church ? ` · ${cityOf(d.church)}` : ""}</h1>
+          {(d?.churches?.length || 0) > 1 && (
+            <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 700, marginLeft: "auto" }}>
+              {tp.church}
+              <select value={church} onChange={(e) => pickChurch(e.target.value)} style={{ minHeight: 40 }}>
+                <option value="">{tp.allChurches}</option>
+                {d.churches.map((c) => <option key={c} value={c}>{cityOf(c)}</option>)}
+              </select>
+            </label>
+          )}
+          <button className="btn btn-ghost" style={{ marginLeft: (d?.churches?.length || 0) > 1 ? 0 : "auto" }} onClick={() => document.documentElement.requestFullscreen?.()} aria-label={tp.fullscreen}>
             <Maximize size={18} />
           </button>
         </div>

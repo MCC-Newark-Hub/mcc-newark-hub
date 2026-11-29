@@ -148,13 +148,15 @@ export function devTrumpets(body) {
     case "setEdition":
       editions[year] = { ...editions[year], reasons: body.reasons || "", reasonsEn: body.reasonsEn || "" };
       return { ok: true };
-    case "stats":
-      return {
-        stats: buildStats(rows.filter((r) => (r.year === year || r.year === year - 1) && counted(r)), {
+    case "stats": {
+      const church = body.church || "";
+      const churches = [...new Set(INIT_GAS.map((g) => g.church))].sort();
+      const stats = buildStats(rows.filter((r) => (r.year === year || r.year === year - 1) && counted(r) && (!church || r.church === church)), {
           year, gas: INIT_GAS, members: INIT_MEMBERS, goals: goals.filter((g) => g.year === year),
           today: new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }),
-        }),
-      };
+        });
+      return { stats: { ...stats, church, churches } };
+    }
     case "shareGet": {
       const l = links.find((x) => x.year === year && x.ga_id === body.gaId);
       return { link: l ? { token: l.token, createdAt: l.created_at } : null };

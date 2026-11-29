@@ -54,7 +54,7 @@ Uses React Router v6. `<BrowserRouter>` in `src/main.jsx`; full route tree in `s
 | `/events` | EventsSection — routes to staff view by `user.sysRole` |
 | `/cms` | CMSSection — church/member management (Phase 4+) |
 | `/assistance` | AssistanceSection — Assistência/Care: Frequência (service census, staff) and Trombetas e Festas (GA leaders see only this tab and only their GAs' guest list; staff see numbers by igreja → GA → membro); visits and prayer requests to come |
-| `/assistance/trombetas/painel/:year?` | TrumpetsPanelView — Trombetas e Festas big-screen numbers; PIN-gated, admin / pastor only, outside HubShell |
+| `/assistance/trombetas/painel/:year?` (`?igreja=` picks one church) | TrumpetsPanelView — Trombetas e Festas dashboard for the big screen; PIN-gated, admin / pastor (every church, or one) and Secretaria (their churches only, scoped on the server), outside HubShell |
 | `/schedule` | ScheduleSection — door/flower rotations, prayer agenda (Phase 3+) |
 | `/worship` | WorshipSection — Culto Profético: Listas de louvores (lists, catalogue, history) and Grupos (responsible group per weekly service) |
 | `/apprentice` | ApprenticeSection — Projeto Aprendiz (TBD) |

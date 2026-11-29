@@ -20,6 +20,8 @@ export function profileOf(user) {
 }
 
 export const canManagePanel = (roles = []) => roles.includes("admin") || roles.includes("pastor");
+// The dashboard (panel) and the report: admin / pastor (every church) and the Secretaria (their churches).
+export const canSeeDashboard = (roles = []) => canManagePanel(roles) || roles.includes("clerk");
 
 // Whose guest LIST a profile may see and edit: only GA leaders, only their own GAs — never staff (spec rev. 3).
 export function listGaIds(profile, gas = []) {
@@ -193,7 +195,8 @@ export function buildStats(rows = [], { year, gas = [], members = [], goals = []
 
 const counts = (rows) => {
   const attended = rows.filter((r) => r.attended_at).length;
-  return { invited: rows.length, attended, pct: pctOf(attended, rows.length) };
+  const split = statusCounts(rows);
+  return { invited: rows.length, attended, pct: pctOf(attended, rows.length), confirmed: split.confirmed, inPerson: split.in_person, online: split.online };
 };
 const byInvited = (a, b) => b.invited - a.invited || byPt(a.name ?? a.church, b.name ?? b.church);
 
@@ -265,3 +268,20 @@ export const matchesShared = (g, query) => {
   const q = foldText(query).trim();
   return !q || foldText(g.name).includes(q) || foldText(g.invitedBy).includes(q);
 };
+
+// The Trombetas report (CSV, opens in Excel): one row for the total, then each church, GA and member (who invited) of a
+// buildSummary result, with the situations and the goal.
+export function reportCsv(summary, labels) {
+  const head = [labels.level, labels.church, labels.ga, labels.member, labels.invited, labels.confirmed, labels.inPerson, labels.online, labels.attended, labels.pct, labels.goal];
+  const line = (level, church, ga, member, n, goal) =>
+    [labels.levels[level], church, ga, member, n.invited, n.confirmed, n.inPerson, n.online, n.attended, n.pct, goal ?? ""];
+  const out = [line("all", "", "", "", summary, null)];
+  for (const c of summary.churches || []) {
+    out.push(line("church", cityOf(c.church), "", "", c, c.goal));
+    for (const g of c.gas) {
+      out.push(line("ga", cityOf(c.church), g.name, "", g, null));
+      for (const m of g.members) out.push(line("member", cityOf(c.church), g.name, m.name, m, null));
+    }
+  }
+  return [head, ...out].map((cols) => cols.map(q).join(",")).join("\n");
+}

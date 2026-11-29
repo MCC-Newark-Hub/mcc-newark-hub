@@ -196,10 +196,30 @@ describe("/api/trumpet-guests", () => {
 });
 
 describe("/api/trumpet-guests goals and stats", () => {
-  it("stats is for admin / pastor only", async () => {
+  it("stats (the dashboard) is for admin, pastor and the Secretaria — not for GA leaders", async () => {
     fakeDb();
-    expect((await call({ action: "stats", year: 2026 }, 4)).statusCode).toBe(403);
     expect((await call({ action: "stats", year: 2026 }, 2)).statusCode).toBe(403);
+    expect((await call({ action: "stats", year: 2026 }, 4)).statusCode).toBe(200);
+  });
+
+  it("the Secretaria's dashboard covers only their church's GAs and opens on it; admin may filter by church", async () => {
+    let calls = fakeDb();
+    const sec = await call({ action: "stats", year: 2026 }, 4);
+    expect(sec.body.stats).toMatchObject({ church: "Newark, NJ - EUA", churches: ["Newark, NJ - EUA"] });
+    let read = calls.find((c) => c.path.includes("year=in.("));
+    expect(read.path).toMatch(/ga_id=in\.\(GA1,GA2\)/);
+    expect(read.path).toMatch(/church=eq\.Newark, NJ - EUA/);
+    expect(await call({ action: "stats", year: 2026, church: "Kearny, NJ - EUA" }, 4)).toMatchObject({ statusCode: 403, body: { error: "forbidden" } });
+
+    calls = fakeDb();
+    const all = await call({ action: "stats", year: 2026 }, 1);
+    expect(all.body.stats).toMatchObject({ church: "", churches: ["Kearny, NJ - EUA", "Newark, NJ - EUA"], goal: 50 });
+    read = calls.find((c) => c.path.includes("year=in.("));
+    expect(read.path).not.toMatch(/ga_id=in|church=eq/);
+    calls = fakeDb();
+    const one = await call({ action: "stats", year: 2026, church: "Kearny, NJ - EUA" }, 6);
+    expect(one.body.stats.church).toBe("Kearny, NJ - EUA");
+    expect(calls.find((c) => c.path.includes("year=in.(")).path).toMatch(/church=eq\.Kearny, NJ - EUA/);
   });
 
   it("stats aggregates this year and last year, with names but no contacts", async () => {

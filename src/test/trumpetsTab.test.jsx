@@ -26,6 +26,8 @@ const api = vi.hoisted(() => ({
 }))
 vi.mock("@/lib/trumpetsApi", () => api);
 vi.mock("@/lib/exportElement", () => ({ exportImage: vi.fn(async () => {}) }));
+const csv = vi.hoisted(() => ({ downloadCsvFile: vi.fn() }));
+vi.mock("@/lib/csv", async (orig) => ({ ...(await orig()), downloadCsvFile: csv.downloadCsvFile }));
 
 import TrumpetsTab from "@/sections/assistance/TrumpetsTab";
 
@@ -61,6 +63,24 @@ beforeEach(() => {
 });
 
 describe("Trombetas e Festas tab", () => {
+  it("the Secretaria opens the dashboard and downloads the report of their scope; GA leaders get neither", async () => {
+    const { unmount } = renderAs({ name: "Sec", sysRoles: ["clerk"], church: "Newark" });
+    await screen.findByTestId("tf-children");
+    expect(screen.getByRole("link", { name: /Abrir painel/ }).getAttribute("href")).toMatch(/^\/assistance\/trombetas\/painel\/\d{4}$/);
+    fireEvent.click(screen.getByRole("button", { name: /Baixar relatório/ }));
+    expect(csv.downloadCsvFile).toHaveBeenCalledTimes(1);
+    const [file, text] = csv.downloadCsvFile.mock.calls[0];
+    expect(file).toMatch(/^trombetas_relatorio_\d{4}\.csv$/);
+    expect(text.split("\n")[0]).toMatch(/^"Nível","Igreja","GA","Membro","Convidados"/);
+    expect(text).toMatch(/"Membro","Newark","GA Central","Ana"/);
+    expect(screen.queryByLabelText("Meta geral")).toBeNull();
+    unmount();
+    renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
+    await screen.findByText("Rita");
+    expect(screen.queryByRole("button", { name: /Baixar relatório/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Abrir painel/ })).toBeNull();
+  });
+
   it("shows the motivos to everyone", async () => {
     renderAs({ name: "Sec", sysRoles: ["clerk"], church: "Newark" });
     expect(await screen.findByText("Pela salvação")).toBeTruthy();
