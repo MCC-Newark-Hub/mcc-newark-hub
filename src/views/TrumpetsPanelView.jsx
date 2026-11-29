@@ -5,8 +5,7 @@ import ICMLogo from "@/components/ICMLogo";
 import { STRINGS, fill } from "@/i18n/strings";
 import { useAppDataContext } from "@/context/AppDataContext";
 import { canSeeDashboard, profileOf, cityOf } from "@/lib/trumpets";
-import { fetchStats, getEdition } from "@/lib/trumpetsApi";
-import ReasonsMarkdown from "@/components/ReasonsMarkdown";
+import { fetchStats } from "@/lib/trumpetsApi";
 
 const POLL_MS = 20000;
 
@@ -80,12 +79,6 @@ export default function TrumpetsPanelView({ lang = "pt" }) {
   const church = params.get("igreja") || "";
   const pickChurch = (v) => setParams(v ? { igreja: v } : {}, { replace: true });
   const [state, setState] = useState({ status: "loading", data: null });
-  const [reasons, setReasons] = useState("");
-
-  useEffect(() => {
-    if (!allowed) return;
-    getEdition(year).then((e) => setReasons((lang === "en" && e.reasonsEn) || e.reasons || "")).catch(() => {});
-  }, [allowed, year, lang]);
 
   useEffect(() => {
     if (!allowed) return;
@@ -126,13 +119,6 @@ export default function TrumpetsPanelView({ lang = "pt" }) {
             <Maximize size={18} />
           </button>
         </div>
-
-        {reasons.trim() && (
-          <div className="tp-panel">
-            <h2>{tt.reasons}</h2>
-            <ReasonsMarkdown reasons={reasons.split("\n")} color="var(--text)" headingColor="var(--text)" fontSize={18} />
-          </div>
-        )}
 
         {state.status === "error" && <div role="alert" style={{ color: "var(--danger)", fontWeight: 700 }}>{tp.error}</div>}
 

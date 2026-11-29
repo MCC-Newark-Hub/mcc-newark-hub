@@ -64,7 +64,8 @@ describe("T&F panel", () => {
     expect(screen.getByText("Ana Souza")).toBeTruthy();
     expect(screen.getAllByTestId("tf-day")).toHaveLength(2);
     expect(fetchStats).toHaveBeenCalledWith(2026, "");
-    expect(screen.getByText("Pela salvação")).toBeTruthy();
+    expect(screen.queryByText("Pela salvação")).toBeNull();
+    expect(getEdition).not.toHaveBeenCalled();
   });
 
   it("refreshes every 20 seconds", async () => {
