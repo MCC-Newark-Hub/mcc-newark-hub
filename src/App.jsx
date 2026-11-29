@@ -54,6 +54,7 @@ import PublicStatsView from "@/views/PublicStatsView";
 import TrumpetsPanelView from "@/views/TrumpetsPanelView";
 import TrumpetsSharedView from "@/views/TrumpetsSharedView";
 import TrumpetsSelfAddView from "@/views/TrumpetsSelfAddView";
+import TrumpetsReasonsView from "@/views/TrumpetsReasonsView";
 import PrayerPublicView from "@/views/PrayerPublicView";
 
 export default function App() {
@@ -254,6 +255,9 @@ export default function App() {
               {/* Public: the Trombetas members' page (members send their guests to the GA leader, who confirms them) and a GA's
                   guest list opened from the leader's shareable link (names only) — outside PublicLayout so they stay open in
                   maintenance mode. The static /convidar route wins over /:token. */}
+              {["/trombetas/motivos", "/trumpets/reasons"].map((p) => (
+                <Route key={p} path={p} element={<TrumpetsReasonsView lang={lang} setLang={setLang} />} />
+              ))}
               {["/trombetas/convidar", "/trumpets/invite"].map((p) => (
                 <Route key={p} path={p} element={<TrumpetsSelfAddView lang={lang} setLang={setLang} />} />
               ))}

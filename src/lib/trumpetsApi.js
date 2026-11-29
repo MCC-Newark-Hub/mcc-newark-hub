@@ -63,4 +63,6 @@ export const submitSelfGuests = async (memberId, guests) => {
 export const listSelfGuests = async (memberId) => (await call({ action: "selfGuests", memberId })).guests || [];
 // presence: "in_person" | "online" | null (undo). Waits for the GA leader.
 export const reportSelfPresence = async (memberId, id, presence) => { await call({ action: "selfReport", memberId, id, presence }); };
+// The year's motivos for their public page (/trombetas/motivos), no sign-in → { year, reasons, reasonsEn }
+export const fetchPublicReasons = async () => (await call({ action: "reasons" })).reasons;
 export const selfPageUrl = () => `${window.location.origin}/trombetas/convidar`;

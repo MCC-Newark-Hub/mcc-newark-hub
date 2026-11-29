@@ -168,6 +168,15 @@ describe("members' page (no sign-in)", () => {
   });
 });
 
+describe("public motivos page", () => {
+  it("gives this year's motivos with no sign-in, open or closed", async () => {
+    const calls = fakeDb({ open: false });
+    const res = await pub({ action: "reasons" });
+    expect(res).toMatchObject({ statusCode: 200, body: { reasons: { year: YEAR, reasons: "Orar", reasonsEn: "Pray" } } });
+    expect(calls.find((c) => c.path.startsWith("trumpet_editions?")).path).toMatch(new RegExp(`year=eq\\.${YEAR}&select=reasons,reasons_en$`));
+  });
+});
+
 describe("presence reported by the member", () => {
   const OTHER = { ...CONFIRMED, id: "77777777-7777-7777-7777-777777777777", name: "Outro", invited_by_member_id: "L1" };
   const CAME = { ...CONFIRMED, id: "88888888-8888-8888-8888-888888888888", name: "Veio", status: "zoom", attended_at: "t" };

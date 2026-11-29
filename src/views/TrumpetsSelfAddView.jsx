@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Plus, Trash2, CheckCircle2, BookOpen } from "lucide-react";
 import ICMLogo from "@/components/ICMLogo";
-import ReasonsMarkdown from "@/components/ReasonsMarkdown";
 import { STRINGS, fill } from "@/i18n/strings";
 import { cityOf, SELF_MAX, isAttendedStatus } from "@/lib/trumpets";
 import { fetchSelfInfo, searchSelfMembers, pickSelfMember, submitSelfGuests, listSelfGuests, reportSelfPresence } from "@/lib/trumpetsApi";
@@ -148,7 +148,11 @@ export default function TrumpetsSelfAddView({ lang, setLang }) {
 
         {info?.open && (
           <>
-            {reasons && <div className="tsa-box"><ReasonsMarkdown reasons={reasons.split("\n")} color="var(--text)" headingColor="var(--text)" fontSize={14} /></div>}
+            {reasons && (
+              <Link to="/trombetas/motivos" className="btn btn-ghost" style={{ display: "flex", gap: 6, alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
+                <BookOpen size={16} /> {s.seeReasons}
+              </Link>
+            )}
 
             {!pick && (
               <div className="tsa-box">

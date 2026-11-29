@@ -27,6 +27,8 @@
 //   POST { action: "presence", id, accept }                  → { guest }   GA leader: a presence the member reported is
 //        confirmed (it becomes the status, attended stamped) or ignored
 //   POST { action: "setSelfOpen", year, open }               → { ok: true }   admin / pastor: the members' page on / off
+//   POST { action: "reasons" }                               → { reasons: { year, reasons, reasonsEn } }  NO sign-in:
+//        the motivos page (/trombetas/motivos)
 //   NO sign-in, the members' page (/trombetas/convidar, migration 059) — only while it is open for the current year:
 //   POST { action: "selfInfo" }                              → { info: { open, year, churches, reasons, reasonsEn } }
 //   POST { action: "selfSearch", church, q }                 → { members: [{ id, name }] }   3+ letters, at most 10
@@ -103,6 +105,15 @@ export default async function handler(req, res) {
       const inviterIds = [...new Set(rows.map((r) => r.invited_by_member_id).filter(Boolean))];
       const members = inviterIds.length ? await fetchAll(rest, `members?id=in.(${inviterIds.join(",")})&select=id,name&order=id`) : [];
       return res.status(200).json({ list: toSharedList(rows, { members, ga: ga.data?.[0], year: link.year }) });
+    }
+
+    // The year's motivos for their public page (/trombetas/motivos): no sign-in, open or closed.
+    if (body.action === "reasons") {
+      const year = thisYear();
+      const r = await rest(`trumpet_editions?year=eq.${year}&select=reasons,reasons_en`);
+      if (!r.ok) throw new Error(`edition_read_failed:${r.status}`);
+      const e = r.data?.[0] || {};
+      return res.status(200).json({ reasons: { year, reasons: e.reasons || "", reasonsEn: e.reasons_en || "" } });
     }
 
     if (["selfInfo", "selfSearch", "selfPick", "selfSubmit", "selfGuests", "selfReport"].includes(body.action)) {
