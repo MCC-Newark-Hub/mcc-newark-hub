@@ -3,8 +3,8 @@ import { Plus, Trash2, CheckCircle2 } from "lucide-react";
 import ICMLogo from "@/components/ICMLogo";
 import ReasonsMarkdown from "@/components/ReasonsMarkdown";
 import { STRINGS, fill } from "@/i18n/strings";
-import { cityOf, SELF_MAX } from "@/lib/trumpets";
-import { fetchSelfInfo, searchSelfMembers, pickSelfMember, submitSelfGuests } from "@/lib/trumpetsApi";
+import { cityOf, SELF_MAX, isAttendedStatus } from "@/lib/trumpets";
+import { fetchSelfInfo, searchSelfMembers, pickSelfMember, submitSelfGuests, listSelfGuests, reportSelfPresence } from "@/lib/trumpetsApi";
 
 const CHURCH_KEY = "mcc_tf_self_church";
 const readText = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
@@ -35,6 +35,12 @@ const CSS = `
 .tsa-note{text-align:center;color:var(--muted);font-size:15px;padding:24px 0}
 .tsa-done{text-align:center;padding:12px 0}
 .tsa-done svg{color:var(--ok-fg,#1f6b3a)}
+.tsa-came{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border)}
+.tsa-came:last-child{border-bottom:0}
+.tsa-came-name{font-weight:700;font-size:16px}
+.tsa-came-note{font-size:13px;color:var(--text-secondary)}
+.tsa-came-badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--ok-bg);color:var(--ok-fg)}
+.tsa-came-btn{min-height:44px}
 .tsa-foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
 `;
 
@@ -56,6 +62,7 @@ export default function TrumpetsSelfAddView({ lang, setLang }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(null); // { added, skipped }
+  const [mine, setMine] = useState([]); // the member's own guests, to report who came
   const searchSeq = useRef(0);
 
   useEffect(() => {
@@ -70,6 +77,16 @@ export default function TrumpetsSelfAddView({ lang, setLang }) {
     searchSelfMembers(church, text).then((list) => { if (seq === searchSeq.current) setMatches(list); }).catch(() => {});
   }, [church, query]);
 
+  const loadMine = (memberId) => listSelfGuests(memberId).then(setMine).catch(() => {});
+  // presence waits for the GA leader; null undoes it
+  const report = (g, presence) => {
+    setMine((prev) => prev.map((x) => (x.id === g.id ? { ...x, reported: presence } : x)));
+    reportSelfPresence(pick.member.id, g.id, presence).catch((e) => {
+      setMine((prev) => prev.map((x) => (x.id === g.id ? g : x)));
+      setError(s.errors[e.message] || t.errors[e.message] || t.errors.generic);
+    });
+  };
+
   const churches = info?.churches || [];
   const churchValue = churches.includes(church) ? church : "";
   const pickChurch = (v) => { setChurch(v); writeText(CHURCH_KEY, v); setQuery(""); setMatches([]); setPick(null); setError(""); };
@@ -78,12 +95,14 @@ export default function TrumpetsSelfAddView({ lang, setLang }) {
     setQuery("");
     setMatches([]);
     try {
-      setPick(await pickSelfMember(m.id));
+      const p = await pickSelfMember(m.id);
+      setPick(p);
+      loadMine(p.member.id);
     } catch (e) {
       setError(s.errors[e.message] || t.errors[e.message] || t.errors.generic);
     }
   };
-  const notMe = () => { setPick(null); setRows([EMPTY_ROW()]); setDone(null); setError(""); };
+  const notMe = () => { setPick(null); setMine([]); setRows([EMPTY_ROW()]); setDone(null); setError(""); };
   const setRow = (i, k) => (e) => setRows((prev) => prev.map((r, j) => (j === i ? { ...r, [k]: e.target.value } : r)));
 
   const send = async () => {
@@ -96,6 +115,7 @@ export default function TrumpetsSelfAddView({ lang, setLang }) {
     setError("");
     try {
       setDone(await submitSelfGuests(pick.member.id, filled));
+      loadMine(pick.member.id);
     } catch (e) {
       const msg = s.errors[e.message] || t.errors[e.message] || t.errors.generic;
       setError(Number.isInteger(e.row) ? fill(s.lineError, { n: lineOf(filled[e.row]) + 1, msg }) : msg);
@@ -164,6 +184,34 @@ export default function TrumpetsSelfAddView({ lang, setLang }) {
             )}
 
             {error && <div role="alert" className="tsa-alert">{error}</div>}
+
+            {pick && !!mine.length && (
+              <section className="tsa-box" aria-labelledby="tsa-came-h">
+                <h2 id="tsa-came-h" className="tsa-label" style={{ fontSize: 15, margin: "0 0 4px" }}>{s.cameTitle}</h2>
+                <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 4 }}>{fill(s.cameHint, { leader })}</div>
+                {mine.map((g) => (
+                  <div className="tsa-came" key={g.id}>
+                    <span className="tsa-came-name">{g.name}</span>
+                    {g.pending ? (
+                      <span className="tsa-came-note">{s.waitingInvite}</span>
+                    ) : isAttendedStatus(g.status) ? (
+                      <span className="tsa-came-badge">{t.statuses[g.status]}</span>
+                    ) : g.reported ? (
+                      <span className="tsa-came-note">
+                        {fill(s.reportedAs, { status: t.statuses[g.reported] })}{" "}
+                        <button type="button" className="btn btn-ghost btn-sm" aria-label={fill(s.undoOf, { name: g.name })} onClick={() => report(g, null)}>{s.undo}</button>
+                      </span>
+                    ) : (
+                      <span style={{ display: "flex", gap: 6 }}>
+                        {["in_person", "online"].map((p) => (
+                          <button key={p} type="button" className="btn btn-ghost btn-sm tsa-came-btn" aria-label={`${g.name}: ${t.statuses[p]}`} onClick={() => report(g, p)}>{t.statuses[p]}</button>
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </section>
+            )}
 
             {pick && !done && (
               <div className="tsa-box">

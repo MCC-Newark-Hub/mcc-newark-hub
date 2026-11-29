@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   cityOf, profileOf, listGaIds, summaryGaIds, buildSummary, canManagePanel, toGuest, cleanGuestInput,
-  totalsByGa, sumTotals, guestsCsv, dayOf, buildStats,
+  totalsByGa, sumTotals, guestsCsv, dayOf, buildStats, reportCsv,
 } from "@/lib/trumpets";
 import { isShareToken, toSharedList, groupByInviter, matchesShared, statusOf, statusCounts, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
+import { MAIN_STATUSES, ONLINE_VIA, mainStatusOf, isAttendedStatus, isOnlineStatus, isPresenceReport } from "@/lib/trumpets";
 
 const GAS = [
   { id: "GA1", name: "GA Central", church: "Newark, NJ - EUA" },
@@ -102,7 +103,7 @@ describe("guestsCsv", () => {
 describe("toGuest", () => {
   it("maps snake_case to camelCase", () => {
     expect(toGuest({ id: "u1", year: 2026, church: "N", ga_id: "GA1", name: "R", phone: null, email: null, invited_by_member_id: null, attended_at: null, notes: null, created_at: "c", updated_at: "u" }))
-      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", pending: false, notes: "", createdAt: "c", updatedAt: "u" });
+      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", pending: false, reported: null, notes: "", createdAt: "c", updatedAt: "u" });
   });
 });
 
@@ -141,6 +142,34 @@ describe("dayOf / buildStats", () => {
   });
 });
 
+describe("report", () => {
+  const rows = [
+    { church: "Newark, NJ - EUA", ga_id: "GA1", invited_by_member_id: "M1", status: "in_person", attended_at: "t" },
+    { church: "Newark, NJ - EUA", ga_id: "GA1", invited_by_member_id: "M1", status: "youtube", attended_at: "t" },
+    { church: "Newark, NJ - EUA", ga_id: "GA1", invited_by_member_id: "M1", status: "confirmed", attended_at: null },
+    { church: "Newark, NJ - EUA", ga_id: "GA1", invited_by_member_id: null, status: "invited", attended_at: null },
+  ];
+  const summary = () => buildSummary(rows, { gas: [{ id: "GA1", name: "GA Central", church: "Newark, NJ - EUA" }], members: [{ id: "M1", name: "Ana" }], goals: [{ church: "Newark, NJ - EUA", goal: 10 }] });
+
+  it("the summary counts each situation at every level", () => {
+    const s = summary();
+    expect(s).toMatchObject({ invited: 4, confirmed: 1, inPerson: 1, online: 1, attended: 2 });
+    expect(s.churches[0].gas[0].members[0]).toMatchObject({ name: "Ana", invited: 3, confirmed: 1, inPerson: 1, online: 1 });
+  });
+
+  it("the CSV has one row per church, GA and member, with the situations and the goal", () => {
+    const labels = { level: "Nível", church: "Igreja", ga: "GA", member: "Membro", invited: "Convidados", confirmed: "Confirmados", inPerson: "Presencial", online: "Online", attended: "Presentes", pct: "% presença", goal: "Meta", levels: { all: "Total", church: "Igreja", ga: "GA", member: "Membro" }, noInviter: "Sem convidante" };
+    const lines = reportCsv(summary(), labels).split("\n");
+    expect(lines[0]).toBe('"Nível","Igreja","GA","Membro","Convidados","Confirmados","Presencial","Online","Presentes","% presença","Meta"');
+    expect(lines.slice(1)).toEqual([
+      '"Total","","","","4","1","1","1","2","50",""',
+      '"Igreja","Newark","","","4","1","1","1","2","50","10"',
+      '"GA","Newark","GA Central","","4","1","1","1","2","50",""',
+      '"Membro","Newark","GA Central","Ana","3","1","1","1","2","67",""',
+    ]);
+  });
+});
+
 describe("buildSummary", () => {
   const rows = [
     { church: "Newark, NJ - EUA", ga_id: "GA1", invited_by_member_id: "M1", attended_at: "t" },
@@ -154,7 +183,7 @@ describe("buildSummary", () => {
     expect(s.churches.map((c) => [c.church, c.invited, c.goal])).toEqual([["Newark, NJ - EUA", 3, null], ["Kearny, NJ - EUA", 1, 4]]);
     const newark = s.churches[0];
     expect(newark.gas.map((g) => [g.gaId, g.invited, g.attended])).toEqual([["GA1", 3, 1], ["GA2", 0, 0]]);
-    expect(newark.gas[0].members).toEqual([{ memberId: "M1", name: "Ana", invited: 2, attended: 1, pct: 50 }]);
+    expect(newark.gas[0].members).toEqual([{ memberId: "M1", name: "Ana", invited: 2, attended: 1, pct: 50, confirmed: 0, inPerson: 1, online: 0 }]);
   });
   it("no rows: zeros, no goal", () => {
     const e = buildSummary([], { gas: [GAS[0]], members: [], goals: [] });
@@ -217,7 +246,25 @@ describe("guest status", () => {
 
   it("counts each status and the attended split", () => {
     const rows = ["invited", "confirmed", "confirmed", "in_person", "zoom", "youtube", "youtube"].map((status) => ({ status }));
-    expect(statusCounts(rows)).toEqual({ invited: 1, confirmed: 2, in_person: 1, zoom: 1, youtube: 2, online: 3, attended: 4 });
+    expect(statusCounts(rows)).toEqual({ invited: 1, confirmed: 2, in_person: 1, zoom: 1, youtube: 2, online: 3, attended: 4, onlineUnknown: 0 });
+  });
+
+  it("online without a known channel is its own status; Zoom and YouTube are online too", () => {
+    expect(MAIN_STATUSES).toEqual(["invited", "confirmed", "in_person", "online"]);
+    expect(ONLINE_VIA).toEqual(["online", "zoom", "youtube"]);
+    expect(["invited", "confirmed", "in_person", "online", "zoom", "youtube"].map(mainStatusOf)).toEqual(["invited", "confirmed", "in_person", "online", "online", "online"]);
+    expect(isAttendedStatus("online") && isOnlineStatus("online") && isOnlineStatus("youtube")).toBe(true);
+    expect(isOnlineStatus("in_person")).toBe(false);
+    expect(statusOf({ status: "online" })).toBe("online");
+    const rows = ["online", "zoom", "in_person"].map((status) => ({ status }));
+    expect(statusCounts(rows)).toMatchObject({ online: 2, onlineUnknown: 1, zoom: 1, in_person: 1, attended: 3 });
+  });
+
+  it("a member may report only in person or online", () => {
+    expect(["in_person", "online"].every(isPresenceReport)).toBe(true);
+    expect(["zoom", "confirmed", "", null].some(isPresenceReport)).toBe(false);
+    expect(toGuest({ id: "u", status: "invited", reported_status: "online" }).reported).toBe("online");
+    expect(toGuest({ id: "u", status: "invited" }).reported).toBe(null);
   });
 
   it("the panel stats split attended into in person and online", () => {

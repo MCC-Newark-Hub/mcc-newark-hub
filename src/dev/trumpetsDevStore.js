@@ -1,7 +1,7 @@
 // `npm run dev` has no serverless functions: an in-memory stand-in for api/trumpet-guests.js,
 // seeded from the dev directory. No scope checks (the tab already filters by scope). Dev only.
 import { INIT_GAS, INIT_MEMBERS } from "@/dev/seeds";
-import { toGuest, cleanGuestInput, buildStats, buildSummary, guestKey, toSharedList, isGuestStatus, isAttendedStatus, foldText, SELF_MAX } from "@/lib/trumpets";
+import { toGuest, cleanGuestInput, buildStats, buildSummary, guestKey, toSharedList, isGuestStatus, isAttendedStatus, foldText, SELF_MAX, isPresenceReport, statusOf } from "@/lib/trumpets";
 
 const rows = [];
 const goals = [];
@@ -56,6 +56,7 @@ export function devTrumpets(body) {
       if (!isGuestStatus(body.status)) err("invalid_status");
       row.attended_at = isAttendedStatus(body.status) ? row.attended_at || now() : null;
       row.status = body.status;
+      row.reported_status = null;
       return { guest: toGuest(row) };
     }
     case "delete":
@@ -96,6 +97,30 @@ export function devTrumpets(body) {
       const { m, ga } = memberGa(body.memberId);
       return { pick: { member: { id: m.id, name: m.name }, ga: { id: ga.id, name: ga.name }, leader: INIT_MEMBERS.find((x) => x.id === ga.leaderId)?.name || null } };
     }
+    case "selfGuests": {
+      const y = thisYear();
+      if (!editions[y]?.selfOpen) err("self_closed");
+      const { m, ga } = memberGa(body.memberId);
+      return { guests: rows.filter((r) => r.year === y && r.ga_id === ga.id && r.invited_by_member_id === m.id).map((r) => ({ id: r.id, name: r.name, status: statusOf(r), reported: r.reported_status || null, pending: !!r.pending })) };
+    }
+    case "selfReport": {
+      const y = thisYear();
+      if (!editions[y]?.selfOpen) err("self_closed");
+      const { m } = memberGa(body.memberId);
+      const r = rows.find((x) => x.id === body.id && x.invited_by_member_id === m.id) || err("not_found");
+      if (body.presence !== null && !isPresenceReport(body.presence)) err("invalid_presence");
+      if (r.pending) err("not_confirmed");
+      if (isAttendedStatus(statusOf(r))) err("already_present");
+      r.reported_status = body.presence;
+      return { ok: true };
+    }
+    case "presence": {
+      const r = find(body.id);
+      if (!isPresenceReport(r.reported_status)) err("not_reported");
+      if (body.accept) Object.assign(r, { status: r.reported_status, attended_at: r.attended_at || now() });
+      r.reported_status = null;
+      return { guest: toGuest(r) };
+    }
     case "selfSubmit": {
       const y = thisYear();
       if (!editions[y]?.selfOpen) err("self_closed");
@@ -123,13 +148,15 @@ export function devTrumpets(body) {
     case "setEdition":
       editions[year] = { ...editions[year], reasons: body.reasons || "", reasonsEn: body.reasonsEn || "" };
       return { ok: true };
-    case "stats":
-      return {
-        stats: buildStats(rows.filter((r) => (r.year === year || r.year === year - 1) && counted(r)), {
+    case "stats": {
+      const church = body.church || "";
+      const churches = [...new Set(INIT_GAS.map((g) => g.church))].sort();
+      const stats = buildStats(rows.filter((r) => (r.year === year || r.year === year - 1) && counted(r) && (!church || r.church === church)), {
           year, gas: INIT_GAS, members: INIT_MEMBERS, goals: goals.filter((g) => g.year === year),
           today: new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }),
-        }),
-      };
+        });
+      return { stats: { ...stats, church, churches } };
+    }
     case "shareGet": {
       const l = links.find((x) => x.year === year && x.ga_id === body.gaId);
       return { link: l ? { token: l.token, createdAt: l.created_at } : null };

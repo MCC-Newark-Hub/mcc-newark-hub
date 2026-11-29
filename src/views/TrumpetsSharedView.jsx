@@ -43,9 +43,9 @@ const CSS = `
 .tsv-st{display:inline-flex;align-items:center;flex-shrink:0;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
 .tsv-st.confirmed{background:#dbeafe;color:#1e40af}
 .tsv-st.in_person{background:var(--ok-bg);color:var(--ok-fg)}
-.tsv-st.zoom,.tsv-st.youtube{background:#fef3c7;color:#92400e}
+.tsv-st.online,.tsv-st.zoom,.tsv-st.youtube{background:#fef3c7;color:#92400e}
 [data-theme="dark"] .tsv-st.confirmed{background:#0a2e4a;color:#7db8e8}
-[data-theme="dark"] .tsv-st.zoom,[data-theme="dark"] .tsv-st.youtube{background:#2e1e04;color:#fbbf24}
+[data-theme="dark"] .tsv-st.online,[data-theme="dark"] .tsv-st.zoom,[data-theme="dark"] .tsv-st.youtube{background:#2e1e04;color:#fbbf24}
 .tsv-note{text-align:center;color:var(--muted);font-size:14px;padding:28px 0}
 .tsv-foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
 `;

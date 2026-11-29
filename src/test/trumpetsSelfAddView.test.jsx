@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const api = vi.hoisted(() => ({
@@ -7,6 +7,8 @@ const api = vi.hoisted(() => ({
   searchSelfMembers: vi.fn(),
   pickSelfMember: vi.fn(),
   submitSelfGuests: vi.fn(),
+  listSelfGuests: vi.fn(),
+  reportSelfPresence: vi.fn(),
 }));
 vi.mock("@/lib/trumpetsApi", () => api);
 
@@ -35,6 +37,8 @@ beforeEach(() => {
   api.searchSelfMembers.mockResolvedValue([{ id: "M1", name: "Ana Souza" }]);
   api.pickSelfMember.mockResolvedValue(PICK);
   api.submitSelfGuests.mockResolvedValue({ added: 2, skipped: 0 });
+  api.listSelfGuests.mockResolvedValue([]);
+  api.reportSelfPresence.mockResolvedValue();
 });
 
 describe("Trombetas members' page", () => {
@@ -90,6 +94,36 @@ describe("Trombetas members' page", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Ana Souza" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/não está ligado a um GA/);
     expect(screen.queryByLabelText("Nome do convidado 1")).toBeNull();
+  });
+
+  it("lists the member's own guests to report who came: in person or online, waiting for the leader; can undo", async () => {
+    api.listSelfGuests.mockResolvedValue([
+      { id: "a", name: "Rita", status: "confirmed", reported: null, pending: false },
+      { id: "b", name: "Bia", status: "invited", reported: "online", pending: false },
+      { id: "c", name: "Caio", status: "zoom", reported: null, pending: false },
+      { id: "d", name: "Duda", status: "invited", reported: null, pending: true },
+    ]);
+    await pickAna();
+    const box = await screen.findByRole("region", { name: "Quem participou?" });
+    expect(api.listSelfGuests).toHaveBeenCalledWith("M1");
+    expect(within(box).getByText("Online · Zoom")).toBeTruthy();
+    expect(within(box).getByText(/Informado: Online/)).toBeTruthy();
+    expect(within(box).getByText(/aguardando o líder confirmar o convite/)).toBeTruthy();
+    fireEvent.click(within(box).getByRole("button", { name: "Rita: Presencial" }));
+    await waitFor(() => expect(api.reportSelfPresence).toHaveBeenCalledWith("M1", "a", "in_person"));
+    expect(within(box).getAllByText(/Informado: Presencial/).length).toBe(1);
+    fireEvent.click(within(box).getByRole("button", { name: "Desfazer Bia" }));
+    await waitFor(() => expect(api.reportSelfPresence).toHaveBeenCalledWith("M1", "b", null));
+    expect(within(box).getByRole("button", { name: "Bia: Online" })).toBeTruthy();
+    expect(within(box).queryByRole("button", { name: /Caio:|Duda:/ })).toBeNull();
+  });
+
+  it("after sending new guests the list of who came is loaded again", async () => {
+    await pickAna();
+    fireEvent.change(screen.getByLabelText("Nome do convidado 1"), { target: { value: "Nova" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enviar convidados" }));
+    await screen.findByText(/2 convidados enviados/);
+    expect(api.listSelfGuests).toHaveBeenCalledTimes(2);
   });
 
   it("asks for at least one name before sending", async () => {

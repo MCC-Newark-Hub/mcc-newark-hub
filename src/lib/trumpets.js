@@ -20,6 +20,8 @@ export function profileOf(user) {
 }
 
 export const canManagePanel = (roles = []) => roles.includes("admin") || roles.includes("pastor");
+// The dashboard (panel) and the report: admin / pastor (every church) and the Secretaria (their churches).
+export const canSeeDashboard = (roles = []) => canManagePanel(roles) || roles.includes("clerk");
 
 // Whose guest LIST a profile may see and edit: only GA leaders, only their own GAs — never staff (spec rev. 3).
 export function listGaIds(profile, gas = []) {
@@ -41,22 +43,31 @@ export function summaryGaIds(profile, gas = []) {
   return gas.map((g) => g.id).filter((id) => ids.has(id));
 }
 
-// ---- Guest status (migration 058) ------------------------------------------------------------------------------------
-// invited (the start) → confirmed → in_person / zoom / youtube. The last three count as attended (attended_at is set).
-export const GUEST_STATUSES = ["invited", "confirmed", "in_person", "zoom", "youtube"];
-const ATTENDED = new Set(["in_person", "zoom", "youtube"]);
-const ONLINE = new Set(["zoom", "youtube"]);
+// ---- Guest status (migrations 058, 060) ------------------------------------------------------------------------------
+// invited (the start) → confirmed → in_person / online. Online is "online" when the channel isn't known, or zoom /
+// youtube when it is. in_person and the three online ones count as attended (attended_at is set).
+export const GUEST_STATUSES = ["invited", "confirmed", "in_person", "online", "zoom", "youtube"];
+// What the leader picks first; when it is online, a second picker says how (ONLINE_VIA, "online" = not known).
+export const MAIN_STATUSES = ["invited", "confirmed", "in_person", "online"];
+export const ONLINE_VIA = ["online", "zoom", "youtube"];
+const ATTENDED = new Set(["in_person", "online", "zoom", "youtube"]);
+const ONLINE = new Set(ONLINE_VIA);
 export const isAttendedStatus = (s) => ATTENDED.has(s);
 export const isOnlineStatus = (s) => ONLINE.has(s);
 export const isGuestStatus = (s) => GUEST_STATUSES.includes(s);
+export const mainStatusOf = (s) => (isOnlineStatus(s) ? "online" : s);
+// What a member may report on the members' page; the GA leader confirms it (migration 060).
+export const isPresenceReport = (s) => s === "in_person" || s === "online";
 // A row (snake_case) or a guest (camelCase); rows saved before 058 have no status: present → in_person.
 export const statusOf = (r) => (isGuestStatus(r?.status) ? r.status : r?.attended_at || r?.attendedAt ? "in_person" : "invited");
 
-// How many guests in each status, plus the attended split (in person vs online).
+// How many guests in each status, plus the attended split (in person vs online). `online` is every online guest;
+// `onlineUnknown` the ones whose channel isn't known (status "online").
 export function statusCounts(rows = []) {
   const by = Object.fromEntries(GUEST_STATUSES.map((s) => [s, 0]));
   for (const r of rows) by[statusOf(r)] += 1;
-  return { ...by, online: by.zoom + by.youtube, attended: by.in_person + by.zoom + by.youtube };
+  const online = by.online + by.zoom + by.youtube;
+  return { ...by, onlineUnknown: by.online, online, attended: by.in_person + online };
 }
 
 export function toGuest(r) {
@@ -72,6 +83,7 @@ export function toGuest(r) {
     attendedAt: r.attended_at || null,
     status: statusOf(r),
     pending: !!r.pending,
+    reported: isPresenceReport(r.reported_status) ? r.reported_status : null,
     notes: r.notes || "",
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -183,7 +195,8 @@ export function buildStats(rows = [], { year, gas = [], members = [], goals = []
 
 const counts = (rows) => {
   const attended = rows.filter((r) => r.attended_at).length;
-  return { invited: rows.length, attended, pct: pctOf(attended, rows.length) };
+  const split = statusCounts(rows);
+  return { invited: rows.length, attended, pct: pctOf(attended, rows.length), confirmed: split.confirmed, inPerson: split.in_person, online: split.online };
 };
 const byInvited = (a, b) => b.invited - a.invited || byPt(a.name ?? a.church, b.name ?? b.church);
 
@@ -255,3 +268,20 @@ export const matchesShared = (g, query) => {
   const q = foldText(query).trim();
   return !q || foldText(g.name).includes(q) || foldText(g.invitedBy).includes(q);
 };
+
+// The Trombetas report (CSV, opens in Excel): one row for the total, then each church, GA and member (who invited) of a
+// buildSummary result, with the situations and the goal.
+export function reportCsv(summary, labels) {
+  const head = [labels.level, labels.church, labels.ga, labels.member, labels.invited, labels.confirmed, labels.inPerson, labels.online, labels.attended, labels.pct, labels.goal];
+  const line = (level, church, ga, member, n, goal) =>
+    [labels.levels[level], church, ga, member, n.invited, n.confirmed, n.inPerson, n.online, n.attended, n.pct, goal ?? ""];
+  const out = [line("all", "", "", "", summary, null)];
+  for (const c of summary.churches || []) {
+    out.push(line("church", cityOf(c.church), "", "", c, c.goal));
+    for (const g of c.gas) {
+      out.push(line("ga", cityOf(c.church), g.name, "", g, null));
+      for (const m of g.members) out.push(line("member", cityOf(c.church), g.name, m.name, m, null));
+    }
+  }
+  return [head, ...out].map((cols) => cols.map(q).join(",")).join("\n");
+}
