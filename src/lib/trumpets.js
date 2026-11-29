@@ -71,6 +71,7 @@ export function toGuest(r) {
     invitedByMemberId: r.invited_by_member_id || null,
     attendedAt: r.attended_at || null,
     status: statusOf(r),
+    pending: !!r.pending,
     notes: r.notes || "",
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -99,6 +100,12 @@ export const guestKey = (name, phone) => `${foldText(name)}|${String(phone || ""
 
 // Most guests one import may send (the server enforces it too).
 export const IMPORT_MAX = 500;
+
+// The members' page (/trombetas/convidar, migration 059): guests one send may carry, guests one member may have waiting
+// for the leader, and guests one device may send in 24 h.
+export const SELF_MAX = 10;
+export const SELF_PENDING_MAX = 40;
+export const SELF_KEY_DAY_MAX = 60;
 
 export function sumTotals(guests = []) {
   const invited = guests.length;

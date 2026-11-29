@@ -43,6 +43,7 @@ Uses React Router v6. `<BrowserRouter>` in `src/main.jsx`; full route tree in `s
 | `/portaria/:month?` (alias `/door-schedule`) | DoorPublicView — published door-duty month calendar (`YYYY-MM`); outside `PublicLayout` |
 | `/events/painel/:eventId?` (old links `/painel`, `/dashboard` redirect here) | PublicStatsView — numbers-only registration dashboard for the big screen (RPC `event_public_stats`, migration 041); outside `PublicLayout` |
 | `/frequencia` (alias `/attendance`) | CensusPublicView — service census: pick church + own name (RPC `census_member_search`), record today's service (RPC `census_save`, migration 045); outside `PublicLayout` |
+| `/trombetas/convidar` (alias `/trumpets/invite`) | TrumpetsSelfAddView — Trombetas members' page: pick church + own name (`census_member_search`), see GA and leader, send guests; they wait as pending ("A confirmar") until the GA leader confirms. Only while pastor / admin open it for the year (`trumpet_editions.self_open`); `api/trumpet-guests.js` actions `self*`, migration 059; outside `PublicLayout` |
 | `/trombetas/:token` (alias `/trumpets/:token`) | TrumpetsSharedView — a GA's Trombetas guest list from the leader's "Link para o grupo": names, who invited, who came (no phones or e-mails); `api/trumpet-guests.js` action `shared`, migration 057; outside `PublicLayout` |
 
 **PIN-gated routes** (wrapped in `AuthGate` → `HubShell`):

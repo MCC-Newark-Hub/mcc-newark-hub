@@ -14,7 +14,11 @@ async function call(body) {
     return devTrumpets(body);
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `http_${res.status}`);
+  if (!res.ok) {
+    const e = new Error(data.error || `http_${res.status}`);
+    if (Number.isInteger(data.row)) e.row = data.row; // which line of a batch was refused
+    throw e;
+  }
   return data;
 }
 
@@ -27,11 +31,13 @@ export const importGuests = async (year, guests) => {
 export const updateGuest = async (id, input) => (await call({ action: "update", id, ...input })).guest;
 export const setStatus = async (id, status) => (await call({ action: "status", id, status })).guest;
 export const deleteGuest = async (id) => { await call({ action: "delete", id }); };
+// A guest sent from the members' page waits as pending: the GA leader confirms (→ the guest) or discards it.
+export const reviewGuest = async (id, accept) => (await call({ action: "review", id, accept })).guest || null;
 export const listGoals = async (year) => (await call({ action: "goals", year })).goals || [];
 export const saveGoal = async (year, church, goal) => { await call({ action: "setGoal", year, church, goal }); };
 export const fetchStats = async (year) => (await call({ action: "stats", year })).stats;
 export const fetchSummary = async (year) => (await call({ action: "summary", year })).summary;
-export const getEdition = async (year) => (await call({ action: "edition", year })).edition || { reasons: "", reasonsEn: "" };
+export const getEdition = async (year) => (await call({ action: "edition", year })).edition || { reasons: "", reasonsEn: "", selfOpen: false };
 export const saveEdition = async (year, { reasons, reasonsEn }) => { await call({ action: "setEdition", year, reasons: reasons || "", reasonsEn: reasonsEn || "" }); };
 
 // Shareable link to a GA's list (migration 057).
@@ -41,3 +47,14 @@ export const revokeShareLink = async (year, gaId) => { await call({ action: "sha
 // Public page: no sign-in. → { year, ga, church, guests: [{ name, invitedBy, attended }] }
 export const fetchSharedList = async (token) => (await call({ action: "shared", token })).list;
 export const shareUrl = (token) => `${window.location.origin}/trombetas/${token}`;
+
+// Members' page (/trombetas/convidar, migration 059): no sign-in, only while pastor / admin have it open.
+export const setSelfOpen = async (year, open) => { await call({ action: "setSelfOpen", year, open }); };
+export const fetchSelfInfo = async () => (await call({ action: "selfInfo" })).info;
+export const searchSelfMembers = async (church, q) => (await call({ action: "selfSearch", church, q })).members || [];
+export const pickSelfMember = async (memberId) => (await call({ action: "selfPick", memberId })).pick;
+export const submitSelfGuests = async (memberId, guests) => {
+  const r = await call({ action: "selfSubmit", memberId, guests });
+  return { added: r.added || 0, skipped: r.skipped || 0 };
+};
+export const selfPageUrl = () => `${window.location.origin}/trombetas/convidar`;

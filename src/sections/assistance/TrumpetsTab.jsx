@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { MonitorPlay } from "lucide-react";
+import { MonitorPlay, Copy } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import { useAppDataContext } from "@/context/AppDataContext";
 import { listGaIds, profileOf, canManagePanel } from "@/lib/trumpets";
-import { fetchSummary, getEdition, saveEdition, saveGoal } from "@/lib/trumpetsApi";
+import { fetchSummary, getEdition, saveEdition, saveGoal, setSelfOpen, selfPageUrl } from "@/lib/trumpetsApi";
 import TrumpetsReasons from "./TrumpetsReasons";
 import TrumpetsDrill from "./TrumpetsDrill";
 import TrumpetsLeaderList from "./TrumpetsLeaderList";
@@ -42,9 +42,9 @@ export default function TrumpetsTab({ lang }) {
   const [loaded, setLoaded] = useState({ year: null, data: null });
   const summary = loaded.year === year ? loaded.data : null;
   const setSummary = (fn) => setLoaded((l) => ({ ...l, data: fn(l.data) }));
-  const [editionOf, setEditionOf] = useState({ year: null, data: { reasons: "", reasonsEn: "" } });
+  const [editionOf, setEditionOf] = useState({ year: null, data: { reasons: "", reasonsEn: "", selfOpen: false } });
   // a late answer for another year never shows (or gets saved) under this one
-  const edition = editionOf.year === year ? editionOf.data : { reasons: "", reasonsEn: "" };
+  const edition = editionOf.year === year ? editionOf.data : { reasons: "", reasonsEn: "", selfOpen: false };
   const [loadFailed, setLoadFailed] = useState(false);
   const noAccess = !staff && !myGas.length;
 
@@ -71,7 +71,19 @@ export default function TrumpetsTab({ lang }) {
 
   const saveReasons = async (draft) => {
     await saveEdition(year, draft);
-    setEditionOf({ year, data: draft });
+    setEditionOf({ year, data: { ...edition, ...draft } });
+  };
+
+  // The members' page (/trombetas/convidar) works for the current year only, so the switch shows only on it.
+  const toggleSelf = (open) => {
+    setEditionOf({ year, data: { ...edition, selfOpen: open } });
+    setSelfOpen(year, open).catch((e) => {
+      setEditionOf({ year, data: { ...edition, selfOpen: !open } });
+      notify(tt.errors[e.message] || tt.errors.generic);
+    });
+  };
+  const copySelfLink = () => {
+    navigator.clipboard?.writeText(selfPageUrl()).then(() => notify(tt.selfCopied), () => {});
   };
 
   const myGaIds = myGas.map((g) => g.id);
@@ -97,6 +109,24 @@ export default function TrumpetsTab({ lang }) {
           </>
         )}
       </div>
+
+      {manager && year === thisYear() && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: "12px 16px" }}>
+          <label style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 14, fontWeight: 700 }}>
+            <input type="checkbox" checked={!!edition.selfOpen} onChange={(e) => toggleSelf(e.target.checked)} style={{ width: 20, height: 20 }} />
+            {tt.selfSwitch}
+          </label>
+          <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{edition.selfOpen ? tt.selfOnHint : tt.selfOffHint}</div>
+          {edition.selfOpen && (
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <code style={{ fontSize: 13, overflowWrap: "anywhere" }}>{selfPageUrl()}</code>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={copySelfLink} style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <Copy size={14} /> {tt.selfCopy}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       <TrumpetsReasons tt={tt} lang={lang} year={year} edition={edition} canEdit={manager} onSave={saveReasons} />
 

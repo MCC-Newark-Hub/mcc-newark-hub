@@ -102,7 +102,7 @@ describe("guestsCsv", () => {
 describe("toGuest", () => {
   it("maps snake_case to camelCase", () => {
     expect(toGuest({ id: "u1", year: 2026, church: "N", ga_id: "GA1", name: "R", phone: null, email: null, invited_by_member_id: null, attended_at: null, notes: null, created_at: "c", updated_at: "u" }))
-      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", notes: "", createdAt: "c", updatedAt: "u" });
+      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", pending: false, notes: "", createdAt: "c", updatedAt: "u" });
   });
 });
 

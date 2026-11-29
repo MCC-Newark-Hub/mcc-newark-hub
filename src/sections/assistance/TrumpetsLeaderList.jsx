@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Plus, Download, FileUp, Link2 } from "lucide-react";
 import { fill } from "@/i18n/strings";
 import { guestsCsv, GUEST_STATUSES, isAttendedStatus, statusCounts, groupByInviter, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
-import { listGuests, createGuest, updateGuest, setStatus, deleteGuest } from "@/lib/trumpetsApi";
+import { listGuests, createGuest, updateGuest, setStatus, deleteGuest, reviewGuest } from "@/lib/trumpetsApi";
 import TrumpetGuestModal from "./TrumpetGuestModal";
 import TrumpetsSheetButton from "./TrumpetsSheetButton";
 import TrumpetsImportModal from "./TrumpetsImportModal";
@@ -39,7 +39,9 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
 
   const memberName = Object.fromEntries(members.map((m) => [m.id, m.name]));
   const ga = myGas.find((g) => g.id === gaId) || myGas[0];
-  const inGa = (guests || []).filter((g) => g.gaId === ga?.id).sort(byName);
+  // guests sent from the members' page wait apart (pending) and count nowhere until the leader confirms them
+  const pendingInGa = (guests || []).filter((g) => g.gaId === ga?.id && g.pending).sort(byName);
+  const inGa = (guests || []).filter((g) => g.gaId === ga?.id && !g.pending).sort(byName);
   const q = query.trim().toLowerCase();
   const rows = inGa.filter((g) => !q || g.name.toLowerCase().includes(q));
   const pickOrder = (v) => { setOrder(v); writeOrder(v); };
@@ -53,6 +55,13 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
     setStatus(g.id, status).then((saved) => { replace(saved); changed(); }).catch(fail);
   };
   const split = statusCounts(inGa);
+
+  const review = (g, accept) => {
+    if (!accept && !window.confirm(fill(tt.discardConfirm, { name: g.name }))) return;
+    if (accept) replace({ ...g, pending: false });
+    else setGuests((prev) => prev.filter((x) => x.id !== g.id));
+    reviewGuest(g.id, accept).then((saved) => { if (saved) replace(saved); changed(); }).catch(fail);
+  };
 
   const save = async (input) => {
     if (modal?.guest) {
@@ -140,6 +149,26 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
           <Download size={16} /> {tt.exportCsv}
         </button>
       </div>
+
+      {!!pendingInGa.length && (
+        <section aria-labelledby="tf-pending-h" style={{ border: "2px solid var(--warn-border, #f59e0b)", borderRadius: 12, padding: "10px 14px", background: "var(--warn-bg, #fffbeb)", display: "flex", flexDirection: "column", gap: 8 }}>
+          <h4 id="tf-pending-h" style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>{fill(tt.pendingTitle, { n: pendingInGa.length })}</h4>
+          <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{tt.pendingHint}</div>
+          {pendingInGa.map((g) => (
+            <div key={g.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", background: "var(--card)", borderRadius: 10, padding: "8px 10px" }}>
+              <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+                <div style={{ fontWeight: 700 }}>{g.name}</div>
+                <div style={{ fontSize: 13, color: "var(--muted)" }}>
+                  {memberName[g.invitedByMemberId] ? fill(tt.sharedInvitedBy, { name: memberName[g.invitedByMemberId] }) : tt.sharedNoInviter}
+                  {g.phone && <> · <a href={`tel:${g.phone}`}>{g.phone}</a></>}{g.email && ` · ${g.email}`}
+                </div>
+              </div>
+              <button className="btn btn-primary btn-sm" aria-label={fill(tt.confirmOf, { name: g.name })} onClick={() => review(g, true)}>{tt.confirmGuest}</button>
+              <button className="btn btn-ghost btn-sm" aria-label={fill(tt.discardOf, { name: g.name })} onClick={() => review(g, false)} style={{ color: "var(--danger)" }}>{tt.discardGuest}</button>
+            </div>
+          ))}
+        </section>
+      )}
 
       {!!inGa.length && (
         <div className="tf-split" aria-live="polite">
