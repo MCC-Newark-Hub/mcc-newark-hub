@@ -40,7 +40,7 @@ describe("Trombetas shared list page", () => {
     expect(items).toEqual([
       "Adimarconvidado por Jadina Xavier",
       "Ameliaconvidado por Tatiana AlvesPresencial",
-      "Chairaconvidado por Tatiana AlvesYouTube",
+      "Chairaconvidado por Tatiana AlvesOnline · YouTube",
       "ZilaSem convidante informadoConfirmado",
     ]);
     expect([...document.querySelectorAll(".tsv-stat")].map((x) => x.textContent)).toEqual(["4convidados", "1confirmados", "1presencial", "1online"]);

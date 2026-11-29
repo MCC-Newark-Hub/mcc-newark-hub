@@ -8,7 +8,7 @@
 //   POST { action: "import",  year, guests: [{ gaId, name, phone, ... }] } → { guests, skipped }  all or nothing;
 //        rows already on file (same name + phone, guestKey) or repeated in the batch are skipped, not errors
 //   POST { action: "update",  id, gaId, name, ... }          → { guest }
-//   POST { action: "status",  id, status }                   → { guest }   invited | confirmed | in_person | zoom | youtube
+//   POST { action: "status",  id, status }                   → { guest }   invited | confirmed | in_person | online | zoom | youtube
 //        (migration 058); in_person / zoom / youtube set attended_at (kept when moving between them), others clear it
 //   POST { action: "attend",  id, attended }                 → { guest }   older form: in_person or invited
 //   POST { action: "delete",  id }                           → { ok: true }
@@ -23,6 +23,8 @@
 //   POST { action: "shareRevoke", year, gaId }               → { ok: true }  the link stops working
 //   POST { action: "review",  id, accept }                   → { guest } | { ok: true }  GA leader: a pending guest is
 //        confirmed (accept) or discarded (deleted)
+//   POST { action: "presence", id, accept }                  → { guest }   GA leader: a presence the member reported is
+//        confirmed (it becomes the status, attended stamped) or ignored
 //   POST { action: "setSelfOpen", year, open }               → { ok: true }   admin / pastor: the members' page on / off
 //   NO sign-in, the members' page (/trombetas/convidar, migration 059) — only while it is open for the current year:
 //   POST { action: "selfInfo" }                              → { info: { open, year, churches, reasons, reasonsEn } }
@@ -30,15 +32,19 @@
 //   POST { action: "selfPick", memberId }                    → { pick: { member, ga, leader } }
 //   POST { action: "selfSubmit", memberId, guests: [{ name, phone?, email? }] } → { added, skipped }  guests wait as
 //        pending (count nowhere) until the GA's leader confirms them; repeats and guests on file are skipped
+//   POST { action: "selfGuests", memberId }                  → { guests: [{ id, name, status, reported, pending }] }
+//        the member's own guests (names only), to report who came
+//   POST { action: "selfReport", memberId, id, presence }    → { ok: true }  presence: in_person | online | null (undo);
+//        waits for the GA leader (migration 060), changes no number
 //   POST { action: "shared", token }                         → { list: { year, ga, church, guests: [{ name, invitedBy,
 //        attended }] } }  NO sign-in: the public page of the link (migration 057). Names only, no phones / e-mails / notes.
 
 import { randomBytes, createHmac } from "node:crypto";
 import { restClient, currentUser } from "./_lib/auth.js";
-import { listGaIds, summaryGaIds, canManagePanel, toGuest, cleanGuestInput, buildStats, buildSummary, guestKey, IMPORT_MAX, SELF_MAX, SELF_PENDING_MAX, SELF_KEY_DAY_MAX, isShareToken, toSharedList, isGuestStatus, isAttendedStatus, statusOf } from "../src/lib/trumpets.js";
+import { listGaIds, summaryGaIds, canManagePanel, toGuest, cleanGuestInput, buildStats, buildSummary, guestKey, isPresenceReport, IMPORT_MAX, SELF_MAX, SELF_PENDING_MAX, SELF_KEY_DAY_MAX, isShareToken, toSharedList, isGuestStatus, isAttendedStatus, statusOf } from "../src/lib/trumpets.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const COLS = "id,year,church,ga_id,name,phone,email,invited_by_member_id,attended_at,status,pending,notes,created_at,updated_at";
+const COLS = "id,year,church,ga_id,name,phone,email,invited_by_member_id,attended_at,status,pending,reported_status,notes,created_at,updated_at";
 const MEMBER_ID = /^[A-Za-z0-9_-]{1,40}$/;
 const PAGE = 1000;
 const yearOf = (v) => {
@@ -98,7 +104,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ list: toSharedList(rows, { members, ga: ga.data?.[0], year: link.year }) });
     }
 
-    if (["selfInfo", "selfSearch", "selfPick", "selfSubmit"].includes(body.action)) {
+    if (["selfInfo", "selfSearch", "selfPick", "selfSubmit", "selfGuests", "selfReport"].includes(body.action)) {
       const year = thisYear();
       const ed = await rest(`trumpet_editions?year=eq.${year}&select=self_open,reasons,reasons_en`);
       if (!ed.ok) throw new Error(`edition_read_failed:${ed.status}`);
@@ -138,6 +144,35 @@ export default async function handler(req, res) {
       if (body.action === "selfPick") {
         const l = ga.leader_id ? await rest(`members?id=eq.${encodeURIComponent(ga.leader_id)}&select=id,name`) : { data: [] };
         return res.status(200).json({ pick: { member: { id: member.id, name: member.name }, ga: { id: ga.id, name: ga.name }, leader: l.data?.[0]?.name || null } });
+      }
+
+      // the member's own guests this year: names and status only (to report who came)
+      const ownPath = `trumpet_guests?year=eq.${year}&ga_id=eq.${encodeURIComponent(ga.id)}&invited_by_member_id=eq.${member.id}`;
+      if (body.action === "selfGuests") {
+        const rows = await fetchAll(rest, `${ownPath}&select=id,name,status,attended_at,reported_status,pending&order=name,id`);
+        return res.status(200).json({ guests: rows.map((r) => ({ id: r.id, name: r.name, status: statusOf(r), reported: isPresenceReport(r.reported_status) ? r.reported_status : null, pending: !!r.pending })) });
+      }
+      if (body.action === "selfReport") {
+        const presence = body.presence ?? null;
+        if (presence !== null && !isPresenceReport(presence)) return fail(400, "invalid_presence");
+        if (!UUID.test(String(body.id || ""))) return fail(404, "not_found");
+        const g0 = await rest(`${ownPath}&id=eq.${body.id}&select=id,status,attended_at,pending`);
+        if (!g0.ok) throw new Error(`guest_read_failed:${g0.status}`);
+        const guest = g0.data?.[0];
+        if (!guest) return fail(404, "not_found");
+        if (guest.pending) return fail(409, "not_confirmed");
+        if (isAttendedStatus(statusOf(guest))) return fail(409, "already_present");
+        const w = await rest(`trumpet_guests?id=eq.${guest.id}&select=id`, {
+          method: "PATCH",
+          body: { reported_status: presence, reported_at: presence ? new Date().toISOString() : null },
+          prefer: "return=representation",
+        });
+        if (!w.ok || !w.data?.length) return fail(404, "not_found");
+        await rest("audit_log", {
+          method: "POST",
+          body: { actor_name: member.name, actor_id: null, actor_role: "member", action: presence ? "trumpet_presence_reported" : "trumpet_presence_unreported", entity_type: "trumpet_guest", entity_id: guest.id, entity_label: ga.name, details: { presence } },
+        });
+        return res.status(200).json({ ok: true });
       }
 
       // selfSubmit
@@ -303,7 +338,7 @@ export default async function handler(req, res) {
       const attendedAt = isAttendedStatus(status) ? (wasAttended ? own.row.attended_at : now) : null;
       const r = await rest(`trumpet_guests?id=eq.${own.row.id}&select=${COLS}`, {
         method: "PATCH",
-        body: { status, attended_at: attendedAt, updated_at: now, updated_by: by },
+        body: { status, attended_at: attendedAt, reported_status: null, reported_at: null, updated_at: now, updated_by: by },
         prefer: "return=representation",
       });
       if (!r.ok || !r.data?.[0]) return fail(404, "not_found");
@@ -338,6 +373,22 @@ export default async function handler(req, res) {
       if (!d.ok || !d.data?.length) return fail(404, "not_found");
       await audit("trumpet_guest_discarded", own.row.id, own.row.ga_id, { year: own.row.year });
       return res.status(200).json({ ok: true });
+    }
+
+    // a presence the member reported on the members' page: the leader confirms it (it becomes the status) or ignores it
+    if (body.action === "presence") {
+      const own = await loadOwned(body.id);
+      if (own.error) return fail(...own.error);
+      const reported = own.row.reported_status;
+      if (!isPresenceReport(reported)) return fail(409, "not_reported");
+      const now = new Date().toISOString();
+      const patch = body.accept
+        ? { status: reported, attended_at: own.row.attended_at || now, reported_status: null, reported_at: null, updated_at: now, updated_by: by }
+        : { reported_status: null, reported_at: null, updated_at: now, updated_by: by };
+      const r = await rest(`trumpet_guests?id=eq.${own.row.id}&select=${COLS}`, { method: "PATCH", body: patch, prefer: "return=representation" });
+      if (!r.ok || !r.data?.[0]) return fail(404, "not_found");
+      await audit(body.accept ? "trumpet_presence_confirmed" : "trumpet_presence_ignored", own.row.id, own.row.ga_id, body.accept ? { to: reported } : {});
+      return res.status(200).json({ guest: toGuest(r.data[0]) });
     }
 
     if (body.action === "setSelfOpen") {

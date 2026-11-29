@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   setStatus: vi.fn(),
   deleteGuest: vi.fn(),
   reviewGuest: vi.fn(),
+  reviewPresence: vi.fn(),
   setSelfOpen: vi.fn(async () => {}),
   selfPageUrl: () => "https://hub.test/trombetas/convidar",
   listGoals: vi.fn(async () => []),
@@ -188,17 +189,39 @@ describe("Trombetas e Festas tab", () => {
     expect(api.listGuests).not.toHaveBeenCalled();
   });
 
-  it("GA leader picks a guest's status optimistically; the counts above the list follow", async () => {
-    api.setStatus.mockResolvedValue({ ...rita, status: "zoom", attendedAt: "t" });
+  it("GA leader picks a guest's status optimistically: Online, then how they joined; the counts follow", async () => {
+    api.setStatus.mockImplementation(async (id, status) => ({ ...rita, status, attendedAt: "t" }));
     renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
     await screen.findByText("Rita");
     const pick = screen.getByLabelText("Situação de Rita");
     expect(pick.value).toBe("invited");
-    expect([...pick.options].map((o) => o.textContent)).toEqual(["Convidado", "Confirmado", "Presencial", "Zoom", "YouTube"]);
-    fireEvent.change(pick, { target: { value: "zoom" } });
-    expect(screen.getByLabelText("Situação de Rita").value).toBe("zoom");
+    expect([...pick.options].map((o) => o.textContent)).toEqual(["Convidado", "Confirmado", "Presencial", "Online"]);
+    expect(screen.queryByLabelText("Como Rita participou")).toBeNull();
+    expect(screen.getByText(/sem resposta/, { selector: ".tf-split span" }).textContent).toBe("1 sem resposta");
+    fireEvent.change(pick, { target: { value: "online" } });
+    await waitFor(() => expect(api.setStatus).toHaveBeenCalledWith("g1", "online"));
+    const via = screen.getByLabelText("Como Rita participou");
+    expect([...via.options].map((o) => o.textContent)).toEqual(["Não sei", "Zoom", "YouTube"]);
+    expect(via.value).toBe("online");
+    fireEvent.change(via, { target: { value: "zoom" } });
     await waitFor(() => expect(api.setStatus).toHaveBeenCalledWith("g1", "zoom"));
-    expect(screen.getByText("Zoom", { selector: ".tf-split span" }).textContent).toBe("1 Zoom");
+    expect(screen.getByLabelText("Situação de Rita").value).toBe("online");
+    expect(screen.getByText(/online/, { selector: ".tf-split span" }).textContent).toBe("1 online (Zoom 1)");
+  });
+
+  it("a presence reported by the member waits in 'Presença informada'; the leader confirms or ignores it", async () => {
+    api.listGuests.mockResolvedValue([{ ...rita, status: "confirmed", reported: "online" }, { ...rita, id: "g2", name: "Bia", reported: "in_person" }]);
+    api.reviewPresence.mockImplementation(async (id, accept) => ({ ...rita, status: accept ? "online" : "confirmed", attendedAt: accept ? "t" : null, reported: null }));
+    renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
+    const box = await screen.findByRole("region", { name: "Presença informada (2)" });
+    expect(within(box).getByText(/informou: Online/)).toBeTruthy();
+    expect(within(box).getByText(/informou: Presencial/)).toBeTruthy();
+    fireEvent.click(within(box).getByRole("button", { name: "Confirmar presença de Rita" }));
+    await waitFor(() => expect(api.reviewPresence).toHaveBeenCalledWith("g1", true));
+    await waitFor(() => expect(screen.getByLabelText("Situação de Rita").value).toBe("online"));
+    fireEvent.click(screen.getByRole("button", { name: "Ignorar presença de Bia" }));
+    await waitFor(() => expect(api.reviewPresence).toHaveBeenCalledWith("g2", false));
+    expect(screen.queryByRole("region", { name: /Presença informada/ })).toBeNull();
   });
 
   it("GA leader adds a guest: phone is optional but checked when typed, the modal keeps the values on error", async () => {

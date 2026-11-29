@@ -4,6 +4,7 @@ import {
   totalsByGa, sumTotals, guestsCsv, dayOf, buildStats,
 } from "@/lib/trumpets";
 import { isShareToken, toSharedList, groupByInviter, matchesShared, statusOf, statusCounts, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
+import { MAIN_STATUSES, ONLINE_VIA, mainStatusOf, isAttendedStatus, isOnlineStatus, isPresenceReport } from "@/lib/trumpets";
 
 const GAS = [
   { id: "GA1", name: "GA Central", church: "Newark, NJ - EUA" },
@@ -102,7 +103,7 @@ describe("guestsCsv", () => {
 describe("toGuest", () => {
   it("maps snake_case to camelCase", () => {
     expect(toGuest({ id: "u1", year: 2026, church: "N", ga_id: "GA1", name: "R", phone: null, email: null, invited_by_member_id: null, attended_at: null, notes: null, created_at: "c", updated_at: "u" }))
-      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", pending: false, notes: "", createdAt: "c", updatedAt: "u" });
+      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", pending: false, reported: null, notes: "", createdAt: "c", updatedAt: "u" });
   });
 });
 
@@ -217,7 +218,25 @@ describe("guest status", () => {
 
   it("counts each status and the attended split", () => {
     const rows = ["invited", "confirmed", "confirmed", "in_person", "zoom", "youtube", "youtube"].map((status) => ({ status }));
-    expect(statusCounts(rows)).toEqual({ invited: 1, confirmed: 2, in_person: 1, zoom: 1, youtube: 2, online: 3, attended: 4 });
+    expect(statusCounts(rows)).toEqual({ invited: 1, confirmed: 2, in_person: 1, zoom: 1, youtube: 2, online: 3, attended: 4, onlineUnknown: 0 });
+  });
+
+  it("online without a known channel is its own status; Zoom and YouTube are online too", () => {
+    expect(MAIN_STATUSES).toEqual(["invited", "confirmed", "in_person", "online"]);
+    expect(ONLINE_VIA).toEqual(["online", "zoom", "youtube"]);
+    expect(["invited", "confirmed", "in_person", "online", "zoom", "youtube"].map(mainStatusOf)).toEqual(["invited", "confirmed", "in_person", "online", "online", "online"]);
+    expect(isAttendedStatus("online") && isOnlineStatus("online") && isOnlineStatus("youtube")).toBe(true);
+    expect(isOnlineStatus("in_person")).toBe(false);
+    expect(statusOf({ status: "online" })).toBe("online");
+    const rows = ["online", "zoom", "in_person"].map((status) => ({ status }));
+    expect(statusCounts(rows)).toMatchObject({ online: 2, onlineUnknown: 1, zoom: 1, in_person: 1, attended: 3 });
+  });
+
+  it("a member may report only in person or online", () => {
+    expect(["in_person", "online"].every(isPresenceReport)).toBe(true);
+    expect(["zoom", "confirmed", "", null].some(isPresenceReport)).toBe(false);
+    expect(toGuest({ id: "u", status: "invited", reported_status: "online" }).reported).toBe("online");
+    expect(toGuest({ id: "u", status: "invited" }).reported).toBe(null);
   });
 
   it("the panel stats split attended into in person and online", () => {

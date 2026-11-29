@@ -33,6 +33,8 @@ export const setStatus = async (id, status) => (await call({ action: "status", i
 export const deleteGuest = async (id) => { await call({ action: "delete", id }); };
 // A guest sent from the members' page waits as pending: the GA leader confirms (→ the guest) or discards it.
 export const reviewGuest = async (id, accept) => (await call({ action: "review", id, accept })).guest || null;
+// A presence the member reported on the members' page: the leader confirms (→ the guest) or ignores it.
+export const reviewPresence = async (id, accept) => (await call({ action: "presence", id, accept })).guest;
 export const listGoals = async (year) => (await call({ action: "goals", year })).goals || [];
 export const saveGoal = async (year, church, goal) => { await call({ action: "setGoal", year, church, goal }); };
 export const fetchStats = async (year) => (await call({ action: "stats", year })).stats;
@@ -57,4 +59,7 @@ export const submitSelfGuests = async (memberId, guests) => {
   const r = await call({ action: "selfSubmit", memberId, guests });
   return { added: r.added || 0, skipped: r.skipped || 0 };
 };
+export const listSelfGuests = async (memberId) => (await call({ action: "selfGuests", memberId })).guests || [];
+// presence: "in_person" | "online" | null (undo). Waits for the GA leader.
+export const reportSelfPresence = async (memberId, id, presence) => { await call({ action: "selfReport", memberId, id, presence }); };
 export const selfPageUrl = () => `${window.location.origin}/trombetas/convidar`;

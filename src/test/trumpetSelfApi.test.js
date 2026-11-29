@@ -47,8 +47,9 @@ function fakeDb({ open = true, guests = [CONFIRMED, PENDING], memberPending = 0,
     } else if (path.startsWith("trumpet_guests?") && method === "GET" && path.includes("submit_key=eq.")) out = Array.from({ length: keyRecent }, (_, i) => ({ id: String(i) }));
     else if (path.startsWith("trumpet_guests?") && method === "GET" && path.includes("pending=is.true") && path.includes("invited_by_member_id=eq.")) out = Array.from({ length: memberPending }, (_, i) => ({ id: String(i) }));
     else if (path.startsWith("trumpet_guests?") && method === "GET") {
-      const one = path.match(/id=eq\.([0-9a-f-]+)/);
-      out = guests.filter((g) => !one || g.id === one[1]);
+      const one = path.match(/[?&]id=eq\.([0-9a-f-]+)/);
+      const by = path.match(/invited_by_member_id=eq\.([^&]+)/);
+      out = guests.filter((g) => (!one || g.id === one[1]) && (!by || g.invited_by_member_id === by[1]));
       if (path.includes("pending=is.false")) out = out.filter((g) => !g.pending);
     } else if (path.startsWith("trumpet_guests") && method === "POST") out = (Array.isArray(body) ? body : [body]).map((b, i) => ({ ...PENDING, ...b, id: `6666666${i}-6666-6666-6666-666666666666` }));
     else if (path.startsWith("trumpet_guests?") && method === "PATCH") {
@@ -164,6 +165,69 @@ describe("members' page (no sign-in)", () => {
     calls = fakeDb({ memberPending: 37 });
     expect((await pub({ action: "selfSubmit", memberId: "M1", guests: [{ name: "A" }, { name: "B" }, { name: "C" }] })).statusCode).toBe(200);
     expect(calls.find((c) => c.path.includes("submit_key=eq.")).path).toMatch(/created_at=gte\./);
+  });
+});
+
+describe("presence reported by the member", () => {
+  const OTHER = { ...CONFIRMED, id: "77777777-7777-7777-7777-777777777777", name: "Outro", invited_by_member_id: "L1" };
+  const CAME = { ...CONFIRMED, id: "88888888-8888-8888-8888-888888888888", name: "Veio", status: "zoom", attended_at: "t" };
+
+  it("lists only the member's own guests, names and status only", async () => {
+    const calls = fakeDb({ guests: [CONFIRMED, PENDING, OTHER, CAME] });
+    const res = await pub({ action: "selfGuests", memberId: "M1" });
+    expect(res.body).toEqual({ guests: [
+      { id: CONFIRMED.id, name: "Rita", status: "invited", reported: null, pending: false },
+      { id: PENDING.id, name: "Visita", status: "invited", reported: null, pending: true },
+      { id: CAME.id, name: "Veio", status: "zoom", reported: null, pending: false },
+    ] });
+    const q = calls.find((c) => c.path.startsWith("trumpet_guests?") && c.path.includes("invited_by_member_id=eq.M1"));
+    expect(q.path).toMatch(/ga_id=eq\.GA1/);
+    expect(q.path).not.toMatch(/phone|email|notes/);
+    fakeDb({ open: false });
+    expect((await pub({ action: "selfGuests", memberId: "M1" })).statusCode).toBe(403);
+  });
+
+  it("the member reports in person or online for their own guest; it waits for the leader and changes no number", async () => {
+    const calls = fakeDb({ guests: [CONFIRMED, OTHER, CAME, PENDING] });
+    const ok = await pub({ action: "selfReport", memberId: "M1", id: CONFIRMED.id, presence: "online" });
+    expect(ok.body).toEqual({ ok: true });
+    const patch = calls.find((c) => c.method === "PATCH");
+    expect(Object.keys(patch.body).sort()).toEqual(["reported_at", "reported_status"]);
+    expect(patch.body.reported_status).toBe("online");
+    expect(calls.find((c) => c.path === "audit_log").body).toMatchObject({ action: "trumpet_presence_reported", actor_name: "Ana Souza", details: { presence: "online" } });
+    expect(await pub({ action: "selfReport", memberId: "M1", id: OTHER.id, presence: "online" })).toMatchObject({ statusCode: 404, body: { error: "not_found" } });
+    expect(await pub({ action: "selfReport", memberId: "M1", id: CAME.id, presence: "in_person" })).toMatchObject({ statusCode: 409, body: { error: "already_present" } });
+    expect(await pub({ action: "selfReport", memberId: "M1", id: PENDING.id, presence: "in_person" })).toMatchObject({ statusCode: 409, body: { error: "not_confirmed" } });
+    expect(await pub({ action: "selfReport", memberId: "M1", id: CONFIRMED.id, presence: "zoom" })).toMatchObject({ statusCode: 400, body: { error: "invalid_presence" } });
+    const undo = fakeDb({ guests: [{ ...CONFIRMED, reported_status: "online" }] });
+    await pub({ action: "selfReport", memberId: "M1", id: CONFIRMED.id, presence: null });
+    expect(undo.find((c) => c.method === "PATCH").body).toMatchObject({ reported_status: null, reported_at: null });
+  });
+
+  it("the leader confirms the report (status set, attended stamped) or ignores it; any status change clears it", async () => {
+    const reported = { ...CONFIRMED, reported_status: "online" };
+    let calls = fakeDb({ guests: [reported] });
+    const res = await call({ action: "presence", id: reported.id, accept: true }, 2);
+    expect(res.body.guest).toMatchObject({ status: "online", reported: null });
+    const patch = calls.find((c) => c.method === "PATCH").body;
+    expect(patch).toMatchObject({ status: "online", reported_status: null, reported_at: null, updated_by: "Líder" });
+    expect(patch.attended_at).toEqual(expect.any(String));
+    expect(calls.find((c) => c.path === "audit_log").body).toMatchObject({ action: "trumpet_presence_confirmed", details: { to: "online" } });
+    calls = fakeDb({ guests: [reported] });
+    await call({ action: "presence", id: reported.id, accept: false }, 2);
+    expect(calls.find((c) => c.method === "PATCH").body).toEqual(expect.objectContaining({ reported_status: null }));
+    expect(calls.find((c) => c.method === "PATCH").body).not.toHaveProperty("status");
+    fakeDb({ guests: [CONFIRMED] });
+    expect(await call({ action: "presence", id: CONFIRMED.id, accept: true }, 2)).toMatchObject({ statusCode: 409, body: { error: "not_reported" } });
+    calls = fakeDb({ guests: [reported] });
+    await call({ action: "status", id: reported.id, status: "zoom" }, 2);
+    expect(calls.find((c) => c.method === "PATCH").body).toMatchObject({ status: "zoom", reported_status: null });
+  });
+
+  it("the leader can set online with no channel", async () => {
+    const calls = fakeDb({ guests: [CONFIRMED] });
+    expect((await call({ action: "status", id: CONFIRMED.id, status: "online" }, 2)).statusCode).toBe(200);
+    expect(calls.find((c) => c.method === "PATCH").body.attended_at).toEqual(expect.any(String));
   });
 });
 

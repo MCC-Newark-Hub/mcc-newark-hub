@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Plus, Download, FileUp, Link2 } from "lucide-react";
 import { fill } from "@/i18n/strings";
-import { guestsCsv, GUEST_STATUSES, isAttendedStatus, statusCounts, groupByInviter, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
-import { listGuests, createGuest, updateGuest, setStatus, deleteGuest, reviewGuest } from "@/lib/trumpetsApi";
+import { guestsCsv, MAIN_STATUSES, ONLINE_VIA, mainStatusOf, isOnlineStatus, isAttendedStatus, statusCounts, groupByInviter, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
+import { listGuests, createGuest, updateGuest, setStatus, deleteGuest, reviewGuest, reviewPresence } from "@/lib/trumpetsApi";
 import TrumpetGuestModal from "./TrumpetGuestModal";
 import TrumpetsSheetButton from "./TrumpetsSheetButton";
 import TrumpetsImportModal from "./TrumpetsImportModal";
@@ -50,11 +50,19 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
   const changed = () => onChanged?.();
 
   const pickStatus = (g, status) => {
-    if (status === g.status) return;
-    replace({ ...g, status, attendedAt: isAttendedStatus(status) ? g.attendedAt || new Date().toISOString() : null });
+    if (status === g.status || (status === "online" && isOnlineStatus(g.status))) return;
+    replace({ ...g, status, reported: null, attendedAt: isAttendedStatus(status) ? g.attendedAt || new Date().toISOString() : null });
     setStatus(g.id, status).then((saved) => { replace(saved); changed(); }).catch(fail);
   };
   const split = statusCounts(inGa);
+  const channels = ["zoom", "youtube"].filter((c) => split[c]).map((c) => `${tt.onlineVia[c]} ${split[c]}`).join(" · ");
+
+  // a presence the member reported on the members' page: confirmed here it becomes the status, else it is ignored
+  const reportedInGa = inGa.filter((g) => g.reported);
+  const confirmPresence = (g, accept) => {
+    replace(accept ? { ...g, status: g.reported, attendedAt: g.attendedAt || new Date().toISOString(), reported: null } : { ...g, reported: null });
+    reviewPresence(g.id, accept).then((saved) => { replace(saved); if (accept) changed(); }).catch(fail);
+  };
 
   const review = (g, accept) => {
     if (!accept && !window.confirm(fill(tt.discardConfirm, { name: g.name }))) return;
@@ -92,9 +100,16 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
       </div>
       <div className="tf-muted tf-hide">{memberName[g.invitedByMemberId] || "—"}</div>
       <div className="tf-muted tf-hide" title={g.notes}>{g.notes}</div>
-      <select className={`tf-status tf-st-${g.status}`} aria-label={fill(tt.statusOf, { name: g.name })} value={g.status} onChange={(e) => pickStatus(g, e.target.value)}>
-        {GUEST_STATUSES.map((st) => <option key={st} value={st}>{tt.statuses[st]}</option>)}
-      </select>
+      <div style={{ display: "flex", flexDirection: "column", gap: 4, alignItems: "flex-end" }}>
+        <select className={`tf-status tf-st-${mainStatusOf(g.status)}`} aria-label={fill(tt.statusOf, { name: g.name })} value={mainStatusOf(g.status)} onChange={(e) => pickStatus(g, e.target.value)}>
+          {MAIN_STATUSES.map((st) => <option key={st} value={st}>{tt.statuses[st]}</option>)}
+        </select>
+        {isOnlineStatus(g.status) && (
+          <select className="tf-via" aria-label={fill(tt.viaOf, { name: g.name })} value={g.status} onChange={(e) => pickStatus(g, e.target.value)}>
+            {ONLINE_VIA.map((v) => <option key={v} value={v}>{tt.onlineVia[v]}</option>)}
+          </select>
+        )}
+      </div>
     </div>
   );
 
@@ -110,8 +125,9 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
         .tf-status.tf-st-confirmed{background:#dbeafe;color:#1e40af;border-color:transparent}
         [data-theme="dark"] .tf-status.tf-st-confirmed{background:#0a2e4a;color:#7db8e8}
         .tf-status.tf-st-in_person{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
-        .tf-status.tf-st-zoom,.tf-status.tf-st-youtube{background:#fef3c7;color:#92400e;border-color:transparent}
-        [data-theme="dark"] .tf-status.tf-st-zoom,[data-theme="dark"] .tf-status.tf-st-youtube{background:#2e1e04;color:#fbbf24}
+        .tf-status.tf-st-online{background:#fef3c7;color:#92400e;border-color:transparent}
+        [data-theme="dark"] .tf-status.tf-st-online{background:#2e1e04;color:#fbbf24}
+        .tf-via{min-height:32px;padding:2px 8px;border-radius:99px;font-size:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);max-width:150px}
         .tf-split{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary)}
         .tf-split b{color:var(--text)}
         @media (max-width:640px){.tf-status{min-height:44px}}
@@ -170,10 +186,30 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
         </section>
       )}
 
+      {!!reportedInGa.length && (
+        <section aria-labelledby="tf-reported-h" style={{ border: "2px solid #93c5fd", borderRadius: 12, padding: "10px 14px", background: "var(--card)", display: "flex", flexDirection: "column", gap: 8 }}>
+          <h4 id="tf-reported-h" style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>{fill(tt.reportedTitle, { n: reportedInGa.length })}</h4>
+          <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{tt.reportedHint}</div>
+          {reportedInGa.map((g) => (
+            <div key={g.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", background: "var(--bg)", borderRadius: 10, padding: "8px 10px" }}>
+              <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+                <div style={{ fontWeight: 700 }}>{g.name}</div>
+                <div style={{ fontSize: 13, color: "var(--muted)" }}>
+                  {memberName[g.invitedByMemberId] ? `${memberName[g.invitedByMemberId]} · ` : ""}{fill(tt.reportedAs, { status: tt.statuses[g.reported] })}
+                </div>
+              </div>
+              <button className="btn btn-primary btn-sm" aria-label={fill(tt.confirmPresenceOf, { name: g.name })} onClick={() => confirmPresence(g, true)}>{tt.confirmPresence}</button>
+              <button className="btn btn-ghost btn-sm" aria-label={fill(tt.ignorePresenceOf, { name: g.name })} onClick={() => confirmPresence(g, false)}>{tt.ignorePresence}</button>
+            </div>
+          ))}
+        </section>
+      )}
+
       {!!inGa.length && (
         <div className="tf-split" aria-live="polite">
           <span><b>{inGa.length}</b> {tt.sharedGuests}</span>
-          {GUEST_STATUSES.map((st) => <span key={st}><b>{split[st]}</b> {tt.statusesPlural[st]}</span>)}
+          {["invited", "confirmed", "in_person"].map((st) => <span key={st}><b>{split[st]}</b> {tt.statusesPlural[st]}</span>)}
+          <span><b>{split.online}</b> {tt.statusesPlural.online}{channels && ` (${channels})`}</span>
         </div>
       )}
 
