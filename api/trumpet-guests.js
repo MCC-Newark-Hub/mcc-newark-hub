@@ -16,26 +16,43 @@
 //   POST { action: "setGoal", year, church, goal }           → { ok: true }   admin / pastor; goal 0 removes it
 //   POST { action: "stats",   year }                         → { stats }      admin / pastor
 //   POST { action: "summary", year }                         → { summary }    numbers church → GA → member
-//   POST { action: "edition", year }                         → { edition: { reasons, reasonsEn } }
+//   POST { action: "edition", year }                         → { edition: { reasons, reasonsEn, selfOpen } }
 //   POST { action: "setEdition", year, reasons, reasonsEn }  → { ok: true }   admin / pastor
 //   POST { action: "shareGet",    year, gaId }               → { link: { token, createdAt } | null }  GA leader of the GA
 //   POST { action: "shareCreate", year, gaId }               → { link }   a new token; the old link stops working
 //   POST { action: "shareRevoke", year, gaId }               → { ok: true }  the link stops working
+//   POST { action: "review",  id, accept }                   → { guest } | { ok: true }  GA leader: a pending guest is
+//        confirmed (accept) or discarded (deleted)
+//   POST { action: "setSelfOpen", year, open }               → { ok: true }   admin / pastor: the members' page on / off
+//   NO sign-in, the members' page (/trombetas/convidar, migration 059) — only while it is open for the current year:
+//   POST { action: "selfInfo" }                              → { info: { open, year, churches, reasons, reasonsEn } }
+//   POST { action: "selfSearch", church, q }                 → { members: [{ id, name }] }   3+ letters, at most 10
+//   POST { action: "selfPick", memberId }                    → { pick: { member, ga, leader } }
+//   POST { action: "selfSubmit", memberId, guests: [{ name, phone?, email? }] } → { added, skipped }  guests wait as
+//        pending (count nowhere) until the GA's leader confirms them; repeats and guests on file are skipped
 //   POST { action: "shared", token }                         → { list: { year, ga, church, guests: [{ name, invitedBy,
 //        attended }] } }  NO sign-in: the public page of the link (migration 057). Names only, no phones / e-mails / notes.
 
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHmac } from "node:crypto";
 import { restClient, currentUser } from "./_lib/auth.js";
-import { listGaIds, summaryGaIds, canManagePanel, toGuest, cleanGuestInput, buildStats, buildSummary, guestKey, IMPORT_MAX, isShareToken, toSharedList, isGuestStatus, isAttendedStatus, statusOf } from "../src/lib/trumpets.js";
+import { listGaIds, summaryGaIds, canManagePanel, toGuest, cleanGuestInput, buildStats, buildSummary, guestKey, IMPORT_MAX, SELF_MAX, SELF_PENDING_MAX, SELF_KEY_DAY_MAX, isShareToken, toSharedList, isGuestStatus, isAttendedStatus, statusOf } from "../src/lib/trumpets.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const COLS = "id,year,church,ga_id,name,phone,email,invited_by_member_id,attended_at,status,notes,created_at,updated_at";
+const COLS = "id,year,church,ga_id,name,phone,email,invited_by_member_id,attended_at,status,pending,notes,created_at,updated_at";
+const MEMBER_ID = /^[A-Za-z0-9_-]{1,40}$/;
 const PAGE = 1000;
 const yearOf = (v) => {
   const y = Number(v);
   return Number.isInteger(y) && y >= 2020 && y <= 2100 ? y : null;
 };
 const todayNY = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+const thisYear = () => Number(todayNY().slice(0, 4));
+// Which device sent guests from the members' page, for the daily limit: a keyed hash of the IP — the IP is never stored.
+const deviceKey = (req, secret) => {
+  const h = req.headers || {};
+  const ip = String(h["x-forwarded-for"] || "").split(",")[0].trim() || String(h["x-real-ip"] || "") || "unknown";
+  return createHmac("sha256", secret).update(`tf-self|${ip}`).digest("hex").slice(0, 32);
+};
 
 // PostgREST caps a response at 1000 rows: read page by page. Every paged query orders by a unique key (… ,id),
 // or tied rows could repeat or go missing between pages.
@@ -75,10 +92,93 @@ export default async function handler(req, res) {
       if (!link) return fail(404, "link_not_found");
       const ga = await rest(`assistance_groups?id=eq.${encodeURIComponent(link.ga_id)}&select=id,name,church`);
       if (!ga.ok) throw new Error(`gas_read_failed:${ga.status}`);
-      const rows = await fetchAll(rest, `trumpet_guests?year=eq.${link.year}&ga_id=eq.${encodeURIComponent(link.ga_id)}&select=name,invited_by_member_id,attended_at,status&order=name,id`);
+      const rows = await fetchAll(rest, `trumpet_guests?year=eq.${link.year}&ga_id=eq.${encodeURIComponent(link.ga_id)}&pending=is.false&select=name,invited_by_member_id,attended_at,status&order=name,id`);
       const inviterIds = [...new Set(rows.map((r) => r.invited_by_member_id).filter(Boolean))];
       const members = inviterIds.length ? await fetchAll(rest, `members?id=in.(${inviterIds.join(",")})&select=id,name&order=id`) : [];
       return res.status(200).json({ list: toSharedList(rows, { members, ga: ga.data?.[0], year: link.year }) });
+    }
+
+    if (["selfInfo", "selfSearch", "selfPick", "selfSubmit"].includes(body.action)) {
+      const year = thisYear();
+      const ed = await rest(`trumpet_editions?year=eq.${year}&select=self_open,reasons,reasons_en`);
+      if (!ed.ok) throw new Error(`edition_read_failed:${ed.status}`);
+      const edition = ed.data?.[0] || {};
+      const open = !!edition.self_open;
+
+      if (body.action === "selfInfo") {
+        let churches = [];
+        if (open) {
+          const g = await rest("assistance_groups?select=church");
+          if (!g.ok) throw new Error(`gas_read_failed:${g.status}`);
+          churches = [...new Set((g.data || []).map((x) => x.church).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+        }
+        return res.status(200).json({ info: { open, year, churches, reasons: edition.reasons || "", reasonsEn: edition.reasons_en || "" } });
+      }
+      if (!open) return fail(403, "self_closed");
+
+      if (body.action === "selfSearch") {
+        const q = String(body.q || "").trim().slice(0, 60);
+        const church = String(body.church || "").slice(0, 120);
+        if (q.length < 3 || !church) return res.status(200).json({ members: [] });
+        const r = await rest("rpc/census_member_search", { method: "POST", body: { p_church: church, p_query: q } });
+        if (!r.ok) throw new Error(`member_search_failed:${r.status}`);
+        return res.status(200).json({ members: (r.data || []).map((m) => ({ id: m.id, name: m.name })) });
+      }
+
+      // the member and their GA, or the error to send back
+      const memberId = String(body.memberId || "");
+      if (!MEMBER_ID.test(memberId)) return fail(404, "member_not_found");
+      const m = await rest(`members?id=eq.${memberId}&select=id,name,church,ga_id`);
+      if (!m.ok) throw new Error(`member_read_failed:${m.status}`);
+      const member = m.data?.[0];
+      if (!member) return fail(404, "member_not_found");
+      const ga = member.ga_id ? (await rest(`assistance_groups?id=eq.${encodeURIComponent(member.ga_id)}&select=id,name,church,leader_id`)).data?.[0] : null;
+      if (!ga) return fail(409, "no_ga");
+
+      if (body.action === "selfPick") {
+        const l = ga.leader_id ? await rest(`members?id=eq.${encodeURIComponent(ga.leader_id)}&select=id,name`) : { data: [] };
+        return res.status(200).json({ pick: { member: { id: member.id, name: member.name }, ga: { id: ga.id, name: ga.name }, leader: l.data?.[0]?.name || null } });
+      }
+
+      // selfSubmit
+      const list = Array.isArray(body.guests) ? body.guests : null;
+      if (!list || !list.length || list.length > SELF_MAX) return fail(400, "invalid_self");
+      const cleaned = [];
+      for (let i = 0; i < list.length; i++) {
+        const x = list[i] || {};
+        const { error, fields } = cleanGuestInput({ name: x.name, phone: x.phone, email: x.email, gaId: ga.id, invitedByMemberId: member.id });
+        if (error) return res.status(400).json({ error, row: i });
+        cleaned.push(fields);
+      }
+      const onFile = await fetchAll(rest, `trumpet_guests?year=eq.${year}&ga_id=eq.${encodeURIComponent(ga.id)}&select=name,phone,id&order=id`);
+      const seenKeys = new Set(onFile.map((r) => guestKey(r.name, r.phone)));
+      const fresh = cleaned.filter((f) => {
+        const k = guestKey(f.name, f.phone);
+        if (seenKeys.has(k)) return false;
+        seenKeys.add(k);
+        return true;
+      });
+      const skipped = cleaned.length - fresh.length;
+      if (!fresh.length) return res.status(200).json({ added: 0, skipped });
+      const key = deviceKey(req, SESSION_SECRET);
+      const waiting = await rest(`trumpet_guests?year=eq.${year}&invited_by_member_id=eq.${member.id}&pending=is.true&select=id`);
+      if (!waiting.ok) throw new Error(`pending_read_failed:${waiting.status}`);
+      const since = new Date(Date.now() - 86400000).toISOString();
+      const recent = await rest(`trumpet_guests?submit_key=eq.${key}&created_at=gte.${since}&select=id`);
+      if (!recent.ok) throw new Error(`recent_read_failed:${recent.status}`);
+      if ((waiting.data || []).length + fresh.length > SELF_PENDING_MAX || (recent.data || []).length + fresh.length > SELF_KEY_DAY_MAX) return fail(429, "too_many");
+      const by = `self:${member.name}`.slice(0, 160);
+      const w = await rest("trumpet_guests?select=id", {
+        method: "POST",
+        body: fresh.map((f) => ({ ...f, year, church: ga.church || "", pending: true, submit_key: key, created_by: by, updated_by: by })),
+        prefer: "return=representation",
+      });
+      if (!w.ok || (w.data || []).length !== fresh.length) throw new Error(`self_insert_failed:${w.status}`);
+      await rest("audit_log", {
+        method: "POST",
+        body: { actor_name: member.name, actor_id: null, actor_role: "member", action: "trumpet_guests_self_added", entity_type: "trumpet_guest", entity_id: ga.id, entity_label: ga.name, details: { year, count: fresh.length } },
+      });
+      return res.status(200).json({ added: fresh.length, skipped });
     }
 
     const caller = await currentUser(req, rest, SESSION_SECRET);
@@ -220,12 +320,50 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    if (body.action === "review") {
+      const own = await loadOwned(body.id);
+      if (own.error) return fail(...own.error);
+      if (!own.row.pending) return fail(409, "not_pending");
+      if (body.accept) {
+        const r = await rest(`trumpet_guests?id=eq.${own.row.id}&select=${COLS}`, {
+          method: "PATCH",
+          body: { pending: false, updated_at: new Date().toISOString(), updated_by: by },
+          prefer: "return=representation",
+        });
+        if (!r.ok || !r.data?.[0]) return fail(404, "not_found");
+        await audit("trumpet_guest_confirmed", own.row.id, own.row.ga_id);
+        return res.status(200).json({ guest: toGuest(r.data[0]) });
+      }
+      const d = await rest(`trumpet_guests?id=eq.${own.row.id}&select=id`, { method: "DELETE", prefer: "return=representation" });
+      if (!d.ok || !d.data?.length) return fail(404, "not_found");
+      await audit("trumpet_guest_discarded", own.row.id, own.row.ga_id, { year: own.row.year });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (body.action === "setSelfOpen") {
+      if (!canManagePanel(roles)) return fail(403, "forbidden");
+      const year = yearOf(body.year);
+      if (!year) return fail(400, "invalid_year");
+      const open = !!body.open;
+      const w = await rest("trumpet_editions?on_conflict=year&select=year", {
+        method: "POST",
+        body: { year, self_open: open, updated_at: new Date().toISOString(), updated_by: by },
+        prefer: "resolution=merge-duplicates,return=representation",
+      });
+      if (!w.ok || !w.data?.[0]) throw new Error(`edition_save_failed:${w.status}`);
+      await rest("audit_log", {
+        method: "POST",
+        body: { actor_name: caller.name, actor_id: caller.id, actor_role: caller.sys_role, action: open ? "trumpet_self_page_opened" : "trumpet_self_page_closed", entity_type: "trumpet_edition", entity_id: String(year), entity_label: String(year), details: {} },
+      });
+      return res.status(200).json({ ok: true });
+    }
+
     if (body.action === "summary") {
       const year = yearOf(body.year);
       if (!year) return fail(400, "invalid_year");
       const scoped = gas.filter((x) => seen.has(x.id));
       const rows = scoped.length
-        ? await fetchAll(rest, `trumpet_guests?year=eq.${year}&ga_id=in.(${scoped.map((x) => x.id).join(",")})&select=church,ga_id,invited_by_member_id,attended_at&order=ga_id,id`)
+        ? await fetchAll(rest, `trumpet_guests?year=eq.${year}&ga_id=in.(${scoped.map((x) => x.id).join(",")})&pending=is.false&select=church,ga_id,invited_by_member_id,attended_at&order=ga_id,id`)
         : [];
       const inviterIds = [...new Set(rows.map((r) => r.invited_by_member_id).filter(Boolean))];
       const members = inviterIds.length ? await fetchAll(rest, `members?id=in.(${inviterIds.join(",")})&select=id,name&order=id`) : [];
@@ -238,11 +376,11 @@ export default async function handler(req, res) {
     if (body.action === "edition") {
       const year = yearOf(body.year);
       if (!year) return fail(400, "invalid_year");
-      if (!seen.size) return res.status(200).json({ edition: { reasons: "", reasonsEn: "" } });
-      const r = await rest(`trumpet_editions?year=eq.${year}&select=reasons,reasons_en`);
+      if (!seen.size) return res.status(200).json({ edition: { reasons: "", reasonsEn: "", selfOpen: false } });
+      const r = await rest(`trumpet_editions?year=eq.${year}&select=reasons,reasons_en,self_open`);
       if (!r.ok) throw new Error(`edition_read_failed:${r.status}`);
       const e = r.data?.[0] || {};
-      return res.status(200).json({ edition: { reasons: e.reasons || "", reasonsEn: e.reasons_en || "" } });
+      return res.status(200).json({ edition: { reasons: e.reasons || "", reasonsEn: e.reasons_en || "", selfOpen: !!e.self_open } });
     }
 
     if (body.action === "setEdition") {
@@ -303,7 +441,7 @@ export default async function handler(req, res) {
       if (!canManagePanel(roles)) return fail(403, "forbidden");
       const year = yearOf(body.year);
       if (!year) return fail(400, "invalid_year");
-      const rows = await fetchAll(rest, `trumpet_guests?year=in.(${year},${year - 1})&select=year,church,ga_id,invited_by_member_id,attended_at,status,created_at&order=created_at,id`);
+      const rows = await fetchAll(rest, `trumpet_guests?year=in.(${year},${year - 1})&pending=is.false&select=year,church,ga_id,invited_by_member_id,attended_at,status,created_at&order=created_at,id`);
       const inviterIds = [...new Set(rows.filter((r) => r.year === year).map((r) => r.invited_by_member_id).filter(Boolean))];
       const members = inviterIds.length ? await fetchAll(rest, `members?id=in.(${inviterIds.join(",")})&select=id,name&order=id`) : [];
       const gr = await rest(`trumpet_goals?year=eq.${year}&select=church,goal`);

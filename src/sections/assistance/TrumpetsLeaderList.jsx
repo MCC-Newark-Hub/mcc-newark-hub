@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Plus, Download, FileUp, Link2 } from "lucide-react";
 import { fill } from "@/i18n/strings";
-import { guestsCsv, GUEST_STATUSES, isAttendedStatus, statusCounts } from "@/lib/trumpets";
-import { listGuests, createGuest, updateGuest, setStatus, deleteGuest } from "@/lib/trumpetsApi";
+import { guestsCsv, GUEST_STATUSES, isAttendedStatus, statusCounts, groupByInviter, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
+import { listGuests, createGuest, updateGuest, setStatus, deleteGuest, reviewGuest } from "@/lib/trumpetsApi";
 import TrumpetGuestModal from "./TrumpetGuestModal";
 import TrumpetsSheetButton from "./TrumpetsSheetButton";
 import TrumpetsImportModal from "./TrumpetsImportModal";
@@ -10,6 +10,9 @@ import TrumpetsShareModal from "./TrumpetsShareModal";
 import { downloadCsvFile } from "@/lib/csv";
 
 const byName = (a, b) => a.name.localeCompare(b.name, "pt");
+const ORDER_KEY = "mcc_tf_leader_order";
+const readOrder = () => { try { const v = localStorage.getItem(ORDER_KEY); return isListOrder(v) ? v : "name"; } catch { return "name"; } };
+const writeOrder = (v) => { try { localStorage.setItem(ORDER_KEY, v); } catch { /* private mode */ } };
 
 // The GA leader's own list: the only place guest names and phones appear (spec rev. 3). Add / edit / attendance /
 // delete, a full CSV for the leader, the image for the WhatsApp group (motivos + names + who invited) and a shareable
@@ -22,6 +25,7 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
   const [modal, setModal] = useState(null); // null | { guest?: Guest }
   const [importing, setImporting] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [order, setOrder] = useState(readOrder); // A–Z by default, or grouped by who invited
   const fail = (e) => notify(tt.errors[e?.message] || tt.errors.generic);
 
   useEffect(() => {
@@ -35,9 +39,12 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
 
   const memberName = Object.fromEntries(members.map((m) => [m.id, m.name]));
   const ga = myGas.find((g) => g.id === gaId) || myGas[0];
-  const inGa = (guests || []).filter((g) => g.gaId === ga?.id).sort(byName);
+  // guests sent from the members' page wait apart (pending) and count nowhere until the leader confirms them
+  const pendingInGa = (guests || []).filter((g) => g.gaId === ga?.id && g.pending).sort(byName);
+  const inGa = (guests || []).filter((g) => g.gaId === ga?.id && !g.pending).sort(byName);
   const q = query.trim().toLowerCase();
   const rows = inGa.filter((g) => !q || g.name.toLowerCase().includes(q));
+  const pickOrder = (v) => { setOrder(v); writeOrder(v); };
 
   const replace = (g) => setGuests((prev) => (prev || []).map((x) => (x.id === g.id ? g : x)));
   const changed = () => onChanged?.();
@@ -48,6 +55,13 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
     setStatus(g.id, status).then((saved) => { replace(saved); changed(); }).catch(fail);
   };
   const split = statusCounts(inGa);
+
+  const review = (g, accept) => {
+    if (!accept && !window.confirm(fill(tt.discardConfirm, { name: g.name }))) return;
+    if (accept) replace({ ...g, pending: false });
+    else setGuests((prev) => prev.filter((x) => x.id !== g.id));
+    reviewGuest(g.id, accept).then((saved) => { if (saved) replace(saved); changed(); }).catch(fail);
+  };
 
   const save = async (input) => {
     if (modal?.guest) {
@@ -69,6 +83,20 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
     setModal(null);
     deleteGuest(g.id).then(changed).catch(fail);
   };
+
+  const rowOf = (g) => (
+    <div key={g.id} className="tf-row">
+      <div style={{ minWidth: 0 }}>
+        <button type="button" className="tf-name" onClick={() => setModal({ guest: g })}>{g.name}</button>
+        <div className="tf-muted">{g.phone && <a href={`tel:${g.phone}`}>{g.phone}</a>}{g.phone && g.email ? " · " : ""}{g.email}</div>
+      </div>
+      <div className="tf-muted tf-hide">{memberName[g.invitedByMemberId] || "—"}</div>
+      <div className="tf-muted tf-hide" title={g.notes}>{g.notes}</div>
+      <select className={`tf-status tf-st-${g.status}`} aria-label={fill(tt.statusOf, { name: g.name })} value={g.status} onChange={(e) => pickStatus(g, e.target.value)}>
+        {GUEST_STATUSES.map((st) => <option key={st} value={st}>{tt.statuses[st]}</option>)}
+      </select>
+    </div>
+  );
 
   const csvLabels = { name: tt.name, phone: tt.phone, email: tt.email, invitedBy: tt.invitedBy, ga: tt.ga, status: tt.status, statuses: tt.statuses, attended: tt.attended, yes: tt.yes, no: tt.no };
 
@@ -99,6 +127,12 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <input type="search" placeholder={tt.search} value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: "1 1 160px" }} />
+        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 700 }}>
+          {tt.listOrderLabel}
+          <select value={order} onChange={(e) => pickOrder(e.target.value)}>
+            {LIST_ORDERS.map((o) => <option key={o} value={o}>{tt.listOrders[o]}</option>)}
+          </select>
+        </label>
         <button className="btn btn-primary" onClick={() => setModal({})} style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <Plus size={16} /> {tt.add}
         </button>
@@ -116,6 +150,26 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
         </button>
       </div>
 
+      {!!pendingInGa.length && (
+        <section aria-labelledby="tf-pending-h" style={{ border: "2px solid var(--warn-border, #f59e0b)", borderRadius: 12, padding: "10px 14px", background: "var(--warn-bg, #fffbeb)", display: "flex", flexDirection: "column", gap: 8 }}>
+          <h4 id="tf-pending-h" style={{ margin: 0, fontSize: 14, fontWeight: 800 }}>{fill(tt.pendingTitle, { n: pendingInGa.length })}</h4>
+          <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>{tt.pendingHint}</div>
+          {pendingInGa.map((g) => (
+            <div key={g.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", background: "var(--card)", borderRadius: 10, padding: "8px 10px" }}>
+              <div style={{ flex: "1 1 180px", minWidth: 0 }}>
+                <div style={{ fontWeight: 700 }}>{g.name}</div>
+                <div style={{ fontSize: 13, color: "var(--muted)" }}>
+                  {memberName[g.invitedByMemberId] ? fill(tt.sharedInvitedBy, { name: memberName[g.invitedByMemberId] }) : tt.sharedNoInviter}
+                  {g.phone && <> · <a href={`tel:${g.phone}`}>{g.phone}</a></>}{g.email && ` · ${g.email}`}
+                </div>
+              </div>
+              <button className="btn btn-primary btn-sm" aria-label={fill(tt.confirmOf, { name: g.name })} onClick={() => review(g, true)}>{tt.confirmGuest}</button>
+              <button className="btn btn-ghost btn-sm" aria-label={fill(tt.discardOf, { name: g.name })} onClick={() => review(g, false)} style={{ color: "var(--danger)" }}>{tt.discardGuest}</button>
+            </div>
+          ))}
+        </section>
+      )}
+
       {!!inGa.length && (
         <div className="tf-split" aria-live="polite">
           <span><b>{inGa.length}</b> {tt.sharedGuests}</span>
@@ -128,21 +182,16 @@ export default function TrumpetsLeaderList({ tt, year, myGas, gas, members, noti
       ) : !rows.length ? (
         <div style={{ color: "var(--muted)", textAlign: "center", padding: 24 }}>{tt.empty}</div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {rows.map((g) => (
-            <div key={g.id} className="tf-row">
-              <div style={{ minWidth: 0 }}>
-                <button type="button" className="tf-name" onClick={() => setModal({ guest: g })}>{g.name}</button>
-                <div className="tf-muted">{g.phone && <a href={`tel:${g.phone}`}>{g.phone}</a>}{g.phone && g.email ? " · " : ""}{g.email}</div>
-              </div>
-              <div className="tf-muted tf-hide">{memberName[g.invitedByMemberId] || "—"}</div>
-              <div className="tf-muted tf-hide" title={g.notes}>{g.notes}</div>
-              <select className={`tf-status tf-st-${g.status}`} aria-label={fill(tt.statusOf, { name: g.name })} value={g.status} onChange={(e) => pickStatus(g, e.target.value)}>
-                {GUEST_STATUSES.map((st) => <option key={st} value={st}>{tt.statuses[st]}</option>)}
-              </select>
+        order === "name" ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>{rows.map(rowOf)}</div>
+        ) : (
+          groupByInviter(rows.map((g) => ({ ...g, invitedBy: memberName[g.invitedByMemberId] || "" })), order).map((grp) => (
+            <div key={grp.inviter || "-"} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <h4 style={{ margin: "6px 0 0", fontSize: 14, fontWeight: 800 }}>{grp.inviter || tt.sharedNoInviter} · {grp.guests.length}</h4>
+              {grp.guests.map(rowOf)}
             </div>
-          ))}
-        </div>
+          ))
+        )
       )}
 
       {importing && (

@@ -262,9 +262,9 @@ describe("/api/trumpet-guests summary and motivos", () => {
 
   it("edition returns the motivos, or empty strings when none", async () => {
     fakeDb();
-    expect((await call({ action: "edition", year: 2026 }, 4)).body).toEqual({ edition: { reasons: "", reasonsEn: "" } });
+    expect((await call({ action: "edition", year: 2026 }, 4)).body).toEqual({ edition: { reasons: "", reasonsEn: "", selfOpen: false } });
     fakeDb({ editions: [{ reasons: "# Motivo", reasons_en: "# Reason" }] });
-    expect((await call({ action: "edition", year: 2026 }, 2)).body).toEqual({ edition: { reasons: "# Motivo", reasonsEn: "# Reason" } });
+    expect((await call({ action: "edition", year: 2026 }, 2)).body).toEqual({ edition: { reasons: "# Motivo", reasonsEn: "# Reason", selfOpen: false } });
   });
 
   it("setEdition is pastor / admin only, upserts and caps the length", async () => {

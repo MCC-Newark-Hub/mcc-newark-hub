@@ -19,7 +19,23 @@ describe("dev store", () => {
   it("answers summary and keeps the motivos", () => {
     expect(devTrumpets({ action: "summary", year: 2026 }).summary.invited).toBeGreaterThan(0);
     devTrumpets({ action: "setEdition", year: 2026, reasons: "Orar", reasonsEn: "Pray" });
-    expect(devTrumpets({ action: "edition", year: 2026 }).edition).toEqual({ reasons: "Orar", reasonsEn: "Pray" });
-    expect(devTrumpets({ action: "edition", year: 2025 }).edition).toEqual({ reasons: "", reasonsEn: "" });
+    expect(devTrumpets({ action: "edition", year: 2026 }).edition).toEqual({ reasons: "Orar", reasonsEn: "Pray", selfOpen: false });
+    expect(devTrumpets({ action: "edition", year: 2025 }).edition).toEqual({ reasons: "", reasonsEn: "", selfOpen: false });
+  });
+
+  it("members' page: closed until opened; guests sent wait as pending and count nowhere until confirmed", () => {
+    const y = Number(new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }).slice(0, 4));
+    expect(devTrumpets({ action: "selfInfo" }).info.open).toBe(false);
+    expect(() => devTrumpets({ action: "selfSearch", church: "Newark, NJ - EUA", q: "nai" })).toThrow("self_closed");
+    devTrumpets({ action: "setSelfOpen", year: y, open: true });
+    const [m] = devTrumpets({ action: "selfSearch", church: "Newark, NJ - EUA", q: "nairon" }).members;
+    expect(devTrumpets({ action: "selfPick", memberId: m.id }).pick.ga.name).toBeTruthy();
+    const before = devTrumpets({ action: "summary", year: y }).summary.invited;
+    expect(devTrumpets({ action: "selfSubmit", memberId: m.id, guests: [{ name: "Pessoa Dev" }] })).toEqual({ added: 1, skipped: 0 });
+    expect(devTrumpets({ action: "summary", year: y }).summary.invited).toBe(before);
+    const g = devTrumpets({ action: "list", year: y }).guests.find((x) => x.name === "Pessoa Dev");
+    expect(g.pending).toBe(true);
+    expect(devTrumpets({ action: "review", id: g.id, accept: true }).guest.pending).toBe(false);
+    expect(devTrumpets({ action: "summary", year: y }).summary.invited).toBe(before + 1);
   });
 });

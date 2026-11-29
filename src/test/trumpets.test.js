@@ -3,7 +3,7 @@ import {
   cityOf, profileOf, listGaIds, summaryGaIds, buildSummary, canManagePanel, toGuest, cleanGuestInput,
   totalsByGa, sumTotals, guestsCsv, dayOf, buildStats,
 } from "@/lib/trumpets";
-import { isShareToken, toSharedList, groupByInviter, matchesShared, statusOf, statusCounts } from "@/lib/trumpets";
+import { isShareToken, toSharedList, groupByInviter, matchesShared, statusOf, statusCounts, LIST_ORDERS, isListOrder } from "@/lib/trumpets";
 
 const GAS = [
   { id: "GA1", name: "GA Central", church: "Newark, NJ - EUA" },
@@ -102,7 +102,7 @@ describe("guestsCsv", () => {
 describe("toGuest", () => {
   it("maps snake_case to camelCase", () => {
     expect(toGuest({ id: "u1", year: 2026, church: "N", ga_id: "GA1", name: "R", phone: null, email: null, invited_by_member_id: null, attended_at: null, notes: null, created_at: "c", updated_at: "u" }))
-      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", notes: "", createdAt: "c", updatedAt: "u" });
+      .toEqual({ id: "u1", year: 2026, church: "N", gaId: "GA1", name: "R", phone: "", email: "", invitedByMemberId: null, attendedAt: null, status: "invited", pending: false, notes: "", createdAt: "c", updatedAt: "u" });
   });
 });
 
@@ -189,6 +189,21 @@ describe("shared list (public link)", () => {
     expect(groupByInviter(guests).map((g) => [g.inviter, g.guests.length])).toEqual([["Tatiana", 2], ["Afonso", 1], ["Cleia", 1], ["", 1]]);
     expect(guests.filter((g) => matchesShared(g, "tatiána")).map((g) => g.name)).toEqual(["C", "D"]);
     expect(guests.filter((g) => matchesShared(g, "  ")).length).toBe(5);
+  });
+
+  it("orders inviter groups most → least, least → most or A–Z; guests A–Z inside; no inviter always last", () => {
+    const guests = [
+      { name: "Zeca", invitedBy: "Tatiana" }, { name: "Ana", invitedBy: "Tatiana" }, { name: "Bia", invitedBy: "Tatiana" },
+      { name: "Caio", invitedBy: "Cleia" }, { name: "Duda", invitedBy: "" }, { name: "Edu", invitedBy: "Afonso" }, { name: "Fê", invitedBy: "Afonso" },
+    ];
+    const shape = (order) => groupByInviter(guests, order).map((g) => [g.inviter, g.guests.length]);
+    expect(shape("most")).toEqual([["Tatiana", 3], ["Afonso", 2], ["Cleia", 1], ["", 1]]);
+    expect(shape("least")).toEqual([["Cleia", 1], ["Afonso", 2], ["Tatiana", 3], ["", 1]]);
+    expect(shape("inviterAz")).toEqual([["Afonso", 2], ["Cleia", 1], ["Tatiana", 3], ["", 1]]);
+    expect(groupByInviter(guests, "most")[0].guests.map((g) => g.name)).toEqual(["Ana", "Bia", "Zeca"]);
+    expect(LIST_ORDERS).toEqual(["name", "most", "least", "inviterAz"]);
+    expect(isListOrder("least")).toBe(true);
+    expect(isListOrder("x")).toBe(false);
   });
 });
 

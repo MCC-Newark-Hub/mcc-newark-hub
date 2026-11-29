@@ -13,6 +13,9 @@ const api = vi.hoisted(() => ({
   updateGuest: vi.fn(),
   setStatus: vi.fn(),
   deleteGuest: vi.fn(),
+  reviewGuest: vi.fn(),
+  setSelfOpen: vi.fn(async () => {}),
+  selfPageUrl: () => "https://hub.test/trombetas/convidar",
   listGoals: vi.fn(async () => []),
   saveGoal: vi.fn(async () => {}),
   getShareLink: vi.fn(async () => null),
@@ -93,6 +96,31 @@ describe("Trombetas e Festas tab", () => {
     expect(api.listGuests).not.toHaveBeenCalled();
   });
 
+  it("pastor opens and closes the members' page for this year; the link shows while it is open; others don't see the switch", async () => {
+    const y = new Date().getFullYear();
+    renderAs({ name: "Pr", sysRoles: ["pastor"] });
+    const sw = await screen.findByRole("checkbox", { name: /Página para os membros cadastrarem convidados/ });
+    expect(sw.checked).toBe(false);
+    expect(screen.queryByText("https://hub.test/trombetas/convidar")).toBeNull();
+    fireEvent.click(sw);
+    await waitFor(() => expect(api.setSelfOpen).toHaveBeenCalledWith(y, true));
+    expect(screen.getByText("https://hub.test/trombetas/convidar")).toBeTruthy();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Página para os membros/ }));
+    await waitFor(() => expect(api.setSelfOpen).toHaveBeenCalledWith(y, false));
+    fireEvent.change(screen.getByRole("combobox", { name: /Ano/ }), { target: { value: String(y - 1) } });
+    expect(screen.queryByRole("checkbox", { name: /Página para os membros/ })).toBeNull();
+  });
+
+  it("the switch starts on when the year's page is open, and GA leaders never see it", async () => {
+    api.getEdition.mockResolvedValue({ reasons: "", reasonsEn: "", selfOpen: true });
+    const { unmount } = renderAs({ name: "Pr", sysRoles: ["admin"] });
+    await waitFor(() => expect(screen.getByRole("checkbox", { name: /Página para os membros/ }).checked).toBe(true));
+    unmount();
+    renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
+    await screen.findByText("Rita");
+    expect(screen.queryByRole("checkbox", { name: /Página para os membros/ })).toBeNull();
+  });
+
   it("GA leader lands on their GA, sees the list and can export the image for the group", async () => {
     renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
     expect(await screen.findByText("Rita")).toBeTruthy();
@@ -100,6 +128,57 @@ describe("Trombetas e Festas tab", () => {
     expect(screen.getByRole("button", { name: /Imagem para o grupo/ })).toBeTruthy();
     expect(screen.queryByRole("link", { name: /Abrir painel/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Editar motivos/ })).toBeNull();
+  });
+
+  it("guests sent by members wait in 'A confirmar'; the leader confirms or discards; they stay out of the list and counts until then", async () => {
+    const visita = { ...rita, id: "g9", name: "Visita", phone: "", pending: true };
+    api.listGuests.mockResolvedValue([rita, visita, { ...rita, id: "g8", name: "Outra", pending: true }]);
+    api.reviewGuest.mockImplementation(async (id, accept) => (accept ? { ...visita, pending: false } : null));
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
+    const box = await screen.findByRole("region", { name: "A confirmar (2)" });
+    expect(within(box).getByText("Visita")).toBeTruthy();
+    expect(within(box).getAllByText(/convidado por Ana/).length).toBe(2);
+    const listNames = () => [...document.querySelectorAll(".tf-row .tf-name")].map((b) => b.textContent);
+    expect(listNames()).toEqual(["Rita"]);
+    expect(document.querySelector(".tf-split").textContent).toMatch(/^1 convidados/);
+    fireEvent.click(within(box).getByRole("button", { name: "Confirmar Visita" }));
+    await waitFor(() => expect(api.reviewGuest).toHaveBeenCalledWith("g9", true));
+    expect(listNames()).toEqual(["Rita", "Visita"]);
+    expect(screen.getByRole("region", { name: "A confirmar (1)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Descartar Outra" }));
+    await waitFor(() => expect(api.reviewGuest).toHaveBeenCalledWith("g8", false));
+    expect(screen.queryByRole("region", { name: /A confirmar/ })).toBeNull();
+    window.confirm.mockRestore();
+  });
+
+  it("GA leader list opens A–Z and can group by who invited, most → fewest, fewest → most or A–Z", async () => {
+    members.push({ id: "M2", name: "Bruno", church: "Newark, NJ - EUA" });
+    api.listGuests.mockResolvedValue([
+      rita,
+      { ...rita, id: "g2", name: "Zuleica" },
+      { ...rita, id: "g3", name: "Carla", invitedByMemberId: "M2" },
+      { ...rita, id: "g4", name: "Bete", invitedByMemberId: null },
+    ]);
+    try {
+      renderAs({ name: "GA", sysRoles: ["ga_leader"], gaIds: ["GA1"] });
+      await screen.findByText("Rita");
+      const names = () => [...document.querySelectorAll(".tf-row .tf-name")].map((b) => b.textContent);
+      const groups = () => screen.queryAllByRole("heading", { level: 4 }).map((h) => h.textContent);
+      const order = screen.getByRole("combobox", { name: "Ordenar" });
+      expect(order.value).toBe("name");
+      expect(names()).toEqual(["Bete", "Carla", "Rita", "Zuleica"]);
+      expect(groups()).toEqual([]);
+      fireEvent.change(order, { target: { value: "most" } });
+      expect(groups()).toEqual(["Ana · 2", "Bruno · 1", "Sem convidante informado · 1"]);
+      expect(names()).toEqual(["Rita", "Zuleica", "Carla", "Bete"]);
+      fireEvent.change(order, { target: { value: "least" } });
+      expect(groups()).toEqual(["Bruno · 1", "Ana · 2", "Sem convidante informado · 1"]);
+      fireEvent.change(order, { target: { value: "inviterAz" } });
+      expect(groups()).toEqual(["Ana · 2", "Bruno · 1", "Sem convidante informado · 1"]);
+    } finally {
+      members.pop();
+    }
   });
 
   it("a GA leader with no GA gets the empty state and no API calls for lists", async () => {

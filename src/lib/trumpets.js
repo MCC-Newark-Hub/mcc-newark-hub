@@ -71,6 +71,7 @@ export function toGuest(r) {
     invitedByMemberId: r.invited_by_member_id || null,
     attendedAt: r.attended_at || null,
     status: statusOf(r),
+    pending: !!r.pending,
     notes: r.notes || "",
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -99,6 +100,12 @@ export const guestKey = (name, phone) => `${foldText(name)}|${String(phone || ""
 
 // Most guests one import may send (the server enforces it too).
 export const IMPORT_MAX = 500;
+
+// The members' page (/trombetas/convidar, migration 059): guests one send may carry, guests one member may have waiting
+// for the leader, and guests one device may send in 24 h.
+export const SELF_MAX = 10;
+export const SELF_PENDING_MAX = 40;
+export const SELF_KEY_DAY_MAX = 60;
 
 export function sumTotals(guests = []) {
   const invited = guests.length;
@@ -220,17 +227,27 @@ export function toSharedList(rows, { members = [], ga, year }) {
   return { year, ga: ga?.name || "", church: ga?.church || "", guests };
 }
 
-// The public list grouped by who invited: most guests first, then by name; guests without an inviter last.
-export function groupByInviter(guests) {
+// How a guest list is shown (leader list and the shared page): "name" = flat A–Z (the default); the others group by
+// who invited — most guests first, fewest first, or the inviters A–Z.
+export const LIST_ORDERS = ["name", "most", "least", "inviterAz"];
+export const isListOrder = (v) => LIST_ORDERS.includes(v);
+
+const byNamePt = (a, b) => String(a).localeCompare(String(b), "pt", { sensitivity: "base" });
+
+// Guests grouped by `invitedBy` (a name), guests A–Z inside each group; guests without an inviter always last.
+export function groupByInviter(guests, order = "most") {
   const map = new Map();
   for (const g of guests || []) {
     const k = g.invitedBy || "";
     if (!map.has(k)) map.set(k, []);
     map.get(k).push(g);
   }
+  const bySize = order === "least" ? (a, b) => a.guests.length - b.guests.length
+    : order === "inviterAz" ? () => 0
+    : (a, b) => b.guests.length - a.guests.length;
   return [...map.entries()]
-    .map(([inviter, list]) => ({ inviter, guests: list }))
-    .sort((a, b) => (!a.inviter) - (!b.inviter) || b.guests.length - a.guests.length || a.inviter.localeCompare(b.inviter, "pt"));
+    .map(([inviter, list]) => ({ inviter, guests: [...list].sort((a, b) => byNamePt(a.name, b.name)) }))
+    .sort((a, b) => (!a.inviter) - (!b.inviter) || bySize(a, b) || byNamePt(a.inviter, b.inviter));
 }
 
 // Search on the public list: by the guest's or the inviter's name, accents and case ignored.
