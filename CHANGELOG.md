@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Editar Membro (Secretaria, líder de GA, CMS): saving a member no longer moves them to the editor's own church. The church now follows the member's group, or stays the member's own; only a new member without a group takes the editor's church. A secretary based in New York who sees every church had moved a Newark 2 member to New York this way (`src/lib/memberChurch.js`).
+
 ### Added
 - **Trombetas e Festas: motivos on their own page** (`/trombetas/motivos`, no PIN): read the year's motivos and download them as an image. The members' page shows a "Ver os motivos" link instead of the full text; the public pages and the panel show only the data.
 - Trombetas e Festas: the big-screen panel no longer shows the motivos (only the numbers). They stay on the tab and on the members' page.
