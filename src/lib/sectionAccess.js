@@ -5,8 +5,8 @@ import { GL_TEAM } from "@/lib/praiseLists";
 export const SECTION_ROLES = {
   events: ["admin", "clerk", "pastor", "ga_leader", "team_leader", "treasurer"],
   cms: ["admin", "clerk", "pastor", "ga_leader"],
-  // GA leaders only reach the Trombetas e Festas tab (AssistanceSection filters the tabs)
-  assistance: ["admin", "clerk", "pastor", "ga_leader"],
+  // GA leaders only reach the Trombetas e Festas and Visitas tabs; GA secretaries only Visitas (AssistanceSection filters)
+  assistance: ["admin", "clerk", "pastor", "ga_leader", "ga_secretary"],
   // GA leaders don't need Escalas or Culto Profético (they still see them through any other role they hold)
   schedule: ["admin", "clerk", "pastor", "treasurer"],
   worship: ["admin", "clerk", "pastor", "treasurer"],

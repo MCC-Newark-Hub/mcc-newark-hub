@@ -15,7 +15,8 @@ import { isCiaCategory } from "@/lib/acessibilidade";
 import { isHubChurch as hubChurch } from "@/lib/hubGroup";
 import { memberChurchFor } from "@/lib/memberChurch";
 import NoGroupConfirm, { NoGroupTag } from "@/components/directory/NoGroupConfirm";
-import { useT } from "@/i18n/strings";
+import { useT, useLang } from "@/i18n/strings";
+import MemberVisits from "@/components/directory/MemberVisits";
 import { MARITAL_STATUSES, MEMBERSHIP_STATUSES, isValidBirthDate } from "@/lib/memberAlerts";
 
 // Church-locked member editor: the church field is not editable; it follows the group (memberChurchFor).
@@ -39,6 +40,7 @@ export default function MemberEditModal({
 }) {
   const [askNoGroup, setAskNoGroup] = useState(false);
   const ta = useT().memberAlerts;
+  const lang = useLang();
   if (!editingMember) return null;
 
   // Hub churches (Newark, Philadelphia, New York, Toms River) should have every member in a group. It is not
@@ -310,6 +312,7 @@ export default function MemberEditModal({
           <textarea rows={2} value={editingMember.notes} onChange={(e) => setEditingMember({ ...editingMember, notes: e.target.value })} style={{ resize: "vertical" }} />
         </div>
       </div>
+      {editingMember.id && <MemberVisits lang={lang} memberId={editingMember.id} />}
       <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
         <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setEditingMember(null)} disabled={savingMember}>Cancelar</button>
         <button className="btn btn-primary" style={{ flex: 2 }} onClick={() => saveMember()} disabled={savingMember}>{savingMember ? "Salvando…" : "Salvar"}</button>

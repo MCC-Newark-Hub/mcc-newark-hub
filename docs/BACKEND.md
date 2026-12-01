@@ -42,6 +42,7 @@ Standalone tables (no foreign key): `app_users`, `app_settings`, `audit_log`, `o
 | `churches` | Churches | `display`, `city`, `state_code`, `country`, `address`, `pastor_id`, `church_type` (Church / Preaching Point), `property_ownership` |
 | `church_groups` + `church_group_members` | Hubs, areas and regions | `name`, `kind`; links each group to its churches |
 | `org_responsibles` | Org-chart people in charge | `scope` (area/hub/church), `ref`, `kind` (responsible/co), `member_id` or `name` |
+| `visits` | Assistência › Visitas (migration 062, **server-only**: only `api/visits.js` reads and writes it) | `target_kind` (member/family/guest), `member_id`/`family_id`/`target_name`, `church`, `ga_id`, `kind` (pastoral/ga), `joint`, `reason`, `status` (requested/scheduled/done/canceled), `scheduled_for`, `visited_on`, `leader_member_id`/`leader_name` (dirigente), `visitors`, `present_member_ids`, `notes`, `secretary_can_see`, `follow_up_of` |
 
 ### 2.2 Events and registrations
 
@@ -95,6 +96,9 @@ Legend: **V** = view · **E** = edit · **—** = no access. "Church" = only the
 | Schedules (door, flowers, prayer) | V·E | V | V | V | V | V | reads door duty and prayer; picks a prayer slot |
 | Praise Song List | V·E | V | V | V | V·E (Praise Group) | V | creates and edits with the link; reads the published list |
 | Users, PINs, lists, audit log | V·E | — | — | — | — | — | — |
+| Visits (Visitas) | V·E (a visit by the pastor alone: metadata only, no edit) | V (church, metadata only) | V·E (everything) | V·E (their GAs; never the pastor-only visits) | — | — | — |
+
+The **GA secretary** profile (`ga_secretary`) reaches only Visitas, for their GAs: like the GA leader, except that a visit with the pastor shows its notes only when `secretary_can_see` is on.
 
 **Most sensitive data:** PINs (`app_users.pin`), contacts and health of minors (`members`), amounts paid (`registrations`, `treasury_*`).
 

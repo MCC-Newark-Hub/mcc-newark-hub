@@ -10,6 +10,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Assistência › **Visitas**: pastors and GAs request, schedule and record visits to members, families and newcomers (away, sick, newcomer, routine), with the dirigente, the team, who of the family was home, notes and follow-ups; open / done lists, "not visited for 3 / 6 / 12 months", a report by church / GA with CSV, and the latest visits on the member card. A pastoral visit by the pastor alone is read in full only by the pastor; admins see its metadata.
+- New profile **Secretário(a) de GA** (`ga_secretary`): sees only Assistência › Visitas, for their GAs.
+
+### Database
+- Migration `062_visits.sql`: table `visits`, server-only (RLS on, no browser privileges), through `api/visits.js`.
+
+### Added
 - **Avisos (member alerts) for GA leaders, Secretaria, Pastor and Admin.** A "N avisos pendentes" panel at the top of the GA leader's screen, and a new **Avisos** tab in the Diretório for every profile (GA leaders see their groups, secretaries and pastors their churches, admins everyone). Each alert can be dismissed; it comes back when its number changes. The alerts:
   - **Promoção de Classe pendente**: class (0-3, Criança, Intermediário, Adolescente, Jovem, Adulto) that doesn't match the birth date and marital status. Classes are 0-3 = 0–2, Criança = 3–6, Intermediário = 7–10, Adolescente = 11–14, measured at the latest class promotion; from 15 the marital status decides, at any age: single → Jovem, married / widowed / divorced → Adulto. Promotions happen in set months (default March and August, changed in **Configurações › Listas**): birthdays up to the promotion month move up in it, the others wait for the next one.
   - **Promoção de Situação pendente**: Membro Não Batizado / Assistido aged 12+ → Candidato a Batismo; someone with a church function who isn't Membro → Membro; a CIA class marked Membro → Membro Não Batizado.
