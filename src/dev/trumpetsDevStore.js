@@ -80,6 +80,11 @@ export function devTrumpets(body) {
     case "setSelfOpen":
       editions[year] = { ...(editions[year] || { reasons: "", reasonsEn: "" }), selfOpen: !!body.open };
       return { ok: true };
+    case "reasons": {
+      const y = thisYear();
+      const e = editions[y] || {};
+      return { reasons: { year: y, reasons: e.reasons || "", reasonsEn: e.reasonsEn || "" } };
+    }
     case "selfInfo": {
       const y = thisYear();
       const e = editions[y] || {};

@@ -49,9 +49,10 @@ describe("Trombetas members' page", () => {
     expect(screen.queryByLabelText("Sua igreja")).toBeNull();
   });
 
-  it("finds the member by name and shows their GA and its leader, with the motivos on top", async () => {
+  it("finds the member by name and shows their GA and its leader; the motivos are a link to their own page", async () => {
     await pickAna();
-    expect(screen.getByText("Pela salvação")).toBeTruthy();
+    expect(screen.queryByText("Pela salvação")).toBeNull();
+    expect(screen.getByRole("link", { name: /Ver os motivos/ }).getAttribute("href")).toBe("/trombetas/motivos");
     expect(api.searchSelfMembers).toHaveBeenCalledWith("Newark, NJ - EUA", "ana");
     expect(api.pickSelfMember).toHaveBeenCalledWith("M1");
     expect(screen.getByText("Ana Souza")).toBeTruthy();

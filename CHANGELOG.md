@@ -10,6 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Trombetas e Festas: motivos on their own page** (`/trombetas/motivos`, no PIN): read the year's motivos and download them as an image. The members' page shows a "Ver os motivos" link instead of the full text; the public pages and the panel show only the data.
 - Trombetas e Festas: the big-screen panel no longer shows the motivos (only the numbers). They stay on the tab and on the members' page.
 - **Trombetas e Festas: dashboard and report for Admin, Pastor and Secretaria.** The panel (`/assistance/trombetas/painel`) now opens for the Secretaria too, with the numbers of their churches only (checked on the server; with one church it opens on it). Admin and Pastor get a church picker ("Todas as igrejas" or one), kept in the address (`?igreja=`). The tab has **"Baixar relatório"** (CSV for Excel): one row for the total and for each church, GA and member, with invited, confirmed, in person, online, present, % and goal, in each person's scope. GA leaders get neither.
 - **Trombetas e Festas: Presencial or Online.** A guest's situation is now Convidado, Confirmado, Presencial or Online; when Online, a second picker says how they joined: "Não sei", Zoom or YouTube (you may not know the channel). Online, Zoom and YouTube all count as online and as attended. The counter that said "pendentes" now says "sem resposta", so it isn't mixed up with "A confirmar".
