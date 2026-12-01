@@ -9,6 +9,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Avisos (member alerts) for GA leaders, Secretaria, Pastor and Admin.** A "N avisos pendentes" panel at the top of the GA leader's screen, and a new **Avisos** tab in the Diretório for every profile (GA leaders see their groups, secretaries and pastors their churches, admins everyone). Each alert can be dismissed; it comes back when its number changes. The alerts:
+  - **Promoção de Classe pendente**: class (0-3, Criança, Intermediário, Adolescente, Jovem, Adulto) that doesn't match the birth date and marital status. Classes are 0-3 = 0–2, Criança = 3–6, Intermediário = 7–10, Adolescente = 11–14, measured at the latest class promotion; from 15 the marital status decides, at any age: single → Jovem, married / widowed / divorced → Adulto. Promotions happen in set months (default March and August, changed in **Configurações › Listas**): birthdays up to the promotion month move up in it, the others wait for the next one.
+  - **Promoção de Situação pendente**: Membro Não Batizado / Assistido aged 12+ → Candidato a Batismo; someone with a church function who isn't Membro → Membro; a CIA class marked Membro → Membro Não Batizado.
+  - **Dados cadastrais incompletos**: missing birth date, Situação, sex or class, and for Jovem / Adulto marital status and e-mail.
+  - **Famílias inconsistentes**: a family link saved on one side only (with a "Corrigir vínculo" button), or a family split across assistance groups.
+  - **Frequência de Culto em atraso**: no service census sent for the church in the last 4 weeks.
+  The class and Situação pages show each member with age, marital status, current → suggested and the reason, with a button that applies the suggestion (a class change also updates the member's open registrations) and Editar Membro. Rules in `src/lib/memberAlerts.js`, reads and writes in `src/lib/memberAlertsData.js`.
+- Editar Membro: **Data de nascimento**, **Estado civil** (Solteiro(a), Casado(a), Viúvo(a), Divorciado(a)) and **Situação** (Membro, Membro Não Batizado, Visitante, Visitante Frequente, Assistido, Candidato a Batismo).
+
 ### Changed
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
@@ -119,6 +129,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - **Project convention: English first, everything localized** — code, comments, docs and file names are written in English; Portuguese is a translation made on request; every user-facing string goes through `src/i18n/strings.js` (PT and EN).
 
 ### Database
+- **Migration 061** — `members.birth_date`, `members.marital_status`, `members.membership_status` (stable codes, checked), and `app_settings.class_promotion_months` (default `{3,8}`). Run it before deploying: Editar Membro now saves these columns.
 - **Migration 060** — `trumpet_guests.status` also accepts `online` (channel not known); `reported_status` (in_person | online) and `reported_at` for the presence a member reports on the members' page, waiting for the GA leader. Apply **before** deploying.
 - **Migration 059** — `trumpet_guests.pending` and `submit_key`, `trumpet_editions.self_open` for the Trombetas members' page. Tables stay server-only. **Apply before deploying** (the code filters on `pending`).
 - **Migration 058** — `trumpet_guests.status` (`invited` default, `confirmed`, `in_person`, `zoom`, `youtube`; CHECK constraint). Rows with `attended_at` set become `in_person`. `attended_at` stays the moment the guest first joined, so the existing counts keep reading it.

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { BookOpen, Building2, Star, Upload, LayoutDashboard, FileSpreadsheet, Network, Users, HeartHandshake, Home } from "lucide-react";
+import { BookOpen, Building2, Star, Upload, LayoutDashboard, FileSpreadsheet, Network, Users, HeartHandshake, Home, Bell } from "lucide-react";
 import { useAppDataContext } from "@/context/AppDataContext";
 import { useTopbarContent } from "@/context/TopbarContext";
 import Sidebar from "@/components/Sidebar";
@@ -12,7 +12,8 @@ import FamiliesPanel from "@/components/directory/FamiliesPanel";
 import GroupsPanel from "@/components/directory/GroupsPanel";
 import OrgChartPanel from "@/components/directory/OrgChartPanel";
 import { ORG_CHART_USER_IDS } from "@/constants";
-import { scopedDirectory } from "@/lib/directoryStats";
+import { scopedDirectory, alertScope, cityOf } from "@/lib/directoryStats";
+import MemberAlertsPanel from "@/components/directory/MemberAlerts";
 import { AdminDirectory, AdminGA, AdminImport } from "@/views/AdminView";
 
 // Diretório: members, families, groups and functions — the tools that used to sit in the Eventos menu.
@@ -37,6 +38,7 @@ function CMSScoped({ props, lang, kind }) {
   const scoped = useMemo(() => scopedDirectory({ user, members, families, gas }, kind), [user, members, families, gas, kind]);
   const navItems = [
     { id: "overview", icon: <LayoutDashboard size={16} />, label: pt ? "Visão Geral" : "Overview" },
+    { id: "alerts", icon: <Bell size={16} />, label: pt ? "Avisos" : "Alerts" },
     ...(kind === "ga_leader"
       ? [{ id: "members_families", icon: <Users size={16} />, label: pt ? "Membros e Famílias" : "Members and Families" }]
       : [
@@ -60,6 +62,7 @@ function CMSScoped({ props, lang, kind }) {
         <div className="main-scroll">
           <div className="page-pad">
             {sec === "overview" && <OverviewPanel />}
+            {sec === "alerts" && <AlertsTab props={props} kind={kind} />}
             {sec === "members" && membersPanel}
             {sec === "families" && familiesPanel}
             {sec === "groups" && (
@@ -86,16 +89,10 @@ function CMSOverviewOnly({ props, lang }) {
   useTopbarContent({ title: pt ? "Diretório" : "Directory" });
   // The pastors on ORG_CHART_USER_IDS also get the Organograma (read-only), same as in Eventos.
   const showOrg = ORG_CHART_USER_IDS.includes(props.user?.id);
-  if (!showOrg) {
-    return (
-      <div className="app-shell">
-        <div className="main-scroll"><div className="page-pad"><OverviewPanel /></div></div>
-      </div>
-    );
-  }
   const navItems = [
     { id: "overview", icon: <LayoutDashboard size={16} />, label: pt ? "Visão Geral" : "Overview" },
-    { id: "org", icon: <Network size={16} />, label: pt ? "Organograma" : "Org chart" },
+    { id: "alerts", icon: <Bell size={16} />, label: pt ? "Avisos" : "Alerts" },
+    ...(showOrg ? [{ id: "org", icon: <Network size={16} />, label: pt ? "Organograma" : "Org chart" }] : []),
   ];
   return (
     <div className="app-shell">
@@ -104,11 +101,27 @@ function CMSOverviewOnly({ props, lang }) {
         <div className="main-scroll">
           <div className="page-pad">
             {sec === "overview" && <OverviewPanel />}
+            {sec === "alerts" && <AlertsTab props={props} kind="pastor" />}
             {sec === "org" && <OrgChartPanel churches={props.churches} members={props.members} />}
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+// Avisos (member alerts) for the people this profile looks after (alertScope); leaders and secretaries fix the data there.
+function AlertsTab({ props, kind }) {
+  const { user, members, families, gas } = props;
+  const scoped = useMemo(() => alertScope({ user, members, families, gas }, kind), [user, members, families, gas, kind]);
+  const churchNames = useMemo(() => [...new Set(scoped.gas.map((g) => cityOf(g.church)).filter(Boolean))].sort(), [scoped.gas]);
+  return (
+    <MemberAlertsPanel
+      members={scoped.list} allMembers={members} setMembers={props.setMembers} families={scoped.families} setFamilies={props.setFamilies}
+      gas={scoped.gas} churches={props.churches} defaultChurch={scoped.church} setRegs={props.setRegs} notify={props.notify} logAudit={props.logAudit}
+      user={user} churchNames={churchNames} censusHref={kind === "ga_leader" ? "/frequencia" : "/assistance"}
+      promotionMonths={props.settings?.classPromotionMonths} showEmpty
+    />
   );
 }
 
@@ -125,6 +138,7 @@ function CMSAdmin({ props, lang }) {
   useTopbarContent({ title: pt ? "Diretório" : "Directory" });
   const navItems = [
     { id: "overview", icon: <LayoutDashboard size={16} />, label: pt ? "Visão Geral" : "Overview" },
+    { id: "alerts", icon: <Bell size={16} />, label: pt ? "Avisos" : "Alerts" },
     ...DIRECTORY_GROUPS.map((g) => ({ id: g.id, icon: g.icon, label: pt ? g.pt : g.en })),
     { id: "reports", icon: <FileSpreadsheet size={16} />, label: pt ? "Relatórios" : "Reports" },
     { id: "ga", icon: <Building2 size={16} />, label: pt ? "Inscrições por GA" : "Registrations by GA" },
@@ -138,6 +152,7 @@ function CMSAdmin({ props, lang }) {
         <div className="main-scroll">
           <div className="page-pad">
             {sec === "overview" && <OverviewPanel />}
+            {sec === "alerts" && <AlertsTab props={props} kind="admin" />}
             {DIRECTORY_GROUPS.filter((g) => g.id === sec).map((g) => <AdminDirectory key={g.id} {...props} tabs={g.tabs} title={pt ? g.pt : g.en} />)}
             {sec === "reports" && (
               <>

@@ -18,12 +18,13 @@ import { groupByFamily } from "@/lib/family";
 import InfoCard from "@/components/InfoCard";
 import MoreMenu from "@/components/MoreMenu";
 import ViewToggle from "@/components/ViewToggle";
+import MemberAlertsPanel from "@/components/directory/MemberAlerts";
 import { useViewMode } from "@/hooks/useViewMode";
 
 const cityOf = (s) => (s || "").split(",")[0].trim().toLowerCase();
 
 function GALeaderView(props) {
-  const { event, regs, setRegs, members, setMembers, gas, families, setFamilies, churches, user, lang, notify, submitApproval, logAudit } = props;
+  const { event, regs, setRegs, members, setMembers, gas, families, setFamilies, churches, user, lang, notify, submitApproval, logAudit, settings } = props;
   const t = useT();
   useTopbarContent({ title: t.gaTitle, sub: eventSubtitle(event, lang), helpPath: "reference/roles" });
   const [resendingId, setResendingId] = useState(null);
@@ -113,6 +114,7 @@ function GALeaderView(props) {
   // Families are scoped to the leader's own group(s), not the whole city — unlike
   // myMembers/myFamilies above, which stay city-wide since they back the member
   // transfer flow (a leader can pull a member into their group from anywhere in it).
+  const alertChurches = [...new Set(myGAs.map((g) => String(g.church || "").split(",")[0].trim()).filter(Boolean))];
   const myGaFamilies = families.filter((f) => (f.memberIds || []).some((id) => allMyMembers.some((m) => m.id === id)));
   const myEventRegs = allEventRegs.filter((r) => allMyMembers.some((m) => m.id === r.memberId));
   const myWlRegsForReports = myEventRegs.filter((r) => r.waitlisted && !r.cancelled);
@@ -164,6 +166,13 @@ function GALeaderView(props) {
               </button>
             </div>
           </div>
+
+          {/* Avisos: class / Situação promotions, missing data, families, attendance — for the leader's own groups. */}
+          <MemberAlertsPanel
+            members={allMyMembers} allMembers={members} setMembers={setMembers} families={families} setFamilies={setFamilies}
+            gas={myChurchGAs} churches={churches} defaultChurch={myChurch} setRegs={setRegs} notify={notify} logAudit={logAudit}
+            user={user} churchNames={alertChurches} censusHref="/frequencia" promotionMonths={settings?.classPromotionMonths}
+          />
 
           {showReports && (
             <div style={{ marginBottom: 20 }}>

@@ -7,6 +7,7 @@ import Sidebar from "@/components/Sidebar";
 import ListasTab from "@/views/admin/ListasTab";
 import AuditLogTab from "@/views/admin/AuditLogTab";
 import { AdminUsers, AdminDirectory } from "@/views/AdminView";
+import ClassPromotionMonthsCard from "@/components/directory/ClassPromotionMonthsCard";
 
 // Configurações: users & PINs, the lookup lists and the audit log — moved out of the Eventos menu.
 // Admin-only (the hub tile already is); any other profile that types /settings gets the placeholder.
@@ -33,6 +34,10 @@ function SettingsAdmin({ props, lang }) {
         <div className="main-scroll">
           <div className="page-pad">
             {sec === "users" && <AdminUsers dbUsers={props.dbUsers} setDbUsers={props.setDbUsers} churches={props.churches} dbTeams={props.dbTeams} gas={props.gas} notify={props.notify} settings={props.settings} updateSessionTtlHours={props.updateSessionTtlHours} updatePaymentMarkerIds={props.updatePaymentMarkerIds} logAudit={props.logAudit} />}
+            {sec === "listas" && (
+              <ClassPromotionMonthsCard key={(props.settings?.classPromotionMonths || []).join(",")} settings={props.settings}
+                updateClassPromotionMonths={props.updateClassPromotionMonths} notify={props.notify} />
+            )}
             {sec === "listas" && (
               <div className="card" style={{ padding: "18px 20px" }}>
                 <h2 style={{ fontWeight: 700, fontSize: 17, marginBottom: 18 }}>{pt ? "Listas" : "Lists"}</h2>
