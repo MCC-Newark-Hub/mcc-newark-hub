@@ -62,15 +62,15 @@ function AdminView(props) {
   const navToRegs = (filter) => { setRegsInitialFilter(filter); setSec("regs"); };
   const navItems = [
     { id: "overview", icon: <LayoutDashboard size={16} />, label: t.overview },
-    { id: "resumo", icon: <BarChart2 size={16} />, label: "Resumo" },
+    { id: "resumo", icon: <BarChart2 size={16} />, label: t.navSummary },
     { id: "regs", icon: <ClipboardList size={16} />, label: t.registrations },
     { id: "teams", icon: <Users size={16} />, label: t.teams },
     { id: "approvals", icon: <Clock size={16} />, label: `${t.approvals}${pendingApprovals.length > 0 ? ` (${pendingApprovals.length})` : ""}` },
     { id: "reports", icon: <BarChart2 size={16} />, label: t.reports },
     { id: "events", icon: <Calendar size={16} />, label: t.events },
-    { id: "tesouraria", icon: <DollarSign size={16} />, label: "Tesouraria" },
-    { id: "kitchen", icon: <UtensilsCrossed size={16} />, label: "Cozinha" },
-    { id: "badges", icon: <IdCard size={16} />, label: "Crachás" },
+    { id: "tesouraria", icon: <DollarSign size={16} />, label: t.navTreasury },
+    { id: "kitchen", icon: <UtensilsCrossed size={16} />, label: t.navKitchen },
+    { id: "badges", icon: <IdCard size={16} />, label: t.navBadges },
   ];
   return (
     <div className="app-shell">
@@ -190,24 +190,24 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
           <PauseControl event={event} onToggle={toggleRegistrationPaused} lang={lang} />
           {!event?.registrations_locked && (
             <button className="btn btn-sm btn-danger" onClick={() => setConfirmClose(true)}>
-              🔒 Encerrar Inscrições
+              🔒 {t.closeRegs}
             </button>
           )}
           {event?.registrations_locked && (
             <span style={{ fontSize: 13, fontWeight: 700, color: "#dc2626", padding: "6px 12px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8 }}>
-              🔒 Inscrições Encerradas
+              🔒 {t.regsClosedBadge}
             </span>
           )}
         </div>
       </div>
       {event?.registrations_locked && (
         <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#dc2626", fontWeight: 600 }}>
-          🔒 Inscrições encerradas — pendentes movidos para lista de espera, pagos promovidos para a lista principal.
+          🔒 {t.regsClosedBanner}
         </div>
       )}
       {!event?.registrations_locked && event?.registration_paused && (
         <div style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#92400e", fontWeight: 600 }}>
-          {event?.registration_pause_mode === "waitlist" ? "⏸ Inscrições pausadas — novas inscrições vão para a lista de espera e passam para a lista principal ao retomar, enquanto houver vagas." : "⏸ Inscrições pausadas — ninguém consegue se inscrever, nem na lista de espera."}
+          ⏸ {event?.registration_pause_mode === "waitlist" ? t.regsPausedWaitlist : t.regsPausedAll}
           {setLeadersRegisterWhenPaused && (
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, marginBottom: 0, fontSize: 13, fontWeight: 500, textTransform: "none", letterSpacing: "normal", color: "#92400e", cursor: "pointer" }}>
               <input type="checkbox" style={{ width: "auto", margin: 0, flex: "none" }} checked={leadersMayRegisterWhenPaused(event)} onChange={(e) => setLeadersRegisterWhenPaused(e.target.checked)} />
@@ -218,19 +218,19 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
       )}
       {confirmClose && (
         <div style={{ background: "#fef2f2", border: "2px solid #dc2626", borderRadius: 10, padding: "16px", marginBottom: 14 }}>
-          <div style={{ fontWeight: 700, fontSize: 15, color: "#dc2626", marginBottom: 8 }}>🔒 Confirmar Encerramento de Inscrições</div>
+          <div style={{ fontWeight: 700, fontSize: 15, color: "#dc2626", marginBottom: 8 }}>🔒 {t.closeConfirmTitle}</div>
           <div style={{ fontSize: 13, color: "#374151", marginBottom: 12 }}>
-            Esta ação irá:<br />
-            • Mover <strong>todos os pendentes</strong> para a lista de espera<br />
-            • Promover <strong>todos os pagos da lista de espera</strong> para a lista principal<br />
-            • <strong>Bloquear</strong> novas inscrições e alterações<br /><br />
-            Esta ação não pode ser desfeita facilmente. Confirma?
+            {t.closeConfirmIntro}<br />
+            • {t.closeConfirmPending}<br />
+            • {t.closeConfirmPaid}<br />
+            • {t.closeConfirmBlock}<br /><br />
+            {t.closeConfirmOutro}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <button className="btn btn-danger" onClick={async () => { setConfirmClose(false); await closeRegistrations(); }}>
-              Sim, Encerrar Inscrições
+              {t.closeConfirmYes}
             </button>
-            <button className="btn btn-ghost" onClick={() => setConfirmClose(false)}>Cancelar</button>
+            <button className="btn btn-ghost" onClick={() => setConfirmClose(false)}>{t.cancel}</button>
           </div>
         </div>
       )}
@@ -740,7 +740,7 @@ export function AdminImport({ members, setMembers, families, setFamilies, gas, s
 // ── Users & PINs Management ───────────────────────────────────────────────────
 const ROLE_LABELS = {
   admin: "Admin",
-  clerk: "Atendente",
+  clerk: "Secretaria",
   pastor: "Pastor",
   ga_leader: "Líder de GA",
   team_leader: "Líder de Equipe",

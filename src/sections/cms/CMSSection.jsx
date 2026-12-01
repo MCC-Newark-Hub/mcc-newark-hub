@@ -141,7 +141,7 @@ function CMSAdmin({ props, lang }) {
     { id: "alerts", icon: <Bell size={16} />, label: pt ? "Avisos" : "Alerts" },
     ...DIRECTORY_GROUPS.map((g) => ({ id: g.id, icon: g.icon, label: pt ? g.pt : g.en })),
     { id: "reports", icon: <FileSpreadsheet size={16} />, label: pt ? "Relatórios" : "Reports" },
-    { id: "ga", icon: <Building2 size={16} />, label: pt ? "Inscrições por GA" : "Registrations by GA" },
+    { id: "ga", icon: <Building2 size={16} />, label: pt ? "Grupos de Assistência" : "Assistance groups" },
     { id: "funcoes", icon: <Star size={16} />, label: pt ? "Funções" : "Functions" },
     { id: "import", icon: <Upload size={16} />, label: pt ? "Importar" : "Import" },
   ];

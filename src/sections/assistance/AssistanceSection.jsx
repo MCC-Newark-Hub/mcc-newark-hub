@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Users, Megaphone } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import { useAppDataContext } from "@/context/AppDataContext";
+import { useTopbarContent } from "@/context/TopbarContext";
 import CensusTab from "./CensusTab";
 import TrumpetsTab from "./TrumpetsTab";
 
@@ -13,6 +14,7 @@ const TABS = [
 
 export default function AssistanceSection({ lang }) {
   const pt = lang !== "en";
+  useTopbarContent({ title: pt ? "Assistência" : "Assistance" });
   const { user } = useAppDataContext() || {};
   const roles = user?.sysRoles?.length ? user.sysRoles : [user?.sysRole].filter(Boolean);
   const visible = TABS.filter((t) => t.roles.some((r) => roles.includes(r)));

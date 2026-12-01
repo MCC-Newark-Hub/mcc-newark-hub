@@ -134,7 +134,7 @@ function PastorView(props) {
     .sort((a, b) => b.guests.length - a.guests.length);
   const showFinancials = user?.showFinancials !== false;
   const navItems = [
-    { id: "dashboard", icon: <LayoutDashboard size={16} />, label: t.dashboard },
+    { id: "dashboard", icon: <LayoutDashboard size={16} />, label: t.overview },
     { id: "resumo", icon: <BarChart2 size={16} />, label: "Resumo" },
     { id: "regs", icon: <ClipboardList size={16} />, label: t.registrations },
     { id: "approvals", icon: <Clock size={16} />, label: `${t.approvals}${pendingApprovals.length > 0 ? ` (${pendingApprovals.length})` : ""}` },

@@ -73,16 +73,19 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <ICMLogo height={26} style={{ filter: "brightness(0) invert(1)", opacity: 0.9, flexShrink: 0 }} />
 
       {heading && (
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, overflow: "hidden" }}>
+        <div className="topbar-heading" style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, overflow: "hidden" }}>
           <span style={{ color: "rgba(255,255,255,.4)", fontSize: 15, flexShrink: 0 }}>/</span>
-          <span style={{ color: "#fff", fontFamily: "'Lora',Georgia,serif", fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {heading}
-          </span>
-          {sub && (
-            <span className="topbar-sub" style={{ color: "rgba(255,255,255,.6)", fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {sub}
+          {/* Phones stack the subtitle (usually the event) under the title instead of hiding it. */}
+          <div className="topbar-titles" style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, overflow: "hidden" }}>
+            <span style={{ color: "#fff", fontFamily: "'Lora',Georgia,serif", fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+              {heading}
             </span>
-          )}
+            {sub && (
+              <span className="topbar-sub" style={{ color: "rgba(255,255,255,.6)", fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+                {sub}
+              </span>
+            )}
+          </div>
         </div>
       )}
 

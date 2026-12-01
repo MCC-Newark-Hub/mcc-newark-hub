@@ -20,6 +20,15 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Editar Membro: **Data de nascimento**, **Estado civil** (Solteiro(a), Casado(a), Viúvo(a), Divorciado(a)) and **Situação** (Membro, Membro Não Batizado, Visitante, Visitante Frequente, Assistido, Candidato a Batismo).
 
 ### Changed
+- **Clearer titles and role names; English mode filled in** (UI review, theme 2).
+  - Phones now show the selected event under the page title in the top bar (it was hidden below 768px).
+  - The Secretaria's top bar showed the person's own name; it now says "Secretaria", like the role switcher. The user list in Configurações says "Secretaria" instead of "Atendente", so the role has one name everywhere.
+  - Pastor: the top bar says "Pastoral" and the first tab "Visão Geral" (was "Dashboard Pastoral" / "Dashboard").
+  - Diretório: the menu item "Inscrições por GA" is now "Grupos de Assistência", the name of the page it opens.
+  - Assistência shows its name in the top bar, like the other sections.
+  - English mode: the admin menu (Summary, Treasury, Kitchen, Badges), the close/pause registration buttons, banners and confirmation, the Secretaria menu (Members, Families, Groups, Members with functions, Requests) and its "contact the Admin" notice, and the team leaders' tabs (Team, Teachers, Reports, Planning, Translation, Praise, "+ Over capacity") were still in Portuguese.
+
+### Changed
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
 ### Fixed
