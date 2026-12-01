@@ -269,7 +269,7 @@ export default function BadgeGeneratorTab({ regs, event, rosters, notify }) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>Crachás</h2>
       </div>
       <p style={{ color: "#6b7280", fontSize: 13, marginBottom: 18 }}>
@@ -304,9 +304,9 @@ export default function BadgeGeneratorTab({ regs, event, rosters, notify }) {
         </div>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <span style={{ fontSize: 13, color: "var(--muted)" }}>{selected.length} selecionado(s) de {filtered.length} exibido(s)</span>
-        <div style={{ display: "flex", gap: 8 }}>
+      <div className="page-head" style={{ marginBottom: 10 }}>
+        <span style={{ fontSize: 13, color: "var(--muted)", flex: "1 1 auto" }}>{selected.length} selecionado(s) de {filtered.length} exibido(s)</span>
+        <div className="page-actions">
           <button className="btn btn-ghost btn-sm" onClick={exportCSV}>
             <ChartColumn size={14} aria-hidden="true" /> Exportar CSV{selected.length > 0 ? ` (${selected.length})` : ""}
           </button>

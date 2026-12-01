@@ -153,7 +153,7 @@ export default function AuditLogTab({ dbUsers }) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>Auditoria</h2>
       </div>
       <p style={{ color: "#6b7280", fontSize: 13, marginBottom: 18 }}>

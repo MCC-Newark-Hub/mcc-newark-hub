@@ -180,16 +180,9 @@ export default function RegistrationsTab(props) {
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.registrations}</h2>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="page-actions">
           {bulkSel.length > 0 && (
             <>
               <button className="btn btn-ghost btn-sm" onClick={() => {

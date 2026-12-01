@@ -3,6 +3,7 @@ import { BookOpen, Church, List, Music, Pencil, Search, Volume2, X } from "lucid
 import { musicPicks } from "@/lib/musicianFields";
 import { FUNC_GROUPS, saveMemberPicks, saveMemberRoles } from "@/lib/memberRoles";
 import { useT } from "@/i18n/strings";
+import FilterBar from "@/components/FilterBar";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -172,8 +173,10 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
       </div>
 
       {/* Toolbar */}
-      <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
-        <div className="sb" style={{ maxWidth: 280 }}>
+      <FilterBar
+        activeCount={[!churchLock && filterChurch, groupByChurch, groupByClass].filter(Boolean).length}
+        search={
+        <div className="sb">
           <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
           {search && (
@@ -182,6 +185,25 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             </button>
           )}
         </div>
+        }
+        trailing={
+          <>
+        <span className="filter-push" style={{ fontSize: 13, color: "var(--muted)" }}>
+          {filtered.length} {filtered.length === 1 ? "membro" : "membros"}
+        </span>
+        <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: 6, overflow: "hidden" }}>
+          <button onClick={() => setViewMode("list")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "list" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "list" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer" }} title="Lista"><List size={14} aria-hidden="true" /></button>
+          <button onClick={() => setViewMode("card")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "card" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "card" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer", borderLeft: "1px solid var(--border)" }} title="Cards">▦</button>
+        </div>
+        {!group?.gaLeaders && (
+          <button className={`btn btn-sm ${showAdd ? "btn-danger" : "btn-ghost"}`}
+            onClick={() => { setShowAdd((p) => !p); setAddSearch(""); setAddRole(""); }}>
+            {showAdd ? "Cancelar" : "+ Adicionar"}
+          </button>
+        )}
+          </>
+        }
+      >
         {!group?.gaLeaders && !churchLock && (
           <select value={filterChurch} onChange={(e) => setFilterChurch(e.target.value)}
             style={{ fontSize: 13, padding: "5px 8px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--card-bg)", color: filterChurch ? "var(--text)" : "var(--muted)" }}>
@@ -202,20 +224,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             <BookOpen size={14} aria-hidden="true" /> Por Classe
           </button>
         )}
-        <span style={{ fontSize: 13, color: "var(--muted)", marginLeft: "auto" }}>
-          {filtered.length} {filtered.length === 1 ? "membro" : "membros"}
-        </span>
-        <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: 6, overflow: "hidden" }}>
-          <button onClick={() => setViewMode("list")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "list" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "list" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer" }} title="Lista"><List size={14} aria-hidden="true" /></button>
-          <button onClick={() => setViewMode("card")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "card" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "card" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer", borderLeft: "1px solid var(--border)" }} title="Cards">▦</button>
-        </div>
-        {!group?.gaLeaders && (
-          <button className={`btn btn-sm ${showAdd ? "btn-danger" : "btn-ghost"}`}
-            onClick={() => { setShowAdd((p) => !p); setAddSearch(""); setAddRole(""); }}>
-            {showAdd ? "Cancelar" : "+ Adicionar"}
-          </button>
-        )}
-      </div>
+      </FilterBar>
 
       {/* Add panel */}
       {showAdd && !group?.gaLeaders && (

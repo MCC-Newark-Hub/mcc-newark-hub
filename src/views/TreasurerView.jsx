@@ -226,7 +226,7 @@ function ExpensesTab({ event, expenses, setExpenses, notify, logAudit, readOnly,
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>Despesas</h2>
         {!readOnly && <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={openNew}><Plus size={14} /> Nova Despesa</button>}
       </div>
@@ -529,7 +529,7 @@ export function TesourariaSection({ event, regs, updateReg, notify, logAudit, re
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+      <div className="page-head" style={{ marginBottom: 16 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>
           Tesouraria{readOnly && <span style={{ fontSize: 12, fontWeight: 400, color: "var(--muted)", marginLeft: 8 }}>leitura</span>}
         </h2>

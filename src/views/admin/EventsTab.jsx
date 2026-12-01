@@ -120,14 +120,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.events}</h2>
         <button
           className="btn btn-primary"

@@ -25,6 +25,7 @@ import { ALL_CHURCHES } from "@/lib/clerkScope";
 import RolesMultiSelect from "@/components/directory/RolesMultiSelect";
 import InfoCard from "@/components/InfoCard";
 import MoreMenu from "@/components/MoreMenu";
+import FilterBar from "@/components/FilterBar";
 import ViewToggle from "@/components/ViewToggle";
 import { useViewMode } from "@/hooks/useViewMode";
 import { memberRoleFields, primaryRole, rolesOf } from "@/lib/memberRoles";
@@ -184,9 +185,9 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
   const cancelledCount = regs.filter((r) => r.eventId === event?.id && r.cancelled).length;
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, color: "var(--text)" }}>{t.overview}</h2>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="page-actions">
           <PauseControl event={event} onToggle={toggleRegistrationPaused} lang={lang} />
           {!event?.registrations_locked && (
             <button className="btn btn-sm btn-danger" onClick={() => setConfirmClose(true)}>
@@ -314,7 +315,7 @@ export function AdminGA({ gas, setGas, members, churches, regs, event, notify })
   const getStatus = (mid) => { const r = eventRegs.find((x) => x.memberId === mid); if (!r) return "not_registered"; return r.paid || r.exempt ? "confirmed" : "pending"; };
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.groups}</h2>
         <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => setShowNew(true)}><Plus size={14} /> {t.newGA}</button>
       </div>
@@ -982,7 +983,7 @@ export function AdminUsers({ dbUsers, setDbUsers, churches, dbTeams, gas, notify
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>Usuários & PINs</h2>
         <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={startNew}>
           <Plus size={14} /> Novo Usuário
@@ -1444,7 +1445,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         {title && <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>{title}</h2>}
       </div>
 
@@ -1456,12 +1457,16 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
         ))}
       </div>}
 
-      <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
-      <div className="sb" style={{ maxWidth: 340 }}>
+      <FilterBar
+        activeCount={tab === "members" ? [filterChurch, filterGa, filterType, filterGender, groupBy].filter(Boolean).length : 0}
+        search={
+      <div className="sb">
         <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
         {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
       </div>
+        }
+      >
       {tab === "members" && (
         <>
           <select
@@ -1511,7 +1516,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
           )}
         </>
       )}
-      </div>
+      </FilterBar>
 
       {/* ── Churches ─────────────────────────────────────────────────────── */}
       {tab === "churches" && (() => {

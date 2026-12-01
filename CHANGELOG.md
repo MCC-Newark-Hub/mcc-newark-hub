@@ -13,6 +13,10 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Page headers that wrap, filters that fold** (responsive review, step 3):
+  - **Page headers** (`.page-head` + `.page-actions`) let the action buttons wrap under the title when they do not fit. On phones "+ Nova Equipe" in Equipes was cut off and Inscrições crowded its title. Applied to Equipes, Inscrições, Relatórios, Eventos, Crachás, Auditoria, Tesouraria, Grupos de Assistência, Usuários and the Visão Geral of an event.
+  - **New `FilterBar`** (`src/components/FilterBar.jsx`): on tablet and desktop the search and filters sit on one wrapping row at their natural width (selects no longer stretch across the page). On phones the search stays and the other filters fold behind **"Filtros (n)"**, so the list starts near the top. Used in Diretório › Membros and Funções.
+  - Crachás: the "0 selecionado(s) de 229 exibido(s)" line and its buttons wrap instead of squeezing into a narrow column.
 - **One width rule for pages** (responsive review, step 2):
   - Staff pages (`.page-pad`) and the full-screen sections without a sidebar (Escalas, Culto Profético, Assistência, now `.section-page`) share one max width, 1200px. Before, they stopped at 900, 1000 or 1020px, so the same screen looked narrow in one section and wide in another. On phones the sections use 16px gutters instead of 24px.
   - **Public pages share one frame**, `src/components/PublicShell.jsx` / `.public-page` + `.public-card` in three widths: `sm` 480px (forms), `md` 820px (boards), `lg` 1000px (calendars). Applied to Portaria (narrow while the month is unpublished, wide for the calendar), Orações 24h and Frequência, which now uses the same gradient frame as the other public pages instead of a plain background.
@@ -76,6 +80,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
 ### Fixed
+- "Novo GA" button showed two plus signs ("+ + Novo GA").
 - Editar Membro (Secretaria, líder de GA, CMS): saving a member no longer moves them to the editor's own church. The church now follows the member's group, or stays the member's own; only a new member without a group takes the editor's church. A secretary based in New York who sees every church had moved a Newark 2 member to New York this way (`src/lib/memberChurch.js`).
 
 ### Added

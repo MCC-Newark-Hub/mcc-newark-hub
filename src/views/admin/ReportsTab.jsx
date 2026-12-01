@@ -458,14 +458,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.reports}</h2>
         <button className="btn btn-ghost btn-sm" onClick={printReport}>
           {t.print}
