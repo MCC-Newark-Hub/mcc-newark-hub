@@ -44,7 +44,23 @@
   --modal-bg:#ffffff;
   --overlay:rgba(3,34,63,.55);
   --r:10px;
+  /* Status tints (background + text pairs) */
   --ok-bg:#ecfdf5; --ok-fg:#065f46; --danger-bg:#fef2f2; --danger-fg:#991b1b;
+  --warn-bg:#fffbeb; --warn-fg:#92400e; --neutral-bg:#f3f4f6; --neutral-fg:#4b5563;
+
+  /* Spacing scale (FRONTEND_SYSTEM_GUIDELINES.md § 3) */
+  --space-0-5:2px; --space-1:4px; --space-1-5:6px; --space-2:8px; --space-3:12px;
+  --space-4:16px; --space-5:20px; --space-6:24px; --space-8:32px; --space-10:40px; --space-12:48px;
+
+  /* Type scale (§ 4) */
+  --text-2xs:11px; --text-xs:12px; --text-sm:13px; --text-base:14px; --text-md:16px;
+  --text-lg:18px; --text-xl:22px; --text-2xl:28px; --text-3xl:36px; --text-4xl:48px;
+
+  /* Motion (§ 5) */
+  --ease-out:cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer:cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press:160ms; --dur-fast:150ms; --dur-base:200ms; --dur-overlay:240ms; --dur-exit:160ms;
   --shadow:0 1px 4px rgba(3,34,63,.08);
   --shadow-md:0 4px 16px rgba(3,34,63,.12);
   --shadow-lg:0 8px 32px rgba(3,34,63,.16);
@@ -60,6 +76,7 @@
 /* Dark Mode */
 [data-theme="dark"]{
   --ok-bg:rgba(45,138,78,.16); --ok-fg:#86efac; --danger-bg:rgba(192,57,43,.18); --danger-fg:#fca5a5;
+  --warn-bg:rgba(180,83,9,.18); --warn-fg:#fcd34d; --neutral-bg:rgba(255,255,255,.06); --neutral-fg:#b8ccd9;
   --bg:var(--icm-navy-deep);
   --bg2:#021c33;
   --card:#02243d;
@@ -97,7 +114,7 @@ html,body,#root{height:100%;}
 body{font-family:'Montserrat','Segoe UI',sans-serif;background:var(--bg);color:var(--text);transition:background .25s,color .25s;}
 
 /* ── BUTTONS ── */
-.btn{border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:transform 160ms ease-out,background-color 180ms ease,box-shadow 180ms ease,border-color 180ms ease;font-family:'Montserrat',inherit;white-space:nowrap;letter-spacing:.01em;}
+.btn{border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:transform var(--dur-press) var(--ease-out),background-color 180ms ease,box-shadow 180ms ease,border-color 180ms ease;font-family:'Montserrat',inherit;white-space:nowrap;letter-spacing:.01em;}
 .btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(139,0,0,.25);}.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px);box-shadow:0 4px 12px rgba(139,0,0,.3);}
 .btn-accent{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(180,25,38,.25);}.btn-accent:hover{background:var(--accent-hover);transform:translateY(-1px);}
 .btn-ok{background:var(--ok);color:#fff;}.btn-ok:hover{background:var(--ok-hover);}
@@ -145,10 +162,10 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
    modal here unmounts immediately on close, and animating that needs each call site to
    delay its own unmount, which is a bigger change than this one. Origin stays centered:
    modals aren't anchored to a trigger. */
-.modal-bg{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(2px);opacity:1;transition:opacity 180ms ease-out;
+.modal-bg{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px;backdrop-filter:blur(2px);opacity:1;transition:opacity 180ms var(--ease-out);
   @starting-style{opacity:0;}
 }
-.modal{background:var(--modal-bg);border-radius:16px;padding:28px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--border);opacity:1;transform:scale(1);transition:opacity 180ms ease-out,transform 180ms ease-out;
+.modal{background:var(--modal-bg);border-radius:16px;padding:28px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--border);opacity:1;transform:scale(1);transition:opacity 180ms var(--ease-out),transform 180ms var(--ease-out);
   @starting-style{opacity:0;transform:scale(.96);}
 }
 
@@ -170,10 +187,10 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
    arriving mid-exit retargets smoothly instead of snapping. .toast-leaving is added by
    App.jsx just before unmount, giving the exit its own (faster) transition. */
 .toast{position:fixed;bottom:24px;right:24px;background:var(--icm-navy-deep);color:#f8f7f3;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:9999;box-shadow:var(--shadow-lg);max-width:320px;border-left:4px solid var(--icm-crimson);
-  opacity:1;transform:translateY(0);transition:opacity 220ms ease-out,transform 220ms ease-out;
+  opacity:1;transform:translateY(0);transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out);
   @starting-style{opacity:0;transform:translateY(16px);}
 }
-.toast.toast-leaving{opacity:0;transform:translateY(8px);transition:opacity 160ms ease-out,transform 160ms ease-out;}
+.toast.toast-leaving{opacity:0;transform:translateY(8px);transition:opacity var(--dur-exit) var(--ease-out),transform var(--dur-exit) var(--ease-out);}
 
 /* ── FORM LAYOUTS ── */
 .fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
@@ -549,4 +566,12 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
   .listas-content{padding-left:0 !important;}
   .worship-page{padding:16px !important;}
   .worship-tabs > button{min-height:44px;}
+}
+
+/* ── REDUCED MOTION (FRONTEND_SYSTEM_GUIDELINES.md § 5.6) ──
+   Removes spatial movement, keeps the opacity changes that carry meaning. */
+@media (prefers-reduced-motion: reduce){
+  .btn:active,.icon-btn:active,.bn-item:active,.bn-sheet-item:active{transform:none;}
+  .modal{transition:opacity 150ms ease;@starting-style{transform:none;}}
+  .toast,.toast.toast-leaving{transform:none;transition:opacity 150ms ease;}
 }

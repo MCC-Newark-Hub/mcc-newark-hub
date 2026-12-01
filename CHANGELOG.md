@@ -10,6 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- UI foundation for the revamp (no visible change). `FRONTEND_SYSTEM_GUIDELINES.md` is now in the repo, so every checkout and worktree has it. `src/index.css` gets the remaining design tokens: warn and neutral status tints (light and dark), the spacing scale (`--space-*`), the type scale (`--text-*`) and the motion curves and durations (`--ease-*`, `--dur-*`). Buttons, modals and toasts use the `--ease-out` curve. A `prefers-reduced-motion` block removes the press and slide motion for people who ask their phone for less motion. New test `src/test/hexRatchet.test.js` counts raw hex colors in JSX (1,402 today) and fails if the count grows, so dark-mode debt can only shrink.
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
 ### Fixed
