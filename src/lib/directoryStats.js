@@ -50,6 +50,14 @@ export function scopedDirectory({ user, members = [], families = [], gas = [] },
   return { list, families: myFamilies, gas: myGas, church };
 }
 
+// Who the Avisos (member alerts) cover: a GA leader's groups, a secretary's or pastor's churches, everyone for
+// admins (and pastors with no church list). Same shape as scopedDirectory.
+export function alertScope({ user, members = [], families = [], gas = [] }, kind) {
+  if (kind === "ga_leader") return scopedDirectory({ user, members, families, gas }, "ga_leader");
+  if (scopeFor(user, gas).all) return { list: members, families, gas, church: user?.church || "" };
+  return scopedDirectory({ user, members, families, gas }, "clerk");
+}
+
 // Directory churches (display names) the scope allows.
 export function churchesInScope(churches, scope) {
   const names = (churches || []).map((c) => c.display || c).filter((d) => d && !isUnsetChurch(d));

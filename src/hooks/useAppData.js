@@ -43,6 +43,9 @@ export function mapMember(m) {
     immigrationStatus: m.immigration_status || '',
     emergencyContact: m.emergency_contact || '',
     emergencyPhone: m.emergency_phone || '',
+    birthDate: m.birth_date || '',
+    maritalStatus: m.marital_status || '',
+    membershipStatus: m.membership_status || '',
   };
 }
 export function mapFamily(f) {
@@ -180,7 +183,7 @@ export function useAppData({ getUserRef, notify }) {
   // Pickers read INSTRUMENTS; follow the catalog during render (not in an effect) so the
   // screens below already get the new list in the same render.
   useMemo(() => setInstrumentCatalog([...dbInstruments].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)).map((i) => i.name)), [dbInstruments]);
-  const [settings, setSettings] = useState({ sessionTtlHours: 2, paymentMarkerIds: [] });
+  const [settings, setSettings] = useState({ sessionTtlHours: 2, paymentMarkerIds: [], classPromotionMonths: [3, 8] });
   // updateReg/addReg are rebuilt on every render, so they always see the current list.
   const mayMarkPaid = () => canMarkPaid(getUser(), settings.paymentMarkerIds);
   // Last submission number per event and last person per submission (see src/lib/regNumber.js).
@@ -245,7 +248,7 @@ export function useAppData({ getUserRef, notify }) {
         setDbTeams((teamsRes.data || []).map(mapTeam));
         if (instRes.data && instRes.data.length > 0) setDbInstruments(instRes.data);
         if (voiceRes.data && voiceRes.data.length > 0) setDbVoiceTypes(voiceRes.data.map((v) => ({ id: v.id, name: v.name, gender: v.gender, minNote: v.min_note, maxNote: v.max_note, sortOrder: v.sort_order })));
-        if (setRes.data) setSettings({ sessionTtlHours: Number(setRes.data.session_ttl_hours) || 2, paymentMarkerIds: setRes.data.payment_marker_ids || [] });
+        if (setRes.data) setSettings({ sessionTtlHours: Number(setRes.data.session_ttl_hours) || 2, paymentMarkerIds: setRes.data.payment_marker_ids || [], classPromotionMonths: setRes.data.class_promotion_months || [3, 8] });
       } catch (e) {
         if (!cancelled) setDbError(e.message);
       }
@@ -1130,6 +1133,17 @@ export function useAppData({ getUserRef, notify }) {
     return true;
   };
 
+  // Months when CIA classes are promoted (app_settings.class_promotion_months, migration 061). Returns true when saved.
+  const updateClassPromotionMonths = async (months) => {
+    const clean = [...new Set((months || []).map(Number).filter((m) => m >= 1 && m <= 12))].sort((a, b) => a - b);
+    if (!clean.length) return false;
+    const { data, error } = await sb.from("app_settings").update({ class_promotion_months: clean, updated_at: new Date().toISOString() }).eq("id", 1).select("class_promotion_months").single();
+    if (error || !data) { notify("Erro ao salvar: " + (error?.message || "nenhuma linha afetada")); return false; }
+    setSettings((prev) => ({ ...prev, classPromotionMonths: data.class_promotion_months || clean }));
+    logAudit("class_promotion_months_changed", "app_settings", "1", "Meses de promoção de classe", { to: clean });
+    return true;
+  };
+
   return {
     loading,
     dbError,
@@ -1177,6 +1191,7 @@ export function useAppData({ getUserRef, notify }) {
     closeRegistrations,
     updateSessionTtlHours,
     updatePaymentMarkerIds,
+    updateClassPromotionMonths,
     activeRegs,
     activeCount,
     isFull,
