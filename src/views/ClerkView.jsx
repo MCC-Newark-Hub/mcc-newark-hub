@@ -417,7 +417,7 @@ function ClerkView(props) {
                             checked={viewRegs.length > 0 && viewRegs.every((r) => bulkSel.includes(r.id))}
                             onChange={(e) => setBulkSel(e.target.checked ? viewRegs.map((r) => r.id) : [])} />
                         </th>
-                        <Th k="statusSort">{t.statusH}</Th><Th k="memberName">{t.memberName}</Th><Th k="role">{t.cargo}</Th><Th k="category">{t.cat}</Th><Th k="church">{t.churchH}</Th><Th k="team">{t.teamH}</Th><Th k="fee">{t.feeH}</Th><Th k="registeredAt">{t.regDate}</Th><th>{t.regNum}</th><th className="sticky-actions">{t.actions}</th></tr></thead>
+                        <Th k="statusSort">{t.statusH}</Th><Th k="memberName" className="col-name">{t.memberName}</Th><Th k="role" className="col-opt">{t.cargo}</Th><Th k="category">{t.cat}</Th><Th k="church">{t.churchH}</Th><Th k="team" className="col-low">{t.teamH}</Th><Th k="fee" className="col-low">{t.feeH}</Th><Th k="registeredAt" className="col-low">{t.regDate}</Th><th className="col-low">{t.regNum}</th><th className="sticky-actions">{t.actions}</th></tr></thead>
                       <tbody>
                         {viewRegs.length === 0 && <tr><td colSpan={11} style={{ textAlign: "center", color: "#6b7280", padding: 28 }}>{t.noRecords}</td></tr>}
                         {viewRegs.map((r) => (
@@ -425,13 +425,13 @@ function ClerkView(props) {
                             <td><input type="checkbox" checked={bulkSel.includes(r.id)} onChange={() => toggleBulk(r.id)} /></td>
                             <td><StatusBadge r={r} event={event} allRegs={allForCity} /></td>
                             <td><div style={{ fontWeight: 600 }}>{r.memberName || "—"}</div></td>
-                            <td>{r.role ? <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span> : <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>}</td>
+                            <td className="col-opt">{r.role ? <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span> : <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>}</td>
                             <td><span className="tag">{r.category || "—"}</span></td>
                             <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church || "—"}</td>
-                            <td style={{ fontSize: 12 }}>{r.team || "—"}</td>
-                            <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee ?? 0)}</td>
-                            <td style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>{r.registeredAt || "—"}</td>
-                            <td style={{ fontFamily: "monospace", fontSize: 11, color: "#1a3a6b", fontWeight: 600, whiteSpace: "nowrap" }}>{r.regNumber || "—"}</td>
+                            <td className="col-low" style={{ fontSize: 12 }}>{r.team || "—"}</td>
+                            <td className="col-low" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee ?? 0)}</td>
+                            <td className="col-low" style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>{r.registeredAt || "—"}</td>
+                            <td className="col-low" style={{ fontFamily: "monospace", fontSize: 11, color: "#1a3a6b", fontWeight: 600, whiteSpace: "nowrap" }}>{r.regNumber || "—"}</td>
                             <td className="sticky-actions">
                               <RegActions reg={r} {...actionProps} resending={resendingId === r.id} />
                             </td>
@@ -462,7 +462,7 @@ function ClerkView(props) {
                   <span style={{ fontSize: 12, color: "#6b7280" }}>{memberList.length}</span>
                 </div>
                 <div className="table-wrap">
-                  <table className="table">
+                  <table className="table table-stack ts-auto-title">
                     <thead style={{ position: "sticky", top: 0, zIndex: 2, background: "var(--card-bg, #fff)" }}><tr><th>{t.memberName}</th><th>{t.cargo}</th><th>{t.cat}</th><th>Família</th><th>{t.actions}</th></tr></thead>
                     <tbody>
                       {memberList.length === 0 && <tr><td colSpan={5} style={{ textAlign: "center", color: "#6b7280", padding: 28 }}>{t.noRecords}</td></tr>}

@@ -256,7 +256,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 .body-with-sidebar{display:flex;flex:1;overflow:hidden;}
 .sidebar-desktop{display:flex;flex-direction:column;}
 .main-scroll{flex:1;overflow-y:auto;padding:24px;}
-.page-pad{max-width:1200px;margin:0 auto;width:100%;}
+.page-pad{max-width:1440px;margin:0 auto;width:100%;}
 .page-narrow{max-width:760px;}
 /* Full-screen sections without a sidebar (Escalas, Culto Profético, Assistência) */
 .section-page{max-width:1200px;margin:0 auto;padding:32px 24px;}
@@ -442,6 +442,9 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
   .table-stack .ts-actions > div{flex:1 1 100%;}
   /* Same roles by column position, for the common shapes, so cells need no class:
      .ts-auto = [checkbox, name, …, icon buttons]; .ts-auto-title = [name, …, icon buttons]. */
+  /* Detail cells go on their own line under the title row (title + its icon buttons), never between them. */
+  .table-stack.ts-auto td,.table-stack.ts-auto-title td{order:1;}
+  .table-stack.ts-auto tr::after,.table-stack.ts-auto-title tr::after{content:"";order:0;flex-basis:100%;height:0;margin-top:-6px;}
   .table-stack.ts-auto td:first-child{order:-2;}
   .table-stack.ts-auto td:nth-child(2),.table-stack.ts-auto-title td:first-child{order:-1;flex:1 1 9rem;min-width:0;font-size:15px;overflow-wrap:anywhere;}
   .table-stack.ts-auto td:last-child,.table-stack.ts-auto-title td:last-child{order:-1;}
@@ -678,3 +681,19 @@ svg.lucide{vertical-align:-0.125em;flex:none;}
 .filter-bar-panel > .pt{width:100%;}
 .filter-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.25);font-size:11px;font-weight:700;}
 .btn-secondary .filter-count{background:var(--neutral-bg);color:var(--neutral-fg);}
+
+/* ── Column priority (responsive review, step 4) ──
+   .col-name: the row's name never squeezes below 160px. .col-low: hidden below 1800px.
+   .col-opt: hidden below 1600px (laptops and tablets). Phones use cards or .table-stack instead,
+   where .col-opt cells still show (as a card's detail line). The full row is always one tap away
+   in the row's detail view. */
+.table .col-name{min-width:160px;}
+@media(max-width:1799px){.table .col-low{display:none;}}
+@media(min-width:641px) and (max-width:1599px){.table .col-opt{display:none;}}
+/* .col-tab: dropped on tablet only (768–1199px), where the rail leaves about 650px for the table. */
+@media(min-width:641px) and (max-width:1199px){
+  .table .col-tab{display:none;}
+  .table th,.table td{padding-left:8px;padding-right:8px;}
+}
+/* .col-wide: secondary numbers a phone has no room for (the full table stays on tablet and desktop). */
+@media(max-width:640px){.table .col-wide{display:none;}}

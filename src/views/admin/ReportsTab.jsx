@@ -536,9 +536,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <th>{t.total}</th>
                     {showFinancials && <th>{t.paid}</th>}
                     {showFinancials && <th>{t.pending}</th>}
-                    {showFinancials && <th>{t.exempt}</th>}
-                    {showFinancials && <th>{t.collected}</th>}
-                    {showFinancials && <th>{t.toReceive}</th>}
+                    {showFinancials && <th className="col-wide">{t.exempt}</th>}
+                    {showFinancials && <th className="col-wide">{t.collected}</th>}
+                    {showFinancials && <th className="col-wide">{t.toReceive}</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -555,9 +555,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                           <td>{g.total}</td>
                           {showFinancials && <td style={{ color: "#2d8a4e", fontWeight: 600 }}>{g.paid}</td>}
                           {showFinancials && <td style={{ color: "#d4820a", fontWeight: 600 }}>{g.pendN}</td>}
-                          {showFinancials && <td style={{ color: "#6b7280" }}>{g.exempt}</td>}
-                          {showFinancials && <td style={{ color: "#2d8a4e", fontWeight: 600 }}>{fmt(g.coll)}</td>}
-                          {showFinancials && <td style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(g.pendA)}</td>}
+                          {showFinancials && <td className="col-wide" style={{ color: "#6b7280" }}>{g.exempt}</td>}
+                          {showFinancials && <td className="col-wide" style={{ color: "#2d8a4e", fontWeight: 600 }}>{fmt(g.coll)}</td>}
+                          {showFinancials && <td className="col-wide" style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(g.pendA)}</td>}
                         </tr>
                         {subGroups.map((sg) => (
                           <tr key={g.key + ":" + sg.key} style={{ background: "#f8f9fb" }}>
@@ -565,9 +565,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                             <td style={{ fontSize: 13 }}>{sg.total}</td>
                             {showFinancials && <td style={{ color: "#2d8a4e", fontSize: 13 }}>{sg.paid}</td>}
                             {showFinancials && <td style={{ color: "#d4820a", fontSize: 13 }}>{sg.pendN}</td>}
-                            {showFinancials && <td style={{ color: "#6b7280", fontSize: 13 }}>{sg.exempt}</td>}
-                            {showFinancials && <td style={{ color: "#2d8a4e", fontSize: 13 }}>{fmt(sg.coll)}</td>}
-                            {showFinancials && <td style={{ color: "#d4820a", fontSize: 13 }}>{fmt(sg.pendA)}</td>}
+                            {showFinancials && <td className="col-wide" style={{ color: "#6b7280", fontSize: 13 }}>{sg.exempt}</td>}
+                            {showFinancials && <td className="col-wide" style={{ color: "#2d8a4e", fontSize: 13 }}>{fmt(sg.coll)}</td>}
+                            {showFinancials && <td className="col-wide" style={{ color: "#d4820a", fontSize: 13 }}>{fmt(sg.pendA)}</td>}
                           </tr>
                         ))}
                       </Fragment>
@@ -578,9 +578,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <td>{er.length}</td>
                     {showFinancials && <td>{er.filter((r) => r.paid).length}</td>}
                     {showFinancials && <td>{pend.length}</td>}
-                    {showFinancials && <td>{er.filter((r) => r.exempt).length}</td>}
-                    {showFinancials && <td>{fmt(er.filter((r) => r.paid).reduce((s, r) => s + r.fee, 0))}</td>}
-                    {showFinancials && <td>{fmt(pend.reduce((s, r) => s + r.fee, 0))}</td>}
+                    {showFinancials && <td className="col-wide">{er.filter((r) => r.exempt).length}</td>}
+                    {showFinancials && <td className="col-wide">{fmt(er.filter((r) => r.paid).reduce((s, r) => s + r.fee, 0))}</td>}
+                    {showFinancials && <td className="col-wide">{fmt(pend.reduce((s, r) => s + r.fee, 0))}</td>}
                   </tr>
                 </tbody>
               </table>

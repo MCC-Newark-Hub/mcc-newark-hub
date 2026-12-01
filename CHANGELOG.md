@@ -13,6 +13,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Tables that fit the screen** (responsive review, step 4):
+  - **Column priority.** Wide tables drop their least important columns first instead of letting the sticky "Ações" column cover the middle ones (Igreja showed as one letter on a laptop and was hidden on an iPad). New classes in `index.css`: `.col-name` (name never under 160px), `.col-tab` (hidden on tablet), `.col-opt` (shown from 1600px), `.col-low` (shown from 1800px), `.col-wide` (hidden on phones). Every column is still in the row's detail view.
+    - Inscrições (admin and Secretaria): Função from 1600px; Equipe, Taxa, data and nº de inscrição from 1800px; "#" and Categoria off on tablet.
+    - Diretório › Membros: Família from 1600px; Crachá and Notas from 1800px; Gênero off on tablet. The function chips are neutral tags now, like everywhere else.
+    - Relatórios › Por igreja: on phones the table keeps Igreja, Total, Pago and Pendente.
+  - **Staff pages** (`.page-pad`) can now grow to 1440px, so large screens show the extra columns instead of empty margins.
+  - **Cells breathe less on tablet** (8px side padding), which is what lets Igreja fit at 820px.
+  - **Stacked cards** (Grupos, Famílias, Voluntários, Membros da Secretaria on phones): the title and its buttons share the first line and the details go on the line below, instead of the church landing between the buttons.
 - **Page headers that wrap, filters that fold** (responsive review, step 3):
   - **Page headers** (`.page-head` + `.page-actions`) let the action buttons wrap under the title when they do not fit. On phones "+ Nova Equipe" in Equipes was cut off and Inscrições crowded its title. Applied to Equipes, Inscrições, Relatórios, Eventos, Crachás, Auditoria, Tesouraria, Grupos de Assistência, Usuários and the Visão Geral of an event.
   - **New `FilterBar`** (`src/components/FilterBar.jsx`): on tablet and desktop the search and filters sit on one wrapping row at their natural width (selects no longer stretch across the page). On phones the search stays and the other filters fold behind **"Filtros (n)"**, so the list starts near the top. Used in Diretório › Membros and Funções.

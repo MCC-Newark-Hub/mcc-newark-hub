@@ -1333,9 +1333,9 @@ function sortData(data, sk, sd) {
   });
 }
 function makeTh(sk, sd, toggle) {
-  return function Th({ k, children, style }) {
+  return function Th({ k, children, style, className }) {
     return (
-      <th onClick={() => toggle(k)} style={{ cursor: "pointer", userSelect: "none", ...style }}>
+      <th className={className} onClick={() => toggle(k)} style={{ cursor: "pointer", userSelect: "none", ...style }}>
         {children}{sk === k ? (sd === "asc" ? " ↑" : " ↓") : ""}
       </th>
     );
@@ -1798,23 +1798,23 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
               {m.isGuest && <span className="badge badge-gray" style={{ fontSize: 9, marginLeft: 5, verticalAlign: "middle" }}>Visitante</span>}
               {missingHubGroup(m, churches) && <NoGroupTag />}
             </td>
-            <td className="ts-hide" style={{ color: "var(--muted)", fontSize: 12 }}>{m.badgeName}</td>
-            <td><span className="badge badge-gray">{m.gender}</span></td>
+            <td className="ts-hide col-low" style={{ color: "var(--muted)", fontSize: 12 }}>{m.badgeName}</td>
+            <td className="col-tab"><span className="badge badge-gray">{m.gender}</span></td>
             <td><span className="tag">{m.category}</span></td>
             <td style={{ fontSize: 12 }}>{m.church}</td>
             <td className={m.gaName ? undefined : "ts-hide"} style={{ fontSize: 12 }}>{m.gaName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.gaName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
-            <td className={m.familyName ? undefined : "ts-hide"} style={{ fontSize: 12 }}>{m.familyName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.familyName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
+            <td className={m.familyName ? "col-opt" : "ts-hide col-opt"} style={{ fontSize: 12 }}>{m.familyName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.familyName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
             <td style={{ fontSize: 12 }}>
               {(() => {
                 const roles = m.roles && m.roles.length > 0 ? m.roles : (m.role ? [m.role] : []);
                 if (roles.length === 0) return <span style={{ color: "var(--muted)" }}>—</span>;
                 return <div style={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
-                  {roles.slice(0, 2).map((r) => <span key={r} className="badge badge-blue" style={{ fontSize: 10 }}>{r}</span>)}
+                  {roles.slice(0, 2).map((r) => <span key={r} className="tag">{r}</span>)}
                   {roles.length > 2 && <span className="badge badge-gray" style={{ fontSize: 10 }}>+{roles.length - 2}</span>}
                 </div>;
               })()}
             </td>
-            <td className="ts-hide" style={{ fontSize: 11, color: "var(--muted)", maxWidth: 160 }}>{m.notes ? m.notes.slice(0, 40) + (m.notes.length > 40 ? '…' : '') : '—'}</td>
+            <td className="ts-hide col-low" style={{ fontSize: 11, color: "var(--muted)", maxWidth: 160 }}>{m.notes ? m.notes.slice(0, 40) + (m.notes.length > 40 ? '…' : '') : '—'}</td>
             <td className="ts-actions-cell">
               <div style={{ display: "flex", gap: 6 }}>
                 <button className="btn btn-ghost btn-xs" onClick={() => editMember(m)} title="Editar" aria-label={`Editar ${m.name}`}><Pencil size={12} /></button>
@@ -2199,7 +2199,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                         <input type="checkbox" checked={allIds.length > 0 && allIds.every((id) => selected.includes(id))}
                           onChange={(e) => e.target.checked ? selAll(allIds) : clearSel()} />
                       </th>
-                      <MbTh k="name">Nome</MbTh><th>Crachá</th><th style={{ width: 55 }}>Gên.</th><MbTh k="category">Categoria</MbTh><MbTh k="church">Igreja</MbTh><MbTh k="gaName">GA</MbTh><MbTh k="familyName">Família</MbTh><th>Função</th><th>Notas</th><th style={{ width: 90 }}></th>
+                      <MbTh k="name" className="col-name">Nome</MbTh><th className="col-low">Crachá</th><th className="col-tab" style={{ width: 55 }}>Gên.</th><MbTh k="category">Categoria</MbTh><MbTh k="church">Igreja</MbTh><MbTh k="gaName">GA</MbTh><MbTh k="familyName" className="col-opt">Família</MbTh><th>Função</th><th className="col-low">Notas</th><th style={{ width: 90 }}></th>
                     </tr>
                   </thead>
                   <tbody>

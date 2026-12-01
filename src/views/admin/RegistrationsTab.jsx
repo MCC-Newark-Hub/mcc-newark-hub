@@ -314,16 +314,16 @@ export default function RegistrationsTab(props) {
                     checked={filtered.length > 0 && filtered.every((r) => bulkSel.includes(r.id))}
                     onChange={(e) => setBulkSel(e.target.checked ? filtered.map((r) => r.id) : [])} />
                 </th>
-                <th style={{ width: 36, textAlign: "right", color: "var(--muted)", fontSize: 11 }}>#</th>
+                <th className="col-tab" style={{ width: 36, textAlign: "right", color: "var(--muted)", fontSize: 11 }}>#</th>
                 <Th k="statusSort">{t.statusH}</Th>
-                <Th k="memberName">{t.memberName}</Th>
-                <Th k="role">{t.cargo}</Th>
-                <Th k="category">{t.cat}</Th>
+                <Th k="memberName" className="col-name">{t.memberName}</Th>
+                <Th k="role" className="col-opt">{t.cargo}</Th>
+                <Th k="category" className="col-tab">{t.cat}</Th>
                 <Th k="church">{t.churchH}</Th>
-                <Th k="team">{t.teamH}</Th>
-                <Th k="fee">{t.feeH}</Th>
-                <Th k="registeredAtTs">{t.regDate}</Th>
-                <th>{t.regNum}</th>
+                <Th k="team" className="col-low">{t.teamH}</Th>
+                <Th k="fee" className="col-low">{t.feeH}</Th>
+                <Th k="registeredAtTs" className="col-low">{t.regDate}</Th>
+                <th className="col-low">{t.regNum}</th>
                 <th className="sticky-actions">{t.actions}</th>
               </tr>
             </thead>
@@ -331,7 +331,7 @@ export default function RegistrationsTab(props) {
               {filtered.map((r) => (
                 <tr key={r.id} style={{ opacity: r.cancelled ? 0.5 : 1, background: bulkSel.includes(r.id) ? "var(--sidebar-active-bg)" : "" }}>
                   <td><input type="checkbox" checked={bulkSel.includes(r.id)} onChange={() => toggleBulk(r.id)} /></td>
-                  <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                  <td className="col-tab" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                     {positionOf[r.id] != null && (
                       <span style={{
                         fontFamily: "monospace", fontSize: 11, fontWeight: 700,
@@ -353,27 +353,28 @@ export default function RegistrationsTab(props) {
                       <div style={{ fontSize: 11, color: "#6b7280" }}><Tag size={14} aria-hidden="true" /> {r.badgeName}</div>
                     )}
                   </td>
-                  <td>
+                  <td className="col-opt">
                     {r.role ? (
                       <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>
                     ) : (
                       <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>
                     )}
                   </td>
-                  <td>
+                  <td className="col-tab">
                     <span className="tag">{r.category}</span>
                   </td>
                   <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurchOf(r)}</td>
-                  <td style={{ fontSize: 12 }}>{r.team}</td>
-                  <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                  <td className="col-low" style={{ fontSize: 12 }}>{r.team}</td>
+                  <td className="col-low" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                     {r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee)}
                   </td>
-                  <td style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>
+                  <td className="col-low" style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>
                     {r.registeredAtTs
                       ? new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
                       : r.registeredAt || "—"}
                   </td>
                   <td
+                    className="col-low"
                     style={{
                       fontFamily: "monospace",
                       fontSize: 11,
