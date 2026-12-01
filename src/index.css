@@ -453,7 +453,15 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 }
 
 /* ── TAB BAR ── */
-.tab-bar{display:flex;gap:4px;flex-wrap:wrap;overflow-x:auto;padding-bottom:4px;}
+.tab-bar{display:flex;gap:4px;flex-wrap:wrap;overflow-x:auto;padding-bottom:4px;position:relative;min-width:0;max-width:100%;}
+/* Phone and tablet: one line that scrolls sideways, with a fade at the edge that hints at more.
+   useActiveIntoView (src/hooks/useActiveIntoView.js) keeps the active tab in view. */
+@media(max-width:1199px){
+  .tab-bar{flex-wrap:nowrap;padding-right:28px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-inline:16px;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);}
+  .tab-bar::-webkit-scrollbar{display:none;}
+  .tab-bar > *{flex:none;white-space:nowrap;}
+}
 
 /* ── TOPBAR OVERFLOW GUARD ── */
 .topbar{flex-wrap:nowrap;min-width:0;}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { useT } from "@/i18n/strings";
 
 import { ROLE_BADGE, fmt, deadlineStatus, addDays } from "@/constants";
@@ -98,6 +99,7 @@ export default function RegistrationsTab(props) {
   const restriction = getRegistrationRestriction(event, isFull);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(initialFilter || "all");
+  const filterTabsRef = useActiveIntoView(filter);
   const [showReg, setShowReg] = useState(false);
   const [detail, setDetail] = useState(null);
   const all = regs.filter((r) => r.eventId === event?.id);
@@ -228,7 +230,7 @@ export default function RegistrationsTab(props) {
             placeholder={`${t.searchMember}...`}
           />
         </div>
-        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+        <div ref={filterTabsRef} className="tab-bar">
           {[
             [t.allTab, "all"],
             [t.paidTab, "paid"],

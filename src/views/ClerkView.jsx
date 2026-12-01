@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { Ban, BarChart2, BookOpen, ClipboardList, HeartHandshake, Home, Hourglass, IdCard, Lock, RefreshCw, Search, Tag, Trash2, Users, X } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { ROLE_BADGE, fmt, deadlineStatus } from "@/constants";
@@ -98,6 +99,7 @@ function ClerkView(props) {
   const [search, setSearch] = useState("");
   const [groupByFam, setGroupByFam] = useState(false);
   const [tab, setTab] = useState("active");
+  const regTabsRef = useActiveIntoView(tab);
   const [showReg, setShowReg] = useState(false);
   const [detail, setDetail] = useState(null);
   const [confirmExempt, setConfirmExempt] = useState(null);
@@ -352,7 +354,7 @@ function ClerkView(props) {
               )}
               <div className="card" style={{ padding: 0, overflow: "hidden" }}>
                 <div style={{ padding: "11px 16px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                  <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                  <div ref={regTabsRef} className="tab-bar">
                     {tabs.map(({ k, l }) => (
                       <button key={k} className={`tab ${tab === k ? "active" : ""}`} onClick={() => { setTab(k); setBulkSel([]); }}>{l}</button>
                     ))}

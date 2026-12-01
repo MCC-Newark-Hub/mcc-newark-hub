@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { BookOpen, Church, List, Music, Pencil, Search, Volume2, X } from "lucide-react";
 import { musicPicks } from "@/lib/musicianFields";
 import { FUNC_GROUPS, saveMemberPicks, saveMemberRoles } from "@/lib/memberRoles";
@@ -10,6 +11,7 @@ const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
 export default function FuncoesTab({ members, setMembers, gas, notify, logAudit, churchLock, filterMemberIds }) {
   const t = useT();
   const [activeGroup, setActiveGroup] = useState("louvor");
+  const groupTabsRef = useActiveIntoView(activeGroup);
   const [groupByChurch, setGroupByChurch] = useState(false);
   const [groupByClass, setGroupByClass] = useState(false);
   const [viewMode, setViewMode] = useState("list"); // "list" | "card"
@@ -155,12 +157,12 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, marginBottom: 18 }}>Funções</h2>
 
       {/* Sub-tabs */}
-      <div style={{ display: "flex", gap: 0, marginBottom: 20, borderBottom: "2px solid var(--border)", flexWrap: "wrap" }}>
+      <div ref={groupTabsRef} className="tab-bar tab-bar-underline" style={{ gap: 0, marginBottom: 20, borderBottom: "2px solid var(--border)" }}>
         {FUNC_GROUPS.map((g) => {
           const active = activeGroup === g.id;
           return (
-            <button key={g.id} onClick={() => switchGroup(g.id)} style={{
-              padding: "8px 16px", fontSize: 13, fontWeight: active ? 700 : 400,
+            <button key={g.id} data-active={active} aria-pressed={active} onClick={() => switchGroup(g.id)} style={{
+              padding: "8px 16px", fontSize: 13, whiteSpace: "nowrap", flex: "none", fontWeight: active ? 700 : 400,
               border: "none", borderBottom: active ? "2px solid var(--icm-crimson)" : "2px solid transparent",
               marginBottom: -2, background: "none", cursor: "pointer",
               color: active ? "var(--icm-crimson)" : "var(--text)",

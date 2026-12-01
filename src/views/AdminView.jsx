@@ -1,4 +1,5 @@
 import { useState, useRef, Fragment } from "react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { Banknote, BarChart2, Calendar, Check, ChevronDown, ChevronUp, Church, Circle, ClipboardList, Clock, Copy, CreditCard, DollarSign, Download, FolderOpen, IdCard, KeyRound, LayoutDashboard, Lock, MapPin, Pause, Pencil, Plus, Search, Tag, Ticket, Trash2, Users, UtensilsCrossed, X } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { CATEGORIES, TEAMS, ROLE_BADGE, ROLE_GROUPS, fmt, classifyVoice, normalizeNote, isValidNote } from "@/constants";
@@ -1361,6 +1362,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
   // The Diretório menu shows a few of these at a time (Estrutura, Membros, Voluntários), in its own order.
   const TABS = onlyTabs ? onlyTabs.map((id) => ALL_TABS.find((tb) => tb.id === id)).filter(Boolean) : ALL_TABS;
   const [tab, setTab]         = useState(TABS[0].id);
+  const dirTabsRef = useActiveIntoView(tab);
   const [search, setSearch]   = useState("");
   const [groupBy, setGroupBy] = useState(""); // "" | "church" | "ga" | "family"
   const [filterType, setFilterType] = useState(""); // "" | "members" | "visitors"
@@ -1449,7 +1451,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
         {title && <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>{title}</h2>}
       </div>
 
-      {TABS.length > 1 && <div role="tablist" className="tab-bar" style={{ margin: "8px 0 16px" }}>
+      {TABS.length > 1 && <div ref={dirTabsRef} role="tablist" className="tab-bar" style={{ margin: "8px 0 16px" }}>
         {TABS.map((tb) => (
           <button key={tb.id} type="button" role="tab" aria-selected={tab === tb.id} className={`tab${tab === tb.id ? " active" : ""}`} onClick={() => switchTab(tb.id)}>
             {tb.label}{tb.count != null && <span className="badge badge-neutral">{tb.count}</span>}

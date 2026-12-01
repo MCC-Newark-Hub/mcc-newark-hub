@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, Fragment } from "react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { useT } from "@/i18n/strings";
 import { fmt, ROLE_BADGE, CATEGORIES, deadlineStatus } from "@/constants";
 import { buildTeamReport } from "@/lib/teamReport";
@@ -14,6 +15,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
   const [onlyMissing, setOnlyMissing] = useState(false);
   const [leaderPhones, setLeaderPhones] = useState({});
   const [type, setType] = useState(ciaOnly ? "cia" : "summary");
+  const reportTabsRef = useActiveIntoView(type);
   const [repSearch, setRepSearch] = useState("");
   const [repCategory, setRepCategory] = useState("");
   const [repChurch, setRepChurch] = useState("");
@@ -465,7 +467,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
         </button>
       </div>
       {!ciaOnly && (
-        <div style={{ display: "flex", gap: 5, marginBottom: 16, flexWrap: "wrap" }}>
+        <div ref={reportTabsRef} className="tab-bar" style={{ marginBottom: 16 }}>
           {[
             [t.summaryTab, "summary"],
             ...(showFinancials ? [[t.pendPayTab, "pending"]] : []),
