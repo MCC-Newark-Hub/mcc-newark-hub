@@ -13,11 +13,10 @@ import StaffContactEditor from "@/components/StaffContactEditor";
 import AcessibilidadeField from "@/components/directory/AcessibilidadeField";
 import { isCiaCategory } from "@/lib/acessibilidade";
 import { isHubChurch as hubChurch } from "@/lib/hubGroup";
+import { memberChurchFor } from "@/lib/memberChurch";
 import NoGroupConfirm, { NoGroupTag } from "@/components/directory/NoGroupConfirm";
 
-// Church-locked member editor: the acting user's church is always the value written to
-// `members.church`, regardless of what's shown/typed elsewhere — mirrors GroupsPanel's
-// lockChurch pattern, since every current caller (Clerk, GA leader) is church-scoped.
+// Church-locked member editor: the church field is not editable; it follows the group (memberChurchFor).
 export default function MemberEditModal({
   editingMember,
   setEditingMember,
@@ -41,7 +40,8 @@ export default function MemberEditModal({
 
   // Hub churches (Newark, Philadelphia, New York, Toms River) should have every member in a group. It is not
   // required: saving without one asks first, and the lists flag the member (NoGroupTag) until a group is set.
-  const isHubChurch = hubChurch(defaultChurch, churches);
+  const church = memberChurchFor(editingMember, gas, defaultChurch);
+  const isHubChurch = hubChurch(church, churches);
 
   const MINOR_CATEGORIES = ["0-3", "Criança", "Intermediário", "Adolescente"];
   const isMinor = MINOR_CATEGORIES.includes(editingMember.category);
@@ -64,7 +64,7 @@ export default function MemberEditModal({
         badge_name: editingMember.badgeName || fullName,
         gender: editingMember.gender,
         category: editingMember.category,
-        church: (defaultChurch || "").trim(),
+        church,
         ...memberRoleFields(editingMember.roles),
         family_id: editingMember.familyId && editingMember.familyId !== "__new__" ? editingMember.familyId : null,
         ga_id: editingMember.gaId || null,
@@ -164,7 +164,7 @@ export default function MemberEditModal({
         </div>
         <div>
           <label>Igreja</label>
-          <input value={defaultChurch} disabled style={{ background: "var(--sidebar-active-bg)", color: "var(--muted)" }} />
+          <input value={church} disabled style={{ background: "var(--sidebar-active-bg)", color: "var(--muted)" }} />
         </div>
         {editingMember.id ? (
           <StaffContactEditor memberId={editingMember.id} lang="pt" />
