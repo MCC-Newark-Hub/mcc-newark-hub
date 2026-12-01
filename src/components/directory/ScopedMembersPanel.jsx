@@ -62,7 +62,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
         {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "var(--muted)" }}>🏷 {m.badgeName}</div>}
       </td>
       <td><RoleBadges member={m} /></td>
-      <td><span className="badge badge-blue">{m.category}</span></td>
+      <td><span className="tag">{m.category}</span></td>
       <td style={{ fontSize: 12 }}>{familyName(m) || <span style={{ color: "var(--muted)" }}>—</span>}</td>
       <td>
         <div style={{ display: "flex", gap: 4 }}>

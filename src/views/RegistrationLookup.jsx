@@ -562,7 +562,7 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
                                 <span style={{ fontWeight: 600 }}>{m.name}</span>
                                 <span style={{ marginLeft: 8, fontSize: 12, color: "#6b7280" }}>{m.church}</span>
                               </div>
-                              <span className="badge badge-blue">{m.category}</span>
+                              <span className="tag">{m.category}</span>
                             </div>
                           ))}
                         </div>

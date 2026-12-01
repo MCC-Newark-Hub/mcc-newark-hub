@@ -329,7 +329,8 @@ and `/portaria`:
 | Panel / grouped content | `.card` | `const card = { background:…, borderRadius:12, … }` (as in `DoorTab.jsx`) |
 | Tabular data | `.table` inside `overflow-x:auto` | Inline `th`/`td` style objects |
 | Actions | `.btn` + a level: `.btn-primary` (the one main action on a screen), `.btn-secondary` (bordered; `-ghost` is the same), `.btn-tertiary` (text only: "Mais", "Cancelar"). `.btn-danger` is an outline; `.btn-danger-solid` only for the final "yes" in a confirmation. `.btn-ok`/`-warn` only when the color is the meaning (mark paid). Sizes `-sm` (32px) / `-xs` (28px), both with a 44px tap area on touch. `.is-loading` + `disabled` while saving. Lucide icon first, then the label | `<button style={{…}}>`, emoji in buttons, a red solid button next to ordinary actions |
-| Status pill | `.badge` + status tint tokens | Hand-coded `#ecfdf5`/`#065f46` |
+| Status (Pago, Pendente, Cancelado…) | `.badge` + a tone (`-ok`/`-warn`/`-danger`/`-info`/`-neutral`) + `.has-dot`; `StatusBadge` for registrations | Hand-coded `#ecfdf5`/`#065f46`, emoji (✓ ⏰ ⚡) inside the pill |
+| Attribute (category, role, language, group) | `.tag` (neutral, square corners); roles via `ROLE_BADGE[role] \|\| "tag"` | A colored pill: color is for status, not for what someone is |
 | Feedback | `notify()` toast (via `useAppDataContext().notify`) | Sticky local banners for transient messages |
 | Dialog | `.modal-bg` > `.modal` | Custom fixed overlays |
 | Section switcher | `.tab` | Custom pill buttons |

@@ -80,7 +80,7 @@ export default function CheckInScreen({ regNumber, regs, updatePresence, event, 
             <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 4 }}>{reg.memberName}</p>
             <p style={{ color: '#6b7280', fontSize: 13, marginBottom: 8 }}>{reg.church}</p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 24, flexWrap: 'wrap' }}>
-              <span className="badge badge-blue">{reg.category}</span>
+              <span className="tag">{reg.category}</span>
               {reg.role && <span className="badge badge-purple">{reg.role}</span>}
             </div>
             <button

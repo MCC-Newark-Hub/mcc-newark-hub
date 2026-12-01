@@ -341,7 +341,7 @@ export default function BadgeGeneratorTab({ regs, event, rosters, notify }) {
                 <tr key={r.id} style={{ background: selected.includes(r.id) ? "var(--sidebar-active-bg)" : "" }}>
                   <td><input type="checkbox" checked={selected.includes(r.id)} onChange={() => toggleOne(r.id)} /></td>
                   <td style={{ fontWeight: 500 }}>{r.memberName}</td>
-                  <td><span className="badge badge-blue">{r.category}</span></td>
+                  <td><span className="tag">{r.category}</span></td>
                   <td style={{ fontSize: 12 }}>{(() => { const t = (r.team && r.team !== "Participante" ? r.team : null); return t || <span style={{ color: "var(--muted)" }}>—</span>; })()}</td>
                   <td style={{ fontSize: 12 }}>{r.church}</td>
                 </tr>

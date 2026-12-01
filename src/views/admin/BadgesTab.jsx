@@ -61,7 +61,7 @@ export default function BadgesTab({ regs, event }) {
                 {r.category}
               </span>
               {r.role && (
-                <span className={`badge ${ROLE_BADGE[r.role]}`} style={{ fontSize: 9 }}>
+                <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`} style={{ fontSize: 9 }}>
                   {r.role}
                 </span>
               )}

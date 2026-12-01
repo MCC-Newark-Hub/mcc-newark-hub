@@ -359,8 +359,8 @@ export function AdminGA({ gas, setGas, members, churches, regs, event, notify })
                           return (
                             <tr key={m.id}>
                               <td style={{ fontWeight: 600 }}>{m.name}</td>
-                              <td><span className="badge badge-blue">{m.category}</span></td>
-                              <td>{m.role ? <span className={`badge ${ROLE_BADGE[m.role]}`}>{m.role}</span> : <span style={{ color: "#9ca3af" }}>—</span>}</td>
+                              <td><span className="tag">{m.category}</span></td>
+                              <td>{m.role ? <span className={`badge ${ROLE_BADGE[m.role] || "tag"}`}>{m.role}</span> : <span style={{ color: "#9ca3af" }}>—</span>}</td>
                               <td>{s === "not_registered" ? <span className="badge badge-gray">○ {t.notRegistered}</span> : s === "pending" ? <span className="badge badge-yellow"><Clock size={10} /></span> : <span className="badge badge-green"><Check size={10} /></span>}</td>
                               <td>{!r ? "—" : r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : r.paid ? <span style={{ color: "#2d8a4e", fontWeight: 600 }}><Check size={10} /> {fmt(r.fee)}</span> : <span style={{ color: "#d4820a", fontWeight: 600 }}><Clock size={10} /> {fmt(r.fee)}</span>}</td>
                             </tr>
@@ -1771,7 +1771,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
               {m.familyName && <span>Família: {m.familyName}</span>}
             </>}
             badges={<>
-              <span className="badge badge-blue">{m.category}</span>
+              <span className="tag">{m.category}</span>
               {m.gender && <span className="badge badge-gray">{m.gender}</span>}
               {memberRoles(m).map((r) => <span key={r} className="badge badge-gray">{r}</span>)}
             </>}
@@ -1794,7 +1794,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
             </td>
             <td className="ts-hide" style={{ color: "var(--muted)", fontSize: 12 }}>{m.badgeName}</td>
             <td><span className="badge badge-gray">{m.gender}</span></td>
-            <td><span className="badge badge-blue">{m.category}</span></td>
+            <td><span className="tag">{m.category}</span></td>
             <td style={{ fontSize: 12 }}>{m.church}</td>
             <td className={m.gaName ? undefined : "ts-hide"} style={{ fontSize: 12 }}>{m.gaName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.gaName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
             <td className={m.familyName ? undefined : "ts-hide"} style={{ fontSize: 12 }}>{m.familyName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.familyName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>

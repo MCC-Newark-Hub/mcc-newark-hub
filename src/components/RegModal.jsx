@@ -383,8 +383,8 @@ function RegModal({
                     >
                       <span style={{ fontWeight: 600 }}>{m.name}</span>
                       <div style={{ display: "flex", gap: 5 }}>
-                        <span className="badge badge-blue">{m.category}</span>
-                        {m.role && <span className={`badge ${ROLE_BADGE[m.role]}`}>{m.role}</span>}
+                        <span className="tag">{m.category}</span>
+                        {m.role && <span className={`badge ${ROLE_BADGE[m.role] || "tag"}`}>{m.role}</span>}
                       </div>
                     </div>
                   ))}
@@ -416,7 +416,7 @@ function RegModal({
                     · {sel.category} · {sel.church}
                   </span>
                   {sel.roles && sel.roles.length > 1 ? null : sel.role && (
-                    <span className={`badge ${ROLE_BADGE[sel.role]}`} style={{ marginLeft: 8 }}>
+                    <span className={`badge ${ROLE_BADGE[sel.role] || "tag"}`} style={{ marginLeft: 8 }}>
                       {sel.role}
                     </span>
                   )}
@@ -601,7 +601,7 @@ function RegModal({
                         >
                           {m.name}
                         </span>
-                        <span className="badge badge-blue">{m.category}</span>
+                        <span className="tag">{m.category}</span>
                         {already ? (
                           <span className="badge badge-green">{t.confirmed}</span>
                         ) : (

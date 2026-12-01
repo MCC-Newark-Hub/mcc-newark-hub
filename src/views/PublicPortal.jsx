@@ -901,8 +901,8 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                             <span className="pick-row-name">{m.name}</span>
                             <span className="pick-row-meta">
                               {m.church && <span>{m.church}</span>}
-                              <span className="badge badge-blue">{m.category}</span>
-                              {m.role && <span className={`badge ${ROLE_BADGE[m.role]}`}>{m.role}</span>}
+                              <span className="tag">{m.category}</span>
+                              {m.role && <span className={`badge ${ROLE_BADGE[m.role] || "tag"}`}>{m.role}</span>}
                               {alreadyReg && <span className="badge badge-yellow">{t.alreadyRegisteredBadge}</span>}
                             </span>
                           </button>
@@ -941,7 +941,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                       {similarPrimary.map((m) => (
                         <button type="button" key={m.id} className="pick-row" onClick={() => openSuggestion(m, "primary")}>
                           <span className="pick-row-name">{m.name}</span>
-                          <span className="pick-row-meta">{m.church && <span>{m.church}</span>}<span className="badge badge-blue">{m.category}</span></span>
+                          <span className="pick-row-meta">{m.church && <span>{m.church}</span>}<span className="tag">{m.category}</span></span>
                         </button>
                       ))}
                     </div>
@@ -1098,7 +1098,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px 10px" }}>
                     <span style={{ fontWeight: 600 }}>{primary.name}</span>
                     <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                      <span className="badge badge-blue">{primary.category}</span>
+                      <span className="tag">{primary.category}</span>
                       {addingFamily ? <span style={{ fontFamily: "monospace", fontSize: 12, fontWeight: 700, color: "#b41926", whiteSpace: "nowrap" }}>{existingReg.regNumber}</span> : <span style={{ fontSize: 12, fontWeight: 600, color: "#2d8a4e" }}>{["Pastor", "Ungido"].includes(primary.role) ? t.exempt : eventFee(primary.category) === 0 ? t.free : fmt(eventFee(primary.category))}</span>}
                     </div>
                   </div>
@@ -1144,7 +1144,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                         >
                           <span className="pick-row-name">{m.name}</span>
                           <span className="pick-row-meta">
-                            <span className="badge badge-blue">{m.category}</span>
+                            <span className="tag">{m.category}</span>
                             <span>{m.gender}</span>
                             {alreadyReg && <span className="badge badge-yellow">{t.alreadyRegisteredBadge}</span>}
                           </span>
@@ -1160,7 +1160,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                     {similarFam.map((m) => (
                       <button type="button" key={m.id} className="pick-row" onClick={() => openSuggestion(m, "family")}>
                         <span className="pick-row-name">{m.name}</span>
-                        <span className="pick-row-meta"><span className="badge badge-blue">{m.category}</span><span>{m.gender}</span></span>
+                        <span className="pick-row-meta"><span className="tag">{m.category}</span><span>{m.gender}</span></span>
                       </button>
                     ))}
                   </div>

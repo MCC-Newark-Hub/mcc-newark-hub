@@ -13,6 +13,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Status pills and attribute tags** (visual refresh, step 3):
+  - **Status vs. attribute.** A status (Pago, Pendente, Isento, Em Espera, Excedente, Cancelado, Atrasado) is a rounded pill with a colored dot. It is tinted by meaning: ok, warn, danger, info or neutral. An attribute (category, role, translation language, instrument) is a neutral square-cornered `.tag`. Before, "Adulto" was a blue pill and roles came in purple, green or yellow, so it all looked the same.
+  - **Emojis out of the pills:** "✓ Pago", "⏰ Atrasado" and "⚡Excedente" lose their emoji.
+  - **Readable sizes:** pills and tags are 12px instead of 11px, with token colors that pass contrast in light and dark mode. On admin Membros (phone), low-contrast text went from 195 to 8 items and text under 12px from 820 to 146.
+  - **One map for roles:** every role in `ROLE_BADGE` is a tag, and unknown roles fall back to a tag too.
+  - **New tokens and aliases:** `--info-bg`/`--info-fg`, and the old badge color names stay as aliases.
+  - **Fixes this needed:** `.icon-btn` inherits the text color, so it no longer turns black in dark mode. The hex-color budget drops to 1,400.
 - **New look for buttons, fields and labels** (visual refresh, step 2):
   - **Buttons and form fields now really use Montserrat.** Before, they declared `font-family:'Montserrat',inherit`. That value is invalid, so browsers dropped it and showed Arial.
   - **Buttons come in three levels:**

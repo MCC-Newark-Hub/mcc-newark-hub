@@ -629,7 +629,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <tr key={r.id}>
                       <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                       <td>
-                        <span className="badge badge-blue">{r.category}</span>
+                        <span className="tag">{r.category}</span>
                       </td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurch(r)}</td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{gaNameOf(r) || "—"}</td>
@@ -677,7 +677,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                       <tr key={r.id}>
                         <td style={{ fontWeight: 700, color: "#92400e" }}>#{r.wlPosition}</td>
                         <td style={{ fontWeight: 600 }}>{r.memberName}</td>
-                        <td><span className="badge badge-blue">{r.category}</span></td>
+                        <td><span className="tag">{r.category}</span></td>
                         <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurch(r)}</td>
                         <td style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(r.fee)}</td>
                         <td style={{ fontSize: 12, color: "#6b7280" }}>{r.registeredAt}</td>
@@ -736,7 +736,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                       <td style={{ fontWeight: 700, color: "#92400e" }}>#{r.wlPosition}</td>
                       <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                       <td>
-                        <span className="badge badge-blue">{r.category}</span>
+                        <span className="tag">{r.category}</span>
                       </td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                       <td style={{ fontWeight: 600 }}>{fmt(r.fee)}</td>
@@ -783,7 +783,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <tr key={r.id}>
                       <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                       <td>
-                        <span className="badge badge-blue">{r.category}</span>
+                        <span className="tag">{r.category}</span>
                       </td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                       <td style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(r.fee)}</td>
@@ -828,7 +828,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <tr key={r.id}>
                     <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                     <td>
-                      <span className="badge badge-blue">{r.category}</span>
+                      <span className="tag">{r.category}</span>
                     </td>
                     <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                     <td style={{ fontWeight: 600 }}>{fmt(r.fee)}</td>
@@ -877,7 +877,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                       {r.badgeName || r.memberName}
                     </td>
                     <td>
-                      <span className="badge badge-blue">{r.category}</span>
+                      <span className="tag">{r.category}</span>
                     </td>
                     <td style={{ fontSize: 12, textAlign: "center" }}>{r.gender || "—"}</td>
                     <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
@@ -1001,7 +1001,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                         <tr key={r.id}>
                           <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{r.regNumber}</td>
                           <td style={{ fontWeight: 600 }}>{r.memberName}</td>
-                          <td><span className="badge badge-blue">{r.category}</span></td>
+                          <td><span className="tag">{r.category}</span></td>
                           <td style={{ fontSize: 12, color: '#6b7280' }}>{r.church}</td>
                         </tr>
                       ))}
@@ -1183,7 +1183,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     {r.category}
                   </span>
                   {r.role && (
-                    <span className={`badge ${ROLE_BADGE[r.role]}`} style={{ fontSize: 9 }}>
+                    <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`} style={{ fontSize: 9 }}>
                       {r.role}
                     </span>
                   )}

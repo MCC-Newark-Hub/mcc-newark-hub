@@ -322,7 +322,7 @@ function ClerkView(props) {
                   {suggestions.map((m) => (
                     <div key={m.id} onClick={() => { setPrefill(m); setShowReg(true); }} style={{ padding: "9px 14px", borderTop: "1px solid var(--border)", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }} onMouseEnter={(e) => (e.currentTarget.style.background = "#eff6ff")} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
                       <div><span style={{ fontWeight: 600, fontSize: 14 }}>{m.name}</span><span style={{ marginLeft: 8, fontSize: 12, color: "#6b7280" }}>{m.church}</span></div>
-                      <div style={{ display: "flex", gap: 5 }}><span className="badge badge-blue">{m.category}</span><RoleBadges member={m} /></div>
+                      <div style={{ display: "flex", gap: 5 }}><span className="tag">{m.category}</span><RoleBadges member={m} /></div>
                     </div>
                   ))}
                 </div>
@@ -397,8 +397,8 @@ function ClerkView(props) {
                           {r.registeredAt && <span>{r.registeredAt}</span>}
                         </>}
                         badges={<>
-                          <span className="badge badge-blue">{r.category || "—"}</span>
-                          {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "badge-gray"}`}>{r.role}</span>}
+                          <span className="tag">{r.category || "—"}</span>
+                          {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>}
                         </>}
                         actions={<RegActions reg={r} {...actionProps} resending={resendingId === r.id} />}
                         dimmed={r.cancelled}
@@ -425,8 +425,8 @@ function ClerkView(props) {
                             <td><input type="checkbox" checked={bulkSel.includes(r.id)} onChange={() => toggleBulk(r.id)} /></td>
                             <td><StatusBadge r={r} event={event} allRegs={allForCity} /></td>
                             <td><div style={{ fontWeight: 600 }}>{r.memberName || "—"}</div></td>
-                            <td>{r.role ? <span className={`badge ${ROLE_BADGE[r.role] || "badge-gray"}`}>{r.role}</span> : <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>}</td>
-                            <td><span className="badge badge-blue">{r.category || "—"}</span></td>
+                            <td>{r.role ? <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span> : <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>}</td>
+                            <td><span className="tag">{r.category || "—"}</span></td>
                             <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church || "—"}</td>
                             <td style={{ fontSize: 12 }}>{r.team || "—"}</td>
                             <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee ?? 0)}</td>
@@ -474,7 +474,7 @@ function ClerkView(props) {
                               {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "#6b7280" }}>🏷 {m.badgeName}</div>}
                             </td>
                             <td><RoleBadges member={m} /></td>
-                            <td><span className="badge badge-blue">{m.category}</span></td>
+                            <td><span className="tag">{m.category}</span></td>
                             <td style={{ fontSize: 12 }}>{families.find((f) => f.id === familyIdOf(m, families))?.name || <span style={{ color: "#9ca3af" }}>—</span>}</td>
                             <td>
                               <div style={{ display: "flex", gap: 4 }}>

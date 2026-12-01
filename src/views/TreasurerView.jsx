@@ -148,7 +148,7 @@ function RegsTab({ eventRegs, updateReg, notify, readOnly }) {
               return (
                 <tr key={r.id}>
                   <td style={{ fontWeight: 600 }}>{r.memberName || r.badgeName}</td>
-                  <td><span className="badge badge-blue">{r.category}</span></td>
+                  <td><span className="tag">{r.category}</span></td>
                   <td style={{ fontSize: 12, color: "var(--muted)" }}>{r.church}</td>
                   <td style={{ textAlign: "right", fontWeight: 600 }}>{r.fee > 0 ? fmt(r.fee) : <span style={{ color: "var(--muted)" }}>—</span>}</td>
                   <td><span className={`badge ${badgeCls}`}>{status}</span></td>

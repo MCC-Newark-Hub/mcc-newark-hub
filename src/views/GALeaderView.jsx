@@ -298,7 +298,7 @@ function GALeaderView(props) {
                   title={m.name}
                   code={reg?.regNumber}
                   aside={statusBadge(getStatus(m.id))}
-                  badges={<><span className="badge badge-blue">{m.category}</span><RoleBadges member={m} /></>}
+                  badges={<><span className="tag">{m.category}</span><RoleBadges member={m} /></>}
                   actions={memberActions(m, reg, cancelledReg, overdueStatus)}
                 />
               );
@@ -312,7 +312,7 @@ function GALeaderView(props) {
                 <tr key={m.id}>
                   <td style={{ fontWeight: 600 }}>{m.name}</td>
                   <td>
-                    <span className="badge badge-blue">{m.category}</span>
+                    <span className="tag">{m.category}</span>
                   </td>
                   <td>
                     <RoleBadges member={m} />

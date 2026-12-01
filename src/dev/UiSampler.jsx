@@ -87,9 +87,18 @@ export default function UiSampler({ lang, setLang }) {
 
         <Section title="Badges and status">
           <div style={row}>
-            {["green", "yellow", "red", "blue", "gray", "purple"].map((c) => (
-              <span key={c} className={`badge badge-${c}`}>{c}</span>
+            {["ok", "warn", "danger", "info", "neutral"].map((c) => (
+              <span key={c} className={`badge badge-${c} has-dot`}>{c}</span>
             ))}
+            {["ok", "warn", "danger", "info", "neutral"].map((c) => (
+              <span key={c} className={`badge badge-${c}`}>12</span>
+            ))}
+          </div>
+          <div style={row}>
+            <span className="tag">Adulto</span>
+            <span className="tag">Obreiro</span>
+            <span className="tag">English</span>
+            <span className="badge tag">Diácono</span>
           </div>
           <div style={row}>
             {SAMPLE_REGS.map((r) => <StatusBadge key={r.id} r={r} event={SAMPLE_EVENT} />)}
@@ -139,8 +148,8 @@ export default function UiSampler({ lang, setLang }) {
             <h3 style={{ fontFamily: "'Lora',serif", fontSize: 18, marginBottom: 8 }}>Maria Exemplo</h3>
             <p className="section-sub" style={{ marginBottom: 8 }}>Newark, NJ · {t.category}: Adulto</p>
             <div style={row}>
-              <span className="badge badge-blue">Adulto</span>
-              <span className="badge badge-gray">Obreiro</span>
+              <span className="tag">Adulto</span>
+              <span className="tag">Obreiro</span>
               <StatusBadge r={SAMPLE_REGS[0]} event={SAMPLE_EVENT} />
             </div>
           </div>
@@ -158,7 +167,7 @@ export default function UiSampler({ lang, setLang }) {
                       <td><StatusBadge r={r} event={SAMPLE_EVENT} /></td>
                       <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                       <td>{r.role || "—"}</td>
-                      <td><span className="badge badge-blue">{r.category}</span></td>
+                      <td><span className="tag">{r.category}</span></td>
                       <td>{r.church}</td>
                       <td><button type="button" className="btn btn-ghost btn-xs">{t.edit}</button></td>
                     </tr>

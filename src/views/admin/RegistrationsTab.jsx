@@ -298,8 +298,8 @@ export default function RegistrationsTab(props) {
                 {r.registeredAtTs && <span>{new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
               </>}
               badges={<>
-                <span className="badge badge-blue">{r.category}</span>
-                {r.role && <span className={`badge ${ROLE_BADGE[r.role]}`}>{r.role}</span>}
+                <span className="tag">{r.category}</span>
+                {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>}
               </>}
               actions={<RegActions reg={r} {...actionProps} resending={resendingId === r.id} />}
               dimmed={r.cancelled}
@@ -361,13 +361,13 @@ export default function RegistrationsTab(props) {
                   </td>
                   <td>
                     {r.role ? (
-                      <span className={`badge ${ROLE_BADGE[r.role]}`}>{r.role}</span>
+                      <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>
                     ) : (
                       <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>
                     )}
                   </td>
                   <td>
-                    <span className="badge badge-blue">{r.category}</span>
+                    <span className="tag">{r.category}</span>
                   </td>
                   <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurchOf(r)}</td>
                   <td style={{ fontSize: 12 }}>{r.team}</td>

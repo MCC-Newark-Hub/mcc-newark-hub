@@ -771,7 +771,7 @@ function TeamLeaderView(props) {
                                   ) : (
                                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                                       {(m.instruments || []).map((inst) => (
-                                        <span key={inst} className="badge badge-blue" style={{ fontSize: 10 }}>{inst}</span>
+                                        <span key={inst} className="tag">{inst}</span>
                                       ))}
                                     </div>
                                   )}
@@ -878,7 +878,7 @@ function TeamLeaderView(props) {
                                   ) : (
                                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                                       {capable.map((l) => (
-                                        <span key={l} className="badge badge-blue" style={{ fontSize: 10 }}>{l}</span>
+                                        <span key={l} className="tag">{l}</span>
                                       ))}
                                     </div>
                                   )}
@@ -1256,9 +1256,9 @@ function TeamLeaderView(props) {
                             aside={<span className={`badge ${STATUS_CFG[s].badge}`}>{t[s === "not_registered" ? "notRegistered" : s === "pending" ? "pendPayment" : "confirmed"]}</span>}
                             meta={<span>{m.church}</span>}
                             badges={<>
-                              <span className="badge badge-blue">{m.category}</span>
+                              <span className="tag">{m.category}</span>
                               {(m.roles || []).includes(SEMINARY_TEACHER_ROLE) && <span className="badge badge-purple">Prof</span>}
-                              {(m.translationLanguages || []).map((lang) => <span key={lang} className="badge badge-blue">{lang}</span>)}
+                              {(m.translationLanguages || []).map((lang) => <span key={lang} className="tag">{lang}</span>)}
                             </>}
                             actions={<>{transferSelect(m)}{rosterMenu(m, reg, cancelledReg, overdueStatus)}</>}
                           />
@@ -1300,7 +1300,7 @@ function TeamLeaderView(props) {
                                   ))}
                                 </td>
                                 <td>
-                                  <span className="badge badge-blue">{m.category}</span>
+                                  <span className="tag">{m.category}</span>
                                 </td>
                                 <td style={{ fontSize: 12, color: "#6b7280" }}>{m.church}</td>
                                 <td>

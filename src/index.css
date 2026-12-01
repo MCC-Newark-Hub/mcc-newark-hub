@@ -47,6 +47,7 @@
   /* Status tints (background + text pairs) */
   --ok-bg:#ecfdf5; --ok-fg:#065f46; --danger-bg:#fef2f2; --danger-fg:#991b1b;
   --warn-bg:#fffbeb; --warn-fg:#92400e; --neutral-bg:#f3f4f6; --neutral-fg:#4b5563;
+  --info-bg:#eff6ff; --info-fg:#1e40af;
 
   /* Spacing scale (FRONTEND_SYSTEM_GUIDELINES.md § 3) */
   --space-0-5:2px; --space-1:4px; --space-1-5:6px; --space-2:8px; --space-3:12px;
@@ -77,6 +78,7 @@
 [data-theme="dark"]{
   --ok-bg:rgba(45,138,78,.16); --ok-fg:#86efac; --danger-bg:rgba(192,57,43,.18); --danger-fg:#fca5a5;
   --warn-bg:rgba(180,83,9,.18); --warn-fg:#fcd34d; --neutral-bg:rgba(255,255,255,.06); --neutral-fg:#b8ccd9;
+  --info-bg:rgba(59,130,246,.16); --info-fg:#93c5fd;
   --bg:var(--icm-navy-deep);
   --bg2:#021c33;
   --card:#02243d;
@@ -158,18 +160,19 @@ select option{background:var(--input-bg);color:var(--text);}
 label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;}
 
 /* ── BADGES ── */
-.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.02em;}
-.badge-green{background:#d1fae5;color:#065f46;}
-.badge-red{background:#fee2e2;color:#991b1b;}
-.badge-yellow{background:#fef3c7;color:#92400e;}
-.badge-blue{background:#dbeafe;color:#1e40af;}
-.badge-gray{background:var(--bg2);color:var(--muted);}
-.badge-purple{background:#ede9fe;color:#5b21b6;}
-[data-theme="dark"] .badge-gray{background:#0d3a5c;color:#7a9bb5;}
-[data-theme="dark"] .badge-blue{background:#0a2e4a;color:#7db8e8;}
-[data-theme="dark"] .badge-green{background:#0a2e1e;color:#4ade80;}
-[data-theme="dark"] .badge-yellow{background:#2e1e04;color:#fbbf24;}
-[data-theme="dark"] .badge-purple{background:#1e0a3a;color:#c084fc;}
+/* Two families that never look alike:
+   - .badge = a STATUS pill (Pago, Pendente, Cancelado…): rounded, tinted by meaning.
+     Add .has-dot for the leading colored dot (StatusBadge does).
+   - .tag = an ATTRIBUTE (Adulto, Obreiro, a language, a group): square-ish, neutral.
+   Tones: ok / warn / danger / info / neutral. The old color names stay as aliases. */
+.badge{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;background:var(--neutral-bg);color:var(--neutral-fg);}
+.badge-ok,.badge-green{background:var(--ok-bg);color:var(--ok-fg);}
+.badge-warn,.badge-yellow{background:var(--warn-bg);color:var(--warn-fg);}
+.badge-danger,.badge-red{background:var(--danger-bg);color:var(--danger-fg);}
+.badge-info,.badge-blue,.badge-purple{background:var(--info-bg);color:var(--info-fg);}
+.badge-neutral,.badge-gray{background:var(--neutral-bg);color:var(--neutral-fg);}
+.badge.has-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+.tag,.badge.tag{display:inline-flex;align-items:center;min-height:22px;padding:0 7px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--card);color:var(--text-secondary);font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap;}
 
 /* ── TABLES ── */
 .table{width:100%;border-collapse:collapse;font-size:13px;}
@@ -221,19 +224,18 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 
 /* ── MISC ── */
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;flex-shrink:0;}
-.dot-green{background:#2d8a4e;}.dot-yellow{background:#d4820a;}.dot-gray{background:#9ca3af;}
+.dot-green{background:var(--ok);}.dot-yellow{background:var(--warn);}.dot-gray{background:var(--muted);}
 .cb{display:flex;align-items:center;gap:8px;}.cb input{width:auto;}.cb label{margin-bottom:0;text-transform:none;font-size:13px;letter-spacing:0;font-weight:500;color:var(--text);}
 .pt{display:flex;gap:6px;background:var(--bg2);border-radius:8px;padding:4px;border:1px solid var(--border);}
 .pt-btn{flex:1;padding:7px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:var(--muted);transition:all .15s;}
 .pt-btn.active{background:var(--card);box-shadow:var(--shadow);color:var(--primary);font-weight:700;}
 .cap-bar{background:var(--border);border-radius:99px;height:8px;overflow:hidden;margin-top:6px;}
 .cap-fill{height:100%;border-radius:99px;transition:width .5s;}
-.exc{background:#fff0e6;border:1.5px solid #c4390a;color:#c4390a;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;}
-.wl{background:#fff8e1;border:1.5px solid #b45309;color:#92400e;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;}
+.exc{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:12px;font-weight:600;white-space:nowrap;background:var(--warn-bg);color:var(--warn-fg);}
+.exc::before,.wl::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+.wl{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:12px;font-weight:600;white-space:nowrap;background:var(--info-bg);color:var(--info-fg);}
 .apr-card{background:var(--bg2);border:1.5px solid #b45309;border-radius:var(--r);padding:14px 16px;margin-bottom:12px;transition:background .25s;}
 .apr-card.danger{background:var(--bg2);border-color:#c0392b;}
-[data-theme="dark"] .exc{background:#2a0d00;border-color:#c4390a;color:#ff7043;}
-[data-theme="dark"] .wl{background:#2a1800;border-color:#d97706;color:#fbbf24;}
 
 /* ── APP SHELL ── */
 .app-shell{display:flex;flex-direction:column;min-height:100vh;}
@@ -372,7 +374,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 .pick-row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;font-size:12px;color:var(--muted);}
 
 /* Bare icon button (×, ✎) with no chrome: centered glyph, real hit area. */
-.icon-btn{background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:4px;border-radius:6px;transition:transform 160ms ease-out;}
+.icon-btn{background:none;border:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:4px;border-radius:6px;transition:transform 160ms ease-out;}
 .icon-btn:active{transform:scale(.92);}
 @media(pointer:coarse){.icon-btn{min-width:44px;min-height:44px;}}
 
