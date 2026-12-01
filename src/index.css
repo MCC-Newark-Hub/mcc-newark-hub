@@ -43,10 +43,14 @@
   --tab-active-text:#ffffff;
   --modal-bg:#ffffff;
   --overlay:rgba(3,34,63,.55);
-  --r:10px;
+  --r-sm:6px; --r:10px; --r-lg:12px; --r-xl:16px; --r-pill:999px;
   /* Status tints (background + text pairs) */
   --ok-bg:#ecfdf5; --ok-fg:#065f46; --danger-bg:#fef2f2; --danger-fg:#991b1b;
   --warn-bg:#fffbeb; --warn-fg:#92400e; --neutral-bg:#f3f4f6; --neutral-fg:#4b5563;
+  --info-bg:#eff6ff; --info-fg:#1e40af;
+  --ok-border:#86efac; --warn-border:#fcd34d; --danger-border:#fca5a5; --info-border:#bfdbfe;
+  /* Wine as text on light surfaces; a lighter wine in dark mode so it stays readable */
+  --primary-text:var(--icm-crimson-deep);
 
   /* Spacing scale (FRONTEND_SYSTEM_GUIDELINES.md § 3) */
   --space-0-5:2px; --space-1:4px; --space-1-5:6px; --space-2:8px; --space-3:12px;
@@ -77,6 +81,9 @@
 [data-theme="dark"]{
   --ok-bg:rgba(45,138,78,.16); --ok-fg:#86efac; --danger-bg:rgba(192,57,43,.18); --danger-fg:#fca5a5;
   --warn-bg:rgba(180,83,9,.18); --warn-fg:#fcd34d; --neutral-bg:rgba(255,255,255,.06); --neutral-fg:#b8ccd9;
+  --info-bg:rgba(59,130,246,.16); --info-fg:#93c5fd;
+  --ok-border:rgba(134,239,172,.35); --warn-border:rgba(252,211,77,.35); --danger-border:rgba(252,165,165,.35); --info-border:rgba(147,197,253,.35);
+  --primary-text:#f19ca3;
   --bg:var(--icm-navy-deep);
   --bg2:#021c33;
   --card:#02243d;
@@ -116,48 +123,67 @@ body{font-family:'Montserrat','Segoe UI',sans-serif;background:var(--bg);color:v
 /* ── BUTTONS ── */
 /* Browsers don't pass the page font to buttons; only .btn set it, so hand-made buttons rendered in Arial. */
 button{font-family:inherit;}
-/* Page title + its actions: on a phone the actions wrap under the title instead of running off the edge. */
-.page-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;}
-.page-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
-.btn{border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:transform var(--dur-press) var(--ease-out),background-color 180ms ease,box-shadow 180ms ease,border-color 180ms ease;font-family:'Montserrat',inherit;white-space:nowrap;letter-spacing:.01em;}
-.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(139,0,0,.25);}.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px);box-shadow:0 4px 12px rgba(139,0,0,.3);}
-.btn-accent{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(180,25,38,.25);}.btn-accent:hover{background:var(--accent-hover);transform:translateY(-1px);}
-.btn-ok{background:var(--ok);color:#fff;}.btn-ok:hover{background:var(--ok-hover);}
-.btn-danger{background:var(--danger);color:#fff;}
-.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text);}.btn-ghost:hover{background:var(--bg2);border-color:var(--muted);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;min-height:40px;padding:0 16px;border:1px solid transparent;border-radius:var(--r);font:600 13px/1.2 'Montserrat',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform var(--dur-press) var(--ease-out),background-color var(--dur-fast) ease,border-color var(--dur-fast) ease,color var(--dur-fast) ease;}
+.btn svg{flex:none;}
+/* Three levels: primary (the one main action on a screen), secondary (bordered),
+   tertiary (text only: "Mais", "Cancelar", links). Danger is an outline; the solid red
+   (.btn-danger-solid) is only for the final "yes" inside a confirmation. */
+.btn-primary,.btn-accent{background:var(--primary);color:#fff;}
+.btn-secondary,.btn-ghost{background:var(--card);border-color:var(--input-border);color:var(--text);}
+.btn-tertiary{background:transparent;color:var(--text-secondary);}
+.btn-danger{background:transparent;border-color:currentColor;color:var(--danger-fg);}
+.btn-danger-solid{background:var(--danger);color:#fff;}
+.btn-ok{background:var(--ok);color:#fff;}
 .btn-warn{background:var(--warn);color:#fff;}
-.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;}.btn-xs{padding:3px 8px;font-size:11px;border-radius:5px;}
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover,.btn-accent:hover{background:var(--primary-hover);}
+  .btn-secondary:hover,.btn-ghost:hover{background:var(--bg2);border-color:var(--muted);}
+  .btn-tertiary:hover{background:var(--bg2);color:var(--text);}
+  .btn-danger:hover{background:var(--danger-bg);}
+  .btn-danger-solid:hover{background:var(--danger-fg);}
+  .btn-ok:hover{background:var(--ok-hover);}
+}
+.btn-sm{min-height:32px;padding:0 12px;font-size:12px;border-radius:var(--r-sm);gap:4px;}
+.btn-xs{min-height:28px;padding:0 8px;font-size:12px;border-radius:var(--r-sm);gap:4px;}
 /* Press feedback: every .btn variant, on click or tap — this rule must stay after the
    :hover rules above so it wins the specificity tie when a mouse press happens mid-hover. */
 .btn:active{transform:scale(.97);}
-.btn:disabled,.btn:disabled:hover,.btn:disabled:active{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--neutral-bg);border-color:transparent;color:var(--muted);cursor:not-allowed;transform:none;}
+/* Saving state: <button className="btn btn-primary is-loading" disabled> */
+.btn.is-loading{color:transparent !important;}
+.btn.is-loading::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);border-right-color:transparent;animation:btn-spin .7s linear infinite;}
+@keyframes btn-spin{to{transform:rotate(360deg);}}
 
 /* ── CARDS ── */
-.card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:20px;box-shadow:var(--shadow);transition:background .25s,border-color .25s;}
+.card{background:var(--card);border-radius:var(--r-lg);border:1px solid var(--border);padding:20px;transition:background-color .25s,border-color .25s;}
 
 /* ── FORMS ── */
-input,select,textarea{width:100%;padding:9px 12px;border:1.5px solid var(--input-border);border-radius:8px;font-size:14px;font-family:'Montserrat',inherit;outline:none;transition:border-color .15s,background .25s;background:var(--input-bg);color:var(--text);}
-input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,0,0,.1);}
+input,select,textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--input-border);border-radius:var(--r);font-size:14px;font-family:'Montserrat',system-ui,sans-serif;outline:none;transition:border-color .15s,background .25s;background:var(--input-bg);color:var(--text);}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,0,0,.15);}
+input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--primary);}
+textarea{min-height:72px;}
 select option{background:var(--input-bg);color:var(--text);}
-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:5px;}
+label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;}
 
 /* ── BADGES ── */
-.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.02em;}
-.badge-green{background:#d1fae5;color:#065f46;}
-.badge-red{background:#fee2e2;color:#991b1b;}
-.badge-yellow{background:#fef3c7;color:#92400e;}
-.badge-blue{background:#dbeafe;color:#1e40af;}
-.badge-gray{background:var(--bg2);color:var(--muted);}
-.badge-purple{background:#ede9fe;color:#5b21b6;}
-[data-theme="dark"] .badge-gray{background:#0d3a5c;color:#7a9bb5;}
-[data-theme="dark"] .badge-blue{background:#0a2e4a;color:#7db8e8;}
-[data-theme="dark"] .badge-green{background:#0a2e1e;color:#4ade80;}
-[data-theme="dark"] .badge-yellow{background:#2e1e04;color:#fbbf24;}
-[data-theme="dark"] .badge-purple{background:#1e0a3a;color:#c084fc;}
+/* Two families that never look alike:
+   - .badge = a STATUS pill (Pago, Pendente, Cancelado…): rounded, tinted by meaning.
+     Add .has-dot for the leading colored dot (StatusBadge does).
+   - .tag = an ATTRIBUTE (Adulto, Obreiro, a language, a group): square-ish, neutral.
+   Tones: ok / warn / danger / info / neutral. The old color names stay as aliases. */
+.badge{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;background:var(--neutral-bg);color:var(--neutral-fg);}
+.badge-ok,.badge-green{background:var(--ok-bg);color:var(--ok-fg);}
+.badge-warn,.badge-yellow{background:var(--warn-bg);color:var(--warn-fg);}
+.badge-danger,.badge-red{background:var(--danger-bg);color:var(--danger-fg);}
+.badge-info,.badge-blue,.badge-purple{background:var(--info-bg);color:var(--info-fg);}
+.badge-neutral,.badge-gray{background:var(--neutral-bg);color:var(--neutral-fg);}
+.badge.has-dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+.tag,.badge.tag{display:inline-flex;align-items:center;min-height:22px;padding:0 7px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--card);color:var(--text-secondary);font-size:12px;font-weight:500;line-height:1.2;white-space:nowrap;}
 
 /* ── TABLES ── */
 .table{width:100%;border-collapse:collapse;font-size:13px;}
-.table th{text-align:left;padding:10px 14px;background:var(--table-header-bg);border-bottom:2px solid var(--border);font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+.table th{text-align:left;padding:10px 14px;background:var(--table-header-bg);border-bottom:2px solid var(--border);font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;}
 .table td{padding:10px 14px;border-bottom:1px solid var(--border-light);color:var(--text);vertical-align:middle;transition:background .15s;}
 .table tr:hover td{background:var(--table-hover-bg);}
 
@@ -175,11 +201,15 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 }
 
 /* ── STAT CARDS ── */
-.stat-card{background:var(--card);border-radius:var(--r);padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow);transition:background .25s;}
+.stat-card{background:var(--card);border-radius:var(--r-lg);padding:18px 20px;border:1px solid var(--border);transition:background-color .25s;}
 
 /* ── TABS ── */
-.tab{padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:background-color 150ms ease,color 150ms ease,box-shadow 150ms ease;white-space:nowrap;letter-spacing:.02em;}
-.tab.active{background:var(--tab-active-bg);color:var(--tab-active-text);box-shadow:var(--shadow);}
+/* Tabs: switch between views of the same page. Quiet when idle, a soft wine tint when
+   active (same as the sidebar's active item) instead of a solid red block. */
+.tab{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:var(--r-sm);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--text-secondary);transition:background-color var(--dur-fast) ease,color var(--dur-fast) ease;white-space:nowrap;}
+.tab.active{background:var(--sidebar-active-bg);color:var(--primary-text);}
+@media (hover:hover) and (pointer:fine){.tab:not(.active):hover{background:var(--bg2);color:var(--text);}}
+.tab:focus-visible{outline:2px solid var(--primary);outline-offset:1px;}
 
 /* ── LAYOUT ── */
 .topbar{background:var(--topbar-bg);color:var(--topbar-text);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.2);}
@@ -205,26 +235,40 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 
 /* ── MISC ── */
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;flex-shrink:0;}
-.dot-green{background:#2d8a4e;}.dot-yellow{background:#d4820a;}.dot-gray{background:#9ca3af;}
+.dot-green{background:var(--ok);}.dot-yellow{background:var(--warn);}.dot-gray{background:var(--muted);}
 .cb{display:flex;align-items:center;gap:8px;}.cb input{width:auto;}.cb label{margin-bottom:0;text-transform:none;font-size:13px;letter-spacing:0;font-weight:500;color:var(--text);}
-.pt{display:flex;gap:6px;background:var(--bg2);border-radius:8px;padding:4px;border:1px solid var(--border);}
-.pt-btn{flex:1;padding:7px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;background:transparent;color:var(--muted);transition:all .15s;}
-.pt-btn.active{background:var(--card);box-shadow:var(--shadow);color:var(--primary);font-weight:700;}
+/* Segmented control (.pt, .view-toggle): pick one of a few options. One look for all:
+   a track in --bg2, the chosen option lifted onto --card in wine. */
+.pt,.view-toggle{display:inline-flex;gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:3px;max-width:100%;}
+.pt{display:flex;}
+.pt-btn,.view-toggle-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border:none;border-radius:var(--r-sm);cursor:pointer;font:600 13px 'Montserrat',system-ui,sans-serif;background:transparent;color:var(--text-secondary);white-space:nowrap;transition:background-color var(--dur-fast) ease,color var(--dur-fast) ease,transform var(--dur-press) var(--ease-out);}
+.pt-btn.active,.view-toggle-btn.active{background:var(--card);color:var(--primary-text);box-shadow:0 1px 2px rgba(3,34,63,.10);}
+.pt-btn{white-space:normal;text-align:center;line-height:1.2;min-width:0;}
+.view-toggle-btn{flex:none;}
 .cap-bar{background:var(--border);border-radius:99px;height:8px;overflow:hidden;margin-top:6px;}
 .cap-fill{height:100%;border-radius:99px;transition:width .5s;}
-.exc{background:#fff0e6;border:1.5px solid #c4390a;color:#c4390a;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;}
-.wl{background:#fff8e1;border:1.5px solid #b45309;color:#92400e;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;}
+.exc{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:12px;font-weight:600;white-space:nowrap;background:var(--warn-bg);color:var(--warn-fg);}
+.exc::before,.wl::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;}
+.wl{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:12px;font-weight:600;white-space:nowrap;background:var(--info-bg);color:var(--info-fg);}
 .apr-card{background:var(--bg2);border:1.5px solid #b45309;border-radius:var(--r);padding:14px 16px;margin-bottom:12px;transition:background .25s;}
 .apr-card.danger{background:var(--bg2);border-color:#c0392b;}
-[data-theme="dark"] .exc{background:#2a0d00;border-color:#c4390a;color:#ff7043;}
-[data-theme="dark"] .wl{background:#2a1800;border-color:#d97706;color:#fbbf24;}
 
 /* ── APP SHELL ── */
 .app-shell{display:flex;flex-direction:column;min-height:100vh;}
 .body-with-sidebar{display:flex;flex:1;overflow:hidden;}
 .sidebar-desktop{display:flex;flex-direction:column;}
 .main-scroll{flex:1;overflow-y:auto;padding:24px;}
-.page-pad{max-width:1020px;margin:0 auto;width:100%;}
+.page-pad{max-width:1440px;margin:0 auto;width:100%;}
+.page-narrow{max-width:760px;}
+/* Full-screen sections without a sidebar (Escalas, Culto Profético, Assistência) */
+.section-page{max-width:1200px;margin:0 auto;padding:32px 24px;}
+/* Public pages: one frame, three widths (src/components/PublicShell.jsx) */
+.public-page{min-height:100vh;box-sizing:border-box;background:linear-gradient(160deg,var(--icm-crimson-deep) 0%,var(--icm-crimson) 50%,var(--icm-navy-deep) 100%);padding:56px 16px 48px;position:relative;}
+.public-card{background:var(--card);color:var(--text);border-radius:20px;padding:28px 24px;margin:0 auto;width:100%;box-sizing:border-box;box-shadow:0 24px 64px rgba(3,34,63,.4);}
+.public-card-sm{max-width:480px;}
+.public-card-md{max-width:820px;}
+.public-card-lg{max-width:1000px;}
+.public-lang{position:absolute;top:12px;right:12px;display:flex;gap:4px;}
 
 /* ── STAT GRIDS ── */
 .stat-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
@@ -271,8 +315,8 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
   .stat-grid-4{grid-template-columns:repeat(2,1fr);}
   .two-col{grid-template-columns:1fr;}
 }
-@media(max-width:768px){
-  .topbar{padding:0 14px;height:52px;}
+/* Tablet and phone (< 1200px): the secondary topbar controls go behind "•••" so they never overlap. */
+@media(max-width:1199px){
   .user-name{display:none;}
   .topbar-heading{align-items:center !important;}
   .topbar-titles{flex-direction:column;align-items:flex-start !important;gap:1px !important;line-height:1.2;}
@@ -281,6 +325,16 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
   .topbar-more-btn{display:flex;}
   .topbar-pending-full{display:none;}
   .topbar-pending-dot{display:block;}
+}
+/* Tablet (768–1199px): the sidebar becomes a 84px rail, icon over a short label. */
+@media(min-width:768px) and (max-width:1199px){
+  .sidebar{width:84px;}
+  .si{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px;text-align:center;border-left-width:3px;}
+  .si > span{font-size:11px !important;line-height:1.2;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .main-scroll{padding:20px;}
+}
+@media(max-width:767px){
+  .topbar{padding:0 14px;height:52px;}
   .role-bar{display:flex;align-items:center;gap:8px;position:relative;z-index:49;background:var(--topbar-bg);border-top:1px solid rgba(255,255,255,.12);padding:4px 14px 6px;box-shadow:0 2px 8px rgba(0,0,0,.2);}
   .role-bar-label{flex:none;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.7);}
   .role-bar-links{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;}
@@ -306,6 +360,9 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
   .stat-grid-3{grid-template-columns:repeat(3,1fr);gap:8px;}
   .stat-card{padding:14px;}
   .page-pad{max-width:100%;}
+  .section-page{padding:16px 16px 32px;}
+  .public-page{padding:52px 12px 32px;}
+  .public-card{padding:22px 16px;}
   .tab{padding:8px 12px;font-size:12px;min-height:40px;}
   .table{font-size:12px;}
   .table th{padding:8px 10px;}
@@ -314,14 +371,14 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 @media(max-width:480px){
   .fr3{grid-template-columns:1fr 1fr;}
   .stat-grid-3{grid-template-columns:repeat(2,1fr);}
-  .btn{padding:8px 14px;font-size:13px;}
-  .btn-sm{padding:6px 10px;font-size:12px;}
+  .btn{padding:0 14px;}
+  .btn-sm{padding:0 10px;}
 }
 
 /* ── PHONES: no zoom-on-focus, nothing too small to tap ──
    !important is deliberate: hundreds of inline style={{fontSize:11…}} on inputs would otherwise win,
    and any input under 16px makes iOS Safari zoom the whole page on focus. */
-@media(max-width:768px){
+@media(max-width:767px){
   input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px !important;min-height:44px;}
   input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;}
   .bn-sheet-bg{z-index:1100;}
@@ -336,15 +393,15 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 }
 @media(pointer:coarse){
   .btn{min-height:44px;}
-  .btn-sm{min-height:40px;min-width:40px;}
-  .btn-xs{min-height:40px;min-width:40px;}
-  .btn-sm,.btn-xs{display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+  /* Small buttons keep their look but get a 44px tap area */
+  .btn-sm,.btn-xs{min-height:40px;min-width:44px;}
+  .btn-sm::before,.btn-xs::before{content:"";position:absolute;inset:-2px 0;}
   .topbar > button,.topbar-more-btn{min-width:44px;min-height:44px;justify-content:center;}
   .lang-btn{min-height:40px;min-width:44px;}
 }
 
 /* Text-only button (a link that does something): no chrome, but a 44px-tall hit area. */
-.link-btn{background:none;border:none;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;cursor:pointer;text-align:left;}
+.link-btn{background:none;border:none;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:inherit;color:inherit;font-size:13px;cursor:pointer;text-align:left;}
 .link-btn:active{opacity:.7;}
 
 /* ── PICK LIST: search results you tap to choose (name on top, details below) ── */
@@ -358,7 +415,7 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 .pick-row-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:4px;font-size:12px;color:var(--muted);}
 
 /* Bare icon button (×, ✎) with no chrome: centered glyph, real hit area. */
-.icon-btn{background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:4px;border-radius:6px;transition:transform 160ms ease-out;}
+.icon-btn{background:none;border:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;padding:4px;border-radius:6px;transition:transform 160ms ease-out;}
 .icon-btn:active{transform:scale(.92);}
 @media(pointer:coarse){.icon-btn{min-width:44px;min-height:44px;}}
 
@@ -389,6 +446,9 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
   .table-stack .ts-actions > div{flex:1 1 100%;}
   /* Same roles by column position, for the common shapes, so cells need no class:
      .ts-auto = [checkbox, name, …, icon buttons]; .ts-auto-title = [name, …, icon buttons]. */
+  /* Detail cells go on their own line under the title row (title + its icon buttons), never between them. */
+  .table-stack.ts-auto td,.table-stack.ts-auto-title td{order:1;}
+  .table-stack.ts-auto tr::after,.table-stack.ts-auto-title tr::after{content:"";order:0;flex-basis:100%;height:0;margin-top:-6px;}
   .table-stack.ts-auto td:first-child{order:-2;}
   .table-stack.ts-auto td:nth-child(2),.table-stack.ts-auto-title td:first-child{order:-1;flex:1 1 9rem;min-width:0;font-size:15px;overflow-wrap:anywhere;}
   .table-stack.ts-auto td:last-child,.table-stack.ts-auto-title td:last-child{order:-1;}
@@ -397,7 +457,15 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 }
 
 /* ── TAB BAR ── */
-.tab-bar{display:flex;gap:4px;flex-wrap:wrap;overflow-x:auto;padding-bottom:4px;}
+.tab-bar{display:flex;gap:4px;flex-wrap:wrap;overflow-x:auto;padding-bottom:4px;position:relative;min-width:0;max-width:100%;}
+/* Phone and tablet: one line that scrolls sideways, with a fade at the edge that hints at more.
+   useActiveIntoView (src/hooks/useActiveIntoView.js) keeps the active tab in view. */
+@media(max-width:1199px){
+  .tab-bar{flex-wrap:nowrap;padding-right:28px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding-inline:16px;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);}
+  .tab-bar::-webkit-scrollbar{display:none;}
+  .tab-bar > *{flex:none;white-space:nowrap;}
+}
 
 /* ── TOPBAR OVERFLOW GUARD ── */
 .topbar{flex-wrap:nowrap;min-width:0;}
@@ -497,7 +565,7 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 .see-as-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9000;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);background:#03223f;color:#fff;padding:8px 10px 8px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:13px;}
 .see-as-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .see-as-bar .btn{background:#fff;color:#03223f;border-color:#fff;flex:none;}
-@media (max-width:768px){ .see-as-bar{bottom:calc(72px + env(safe-area-inset-bottom));} }
+@media (max-width:767px){ .see-as-bar{bottom:calc(72px + env(safe-area-inset-bottom));} }
 
 
 /* ── REGISTRATION PACE (Resumo) ── */
@@ -535,11 +603,7 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 .table th.sticky-actions{background:var(--table-header-bg);z-index:3;}
 .table tr:hover td.sticky-actions{background:var(--table-hover-bg);}
 /* Phones: a pinned actions column takes half the screen and hides the names under it, so it scrolls with the row */
-@media(max-width:768px){.table .sticky-actions{position:static;box-shadow:none;}}
-.view-toggle{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--card);}
-.view-toggle-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border:none;background:transparent;color:var(--muted);font:600 12px 'Montserrat',sans-serif;cursor:pointer;transition:transform 120ms ease-out;}
-.view-toggle-btn + .view-toggle-btn{border-left:1px solid var(--border);}
-.view-toggle-btn.active{background:var(--primary);color:#fff;}
+@media(max-width:767px){.table .sticky-actions{position:static;box-shadow:none;}}
 .view-toggle-btn:active{transform:scale(.97);}
 .view-toggle-btn:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
 .info-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
@@ -556,7 +620,7 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 .info-card-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
 .info-card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--border-light);padding-top:10px;}
 .info-card-actions .reg-actions{flex-wrap:wrap;}
-@media(max-width:768px){
+@media(max-width:767px){
   .info-cards{grid-template-columns:1fr;}
   .info-card-actions .btn,.info-card-actions .view-toggle-btn{min-height:44px;}
   .more-menu-item{min-height:44px;}
@@ -564,8 +628,8 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 @media(prefers-reduced-motion:reduce){ .view-toggle-btn{transition:none;} .view-toggle-btn:active{transform:none;} }
 
 /* ── PHONES: remaining touch targets and two-column screens ── */
-@media(max-width:768px){
-  .view-toggle-btn,.pt-btn{min-height:44px;}
+@media(max-width:767px){
+  .view-toggle-btn,.pt-btn,.tab{min-height:44px;}
   /* Configurações › Listas: the 190px type list sat beside the editor and cut it off; stack them */
   .listas-layout{flex-direction:column;min-height:0 !important;}
   .listas-types{width:auto !important;border-right:0 !important;padding-right:0 !important;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px;}
@@ -602,6 +666,69 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
    Removes spatial movement, keeps the opacity changes that carry meaning. */
 @media (prefers-reduced-motion: reduce){
   .btn:active,.icon-btn:active,.bn-item:active,.bn-sheet-item:active{transform:none;}
+  .btn.is-loading::after{animation-duration:1.5s;}
   .modal{transition:opacity 150ms ease;@starting-style{transform:none;}}
   .toast,.toast.toast-leaving{transform:none;transition:opacity 150ms ease;}
 }
+
+/* ── HUB HOME TILES ── grid on desktop, compact rows on phones */
+.hub-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.hub-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 20px;background:var(--card);border:1px solid var(--border);border-radius:var(--r-lg);text-align:center;cursor:pointer;font-family:inherit;color:var(--text);transition:border-color var(--dur-fast) ease,transform var(--dur-press) var(--ease-out);}
+.hub-tile:disabled{opacity:.5;cursor:default;}
+.hub-tile:active:not(:disabled){transform:scale(.98);}
+.hub-tile:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+@media (hover:hover) and (pointer:fine){.hub-tile:hover:not(:disabled){border-color:var(--tile-color,var(--primary));}}
+.hub-tile-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:var(--r-lg);margin-bottom:8px;flex:none;}
+.hub-tile-label{font-family:'Lora',Georgia,serif;font-weight:700;font-size:16px;}
+.hub-tile-desc{font-size:13px;color:var(--text-secondary);line-height:1.45;}
+.hub-tile-soon{position:absolute;top:10px;right:10px;}
+@media (max-width:640px){
+  .hub-tiles{grid-template-columns:1fr;gap:8px;}
+  .hub-tile{display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;column-gap:14px;row-gap:2px;align-items:center;text-align:left;padding:14px 16px;}
+  .hub-tile-icon{grid-row:1 / 3;width:44px;height:44px;margin:0;}
+  .hub-tile-label{grid-column:2;}
+  .hub-tile-desc{grid-column:2;}
+  .hub-tile-chevron{grid-column:3;grid-row:1 / 3;color:var(--muted);}
+  .hub-tile-soon{position:static;grid-column:3;grid-row:1 / 3;}
+  .card{padding:16px;}
+}
+@media (min-width:641px){.hub-tile-chevron{display:none;}}
+@media (prefers-reduced-motion: reduce){.hub-tile:active:not(:disabled){transform:none;}}
+
+/* Lucide icons sit on the text baseline when used inline (outside a flex container) */
+svg.lucide{vertical-align:-0.125em;flex:none;}
+
+/* ── Page header and filter bar (responsive review, step 3) ── */
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:14px;}
+.page-head > h2,.page-head > h1{flex:1 1 auto;}
+.page-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:14px;}
+.filter-bar > select,.filter-bar-panel > select{width:auto;min-width:160px;max-width:260px;}
+.filter-bar > .sb{flex:0 1 320px;min-width:200px;}
+.filter-bar-phone{display:block;}
+.filter-bar-top{display:flex;gap:8px;align-items:center;}
+.filter-bar-top > .sb{flex:1 1 auto;min-width:0;max-width:none !important;}
+.filter-bar-top > .btn{flex:none;}
+.filter-bar-trailing{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;}
+.filter-bar-trailing > .filter-push,.filter-bar > .filter-push{margin-left:auto;}
+.filter-bar-panel{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--card);}
+.filter-bar-panel > select{max-width:none;width:100%;}
+.filter-bar-panel > .pt{width:100%;}
+.filter-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(255,255,255,.25);font-size:11px;font-weight:700;}
+.btn-secondary .filter-count{background:var(--neutral-bg);color:var(--neutral-fg);}
+
+/* ── Column priority (responsive review, step 4) ──
+   .col-name: the row's name never squeezes below 160px. .col-low: hidden below 1800px.
+   .col-opt: hidden below 1600px (laptops and tablets). Phones use cards or .table-stack instead,
+   where .col-opt cells still show (as a card's detail line). The full row is always one tap away
+   in the row's detail view. */
+.table .col-name{min-width:160px;}
+@media(max-width:1799px){.table .col-low{display:none;}}
+@media(min-width:641px) and (max-width:1599px){.table .col-opt{display:none;}}
+/* .col-tab: dropped on tablet only (768–1199px), where the rail leaves about 650px for the table. */
+@media(min-width:641px) and (max-width:1199px){
+  .table .col-tab{display:none;}
+  .table th,.table td{padding-left:8px;padding-right:8px;}
+}
+/* .col-wide: secondary numbers a phone has no room for (the full table stays on tablet and desktop). */
+@media(max-width:640px){.table .col-wide{display:none;}}

@@ -125,7 +125,7 @@ export default function RotationTab({ type, lang }) {
                     <span style={{ fontWeight: 600, fontSize: 14, color: "var(--text)" }}>{r.member_name}</span>
                     {r.notes && <span style={{ fontSize: 12, color: "var(--muted)" }}>— {r.notes}</span>}
                   </div>
-                  <button onClick={() => remove(r.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", padding: 4 }}>
+                  <button onClick={() => remove(r.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--danger)", padding: 4 }}>
                     <Trash2 size={15} />
                   </button>
                 </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Search, ClipboardList, Users, Home, HeartHandshake, BarChart2, BookOpen } from "lucide-react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
+import { Ban, BarChart2, BookOpen, ClipboardList, HeartHandshake, Home, Hourglass, IdCard, Lock, RefreshCw, Search, Tag, Trash2, Users, X } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { ROLE_BADGE, fmt, deadlineStatus } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -98,6 +99,7 @@ function ClerkView(props) {
   const [search, setSearch] = useState("");
   const [groupByFam, setGroupByFam] = useState(false);
   const [tab, setTab] = useState("active");
+  const regTabsRef = useActiveIntoView(tab);
   const [showReg, setShowReg] = useState(false);
   const [detail, setDetail] = useState(null);
   const [confirmExempt, setConfirmExempt] = useState(null);
@@ -253,7 +255,7 @@ function ClerkView(props) {
         <div className="page-pad">
           {pendingApprovalList.length > 0 && (
             <div onClick={() => { switchSec("regs"); setTab("approvals"); }} style={{ background: "#fffbeb", border: "1.5px solid #f59e0b", borderRadius: 10, padding: "10px 16px", marginBottom: 14, cursor: "pointer", fontSize: 14, fontWeight: 600, color: "#92400e" }}>
-              ⏳ Você tem {pendingApprovalList.length} solicitaç{pendingApprovalList.length === 1 ? "ão pendente" : "ões pendentes"}.
+              <Hourglass size={14} aria-hidden="true" /> Você tem {pendingApprovalList.length} solicitaç{pendingApprovalList.length === 1 ? "ão pendente" : "ões pendentes"}.
             </div>
           )}
 
@@ -298,7 +300,7 @@ function ClerkView(props) {
                   </div>
                   {bulkSel.length > 0 && (
                     <button className="btn btn-warn btn-sm" onClick={() => setConfirmBulkCancel(true)}>
-                      🚫 {t.bulkCancelBtn} {bulkSel.length}
+                      <Ban size={14} aria-hidden="true" /> {t.bulkCancelBtn} {bulkSel.length}
                     </button>
                   )}
                   <button
@@ -311,7 +313,7 @@ function ClerkView(props) {
                   </button>
                   {restriction && (
                     <span style={{ fontSize: 12, color: "#dc2626", fontWeight: 600 }}>
-                      🔒 {restrictionLabel(restriction, lang)} — {t.regContactAdmin}
+                      <Lock size={14} aria-hidden="true" /> {restrictionLabel(restriction, lang)} — {t.regContactAdmin}
                     </span>
                   )}
                 </div>
@@ -323,7 +325,7 @@ function ClerkView(props) {
                   {suggestions.map((m) => (
                     <div key={m.id} onClick={() => { setPrefill(m); setShowReg(true); }} style={{ padding: "9px 14px", borderTop: "1px solid var(--border)", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }} onMouseEnter={(e) => (e.currentTarget.style.background = "#eff6ff")} onMouseLeave={(e) => (e.currentTarget.style.background = "")}>
                       <div><span style={{ fontWeight: 600, fontSize: 14 }}>{m.name}</span><span style={{ marginLeft: 8, fontSize: 12, color: "#6b7280" }}>{m.church}</span></div>
-                      <div style={{ display: "flex", gap: 5 }}><span className="badge badge-blue">{m.category}</span><RoleBadges member={m} /></div>
+                      <div style={{ display: "flex", gap: 5 }}><span className="tag">{m.category}</span><RoleBadges member={m} /></div>
                     </div>
                   ))}
                 </div>
@@ -339,7 +341,7 @@ function ClerkView(props) {
                 {regChurchMode === "pick" && regChurchPick.length > 0 && (
                   <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{regChurchPick.length} selecionada(s)</span>
                 )}
-                <button type="button" className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvClerkTitle} style={{ marginLeft: "auto" }}>🪪 {t.badgeCsv}</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvClerkTitle} style={{ marginLeft: "auto" }}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
               </div>
               {regChurchMode === "pick" && (
                 <div className="card" style={{ padding: 12, marginBottom: 10, maxWidth: 420 }}>
@@ -353,7 +355,7 @@ function ClerkView(props) {
               )}
               <div className="card" style={{ padding: 0, overflow: "hidden" }}>
                 <div style={{ padding: "11px 16px", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                  <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                  <div ref={regTabsRef} className="tab-bar">
                     {tabs.map(({ k, l }) => (
                       <button key={k} className={`tab ${tab === k ? "active" : ""}`} onClick={() => { setTab(k); setBulkSel([]); }}>{l}</button>
                     ))}
@@ -398,8 +400,8 @@ function ClerkView(props) {
                           {r.registeredAt && <span>{r.registeredAt}</span>}
                         </>}
                         badges={<>
-                          <span className="badge badge-blue">{r.category || "—"}</span>
-                          {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "badge-gray"}`}>{r.role}</span>}
+                          <span className="tag">{r.category || "—"}</span>
+                          {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>}
                         </>}
                         actions={<RegActions reg={r} {...actionProps} resending={resendingId === r.id} />}
                         dimmed={r.cancelled}
@@ -418,7 +420,7 @@ function ClerkView(props) {
                             checked={viewRegs.length > 0 && viewRegs.every((r) => bulkSel.includes(r.id))}
                             onChange={(e) => setBulkSel(e.target.checked ? viewRegs.map((r) => r.id) : [])} />
                         </th>
-                        <Th k="statusSort">{t.statusH}</Th><Th k="memberName">{t.memberName}</Th><Th k="role">{t.cargo}</Th><Th k="category">{t.cat}</Th><Th k="church">{t.churchH}</Th><Th k="team">{t.teamH}</Th><Th k="fee">{t.feeH}</Th><Th k="registeredAt">{t.regDate}</Th><th>{t.regNum}</th><th className="sticky-actions">{t.actions}</th></tr></thead>
+                        <Th k="statusSort">{t.statusH}</Th><Th k="memberName" className="col-name">{t.memberName}</Th><Th k="role" className="col-opt">{t.cargo}</Th><Th k="category">{t.cat}</Th><Th k="church">{t.churchH}</Th><Th k="team" className="col-low">{t.teamH}</Th><Th k="fee" className="col-low">{t.feeH}</Th><Th k="registeredAt" className="col-low">{t.regDate}</Th><th className="col-low">{t.regNum}</th><th className="sticky-actions">{t.actions}</th></tr></thead>
                       <tbody>
                         {viewRegs.length === 0 && <tr><td colSpan={11} style={{ textAlign: "center", color: "#6b7280", padding: 28 }}>{t.noRecords}</td></tr>}
                         {viewRegs.map((r) => (
@@ -426,13 +428,13 @@ function ClerkView(props) {
                             <td><input type="checkbox" checked={bulkSel.includes(r.id)} onChange={() => toggleBulk(r.id)} /></td>
                             <td><StatusBadge r={r} event={event} allRegs={allForCity} /></td>
                             <td><div style={{ fontWeight: 600 }}>{r.memberName || "—"}</div></td>
-                            <td>{r.role ? <span className={`badge ${ROLE_BADGE[r.role] || "badge-gray"}`}>{r.role}</span> : <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>}</td>
-                            <td><span className="badge badge-blue">{r.category || "—"}</span></td>
+                            <td className="col-opt">{r.role ? <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span> : <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>}</td>
+                            <td><span className="tag">{r.category || "—"}</span></td>
                             <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church || "—"}</td>
-                            <td style={{ fontSize: 12 }}>{r.team || "—"}</td>
-                            <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee ?? 0)}</td>
-                            <td style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>{r.registeredAt || "—"}</td>
-                            <td style={{ fontFamily: "monospace", fontSize: 11, color: "#1a3a6b", fontWeight: 600, whiteSpace: "nowrap" }}>{r.regNumber || "—"}</td>
+                            <td className="col-low" style={{ fontSize: 12 }}>{r.team || "—"}</td>
+                            <td className="col-low" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee ?? 0)}</td>
+                            <td className="col-low" style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>{r.registeredAt || "—"}</td>
+                            <td className="col-low" style={{ fontFamily: "monospace", fontSize: 11, color: "#1a3a6b", fontWeight: 600, whiteSpace: "nowrap" }}>{r.regNumber || "—"}</td>
                             <td className="sticky-actions">
                               <RegActions reg={r} {...actionProps} resending={resendingId === r.id} />
                             </td>
@@ -453,7 +455,7 @@ function ClerkView(props) {
                   <span className="si-icon"><Search size={16} /></span>
                   <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar membro..." />
                 </div>
-                <button className={`btn btn-sm ${groupByFam ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByFam((p) => !p)}>👪 Agrupar por Família</button>
+                <button className={`btn btn-sm ${groupByFam ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByFam((p) => !p)}><Users size={14} aria-hidden="true" /> Agrupar por Família</button>
                 <button className="btn btn-primary" onClick={openNewMember}>+ Novo Membro</button>
               </div>
 
@@ -463,7 +465,7 @@ function ClerkView(props) {
                   <span style={{ fontSize: 12, color: "#6b7280" }}>{memberList.length}</span>
                 </div>
                 <div className="table-wrap">
-                  <table className="table">
+                  <table className="table table-stack ts-auto-title">
                     <thead style={{ position: "sticky", top: 0, zIndex: 2, background: "var(--card-bg, #fff)" }}><tr><th>{t.memberName}</th><th>{t.cargo}</th><th>{t.cat}</th><th>Família</th><th>{t.actions}</th></tr></thead>
                     <tbody>
                       {memberList.length === 0 && <tr><td colSpan={5} style={{ textAlign: "center", color: "#6b7280", padding: 28 }}>{t.noRecords}</td></tr>}
@@ -472,15 +474,15 @@ function ClerkView(props) {
                           <tr key={m.id}>
                             <td>
                               <div style={{ fontWeight: 600 }}>{m.name}</div>
-                              {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "#6b7280" }}>🏷 {m.badgeName}</div>}
+                              {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "#6b7280" }}><Tag size={14} aria-hidden="true" /> {m.badgeName}</div>}
                             </td>
                             <td><RoleBadges member={m} /></td>
-                            <td><span className="badge badge-blue">{m.category}</span></td>
+                            <td><span className="tag">{m.category}</span></td>
                             <td style={{ fontSize: 12 }}>{families.find((f) => f.id === familyIdOf(m, families))?.name || <span style={{ color: "#9ca3af" }}>—</span>}</td>
                             <td>
                               <div style={{ display: "flex", gap: 4 }}>
                                 <button className="btn btn-ghost btn-sm" onClick={() => openEditMember(m)}>{t.edit}</button>
-                                <button className="btn btn-danger btn-sm" onClick={() => requestDeleteMember(m)}>🗑</button>
+                                <button className="btn btn-danger btn-sm" aria-label={t.dirDelete} onClick={() => requestDeleteMember(m)}><Trash2 size={14} aria-hidden="true" /></button>
                               </div>
                             </td>
                           </tr>
@@ -489,7 +491,7 @@ function ClerkView(props) {
                         return groupByFamily(memberList, families).flatMap((g) => [
                           <tr key={`fg-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                             <td colSpan={5} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                              👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                              <Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                             </td>
                           </tr>,
                           ...g.members.map(renderMemberRow),
@@ -572,14 +574,14 @@ function ClerkView(props) {
           <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setReplaceTarget(null)}>
             <div className="modal" style={{ maxWidth: 420 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}>🔄 Solicitar Substituição</h3>
-                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)}>✕</button>
+                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}><RefreshCw size={14} aria-hidden="true" /> Solicitar Substituição</h3>
+                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
               </div>
-              <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
+              <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
                 <div style={{ color: "var(--muted)", fontFamily: "monospace", fontSize: 11 }}>{replaceTarget.regNumber}</div>
                 <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                 </div>
               </div>
               {!replaceCandidate ? (
@@ -619,7 +621,7 @@ function ClerkView(props) {
                     <div style={{ fontWeight: 700, fontSize: 15, color: "#166534" }}>{replaceCandidate.name}</div>
                     {replaceCandidate.church && <div style={{ color: "var(--muted)" }}>{replaceCandidate.church}</div>}
                     <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                     </div>
                   </div>
                   <p style={{ fontSize: 12, color: "#6b7280", marginBottom: 12, fontStyle: "italic" }}>
@@ -678,14 +680,14 @@ function ClerkView(props) {
       {confirmBulkCancel && (
         <Modal onClose={() => setConfirmBulkCancel(false)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🚫</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Ban size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>{t.bulkCancelConfirmTitle}</h3>
             <p style={{ color: "#6b7280", fontSize: 14, marginBottom: 20 }}>
               {t.bulkCancelBtn} <strong>{bulkSel.length}</strong> {t.bulkCancelConfirmBody}
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmBulkCancel(false)}>{t.keep}</button>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={() => {
+              <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={() => {
                 bulkSel.forEach((id) => {
                   updateReg(id, { cancelled: true, cancelReason: "nonpayment_manual" }, { status: "Cancelado", note: "Cancelado em lote — pagamento em atraso" }, { silent: true });
                 });
@@ -701,7 +703,7 @@ function ClerkView(props) {
       {confirmDeleteMember && (
         <Modal onClose={() => !deletingMember && setConfirmDeleteMember(null)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>Confirmar exclusão</h3>
             {confirmDeleteMember.regCount > 0 ? (
               <p style={{ color: "#c0392b", fontSize: 14, marginBottom: 20 }}>
@@ -717,7 +719,7 @@ function ClerkView(props) {
                 {confirmDeleteMember.regCount > 0 ? "Fechar" : "Cancelar"}
               </button>
               {confirmDeleteMember.regCount === 0 && (
-                <button className="btn btn-danger" style={{ flex: 1 }} onClick={confirmDeleteMemberNow} disabled={deletingMember}>
+                <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={confirmDeleteMemberNow} disabled={deletingMember}>
                   {deletingMember ? "Removendo..." : "Excluir"}
                 </button>
               )}

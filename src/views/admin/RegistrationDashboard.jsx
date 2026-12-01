@@ -1,5 +1,5 @@
 import { useState, Fragment } from "react";
-import { MonitorPlay } from "lucide-react";
+import { Check, MonitorPlay } from "lucide-react";
 import { CATEGORIES } from "@/constants";
 import { useT } from "@/i18n/strings";
 import { SEMINARY_TEACHER_ROLE } from "@/lib/memberRoles";
@@ -159,7 +159,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
       {/* ── Total + status ─────────────────────────────────────────────── */}
       <div
         className="card"
-        style={{ padding: "16px 20px", marginBottom: 14, borderLeft: "4px solid #1a3a6b" }}
+        style={{ padding: "16px 20px", marginBottom: 14 }}
       >
         <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: 36, fontWeight: 800, color: "#1a3a6b", lineHeight: 1 }}>
@@ -313,7 +313,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
                   </span>
                   <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                     <span className="badge badge-green" style={{ fontSize: 10 }}>
-                      {x.confirmed}✓
+                      {x.confirmed}<Check size={12} aria-hidden="true" />
                     </span>
                     {x.pending > 0 && (
                       <span className="badge badge-yellow" style={{ fontSize: 10 }}>
@@ -439,7 +439,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
                     {h.label}
                   </span>
                   <div style={{ display: "flex", gap: 5 }}>
-                    <span className="badge badge-green">{h.confirmed}✓</span>
+                    <span className="badge badge-green">{h.confirmed}<Check size={12} aria-hidden="true" /></span>
                     {h.pending > 0 && (
                       <span className="badge badge-yellow">{h.pending}</span>
                     )}
@@ -462,7 +462,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
                       <span style={{ color: "var(--muted)" }}>{c.ch}</span>
                       <div style={{ display: "flex", gap: 4 }}>
                         <span className="badge badge-green" style={{ fontSize: 10 }}>
-                          {c.confirmed}✓
+                          {c.confirmed}<Check size={12} aria-hidden="true" />
                         </span>
                         {c.pending > 0 && (
                           <span className="badge badge-yellow" style={{ fontSize: 10 }}>
@@ -483,7 +483,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
 
       {/* ── Waitlist summary ───────────────────────────────────────────── */}
       {wl.length > 0 && (
-        <div className="card" style={{ padding: "12px 16px", borderLeft: "4px solid #92400e" }}>
+        <div className="card" style={{ padding: "12px 16px", background: "var(--warn-bg)", borderColor: "transparent" }}>
           <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 14 }}>
             Lista de Espera ({wl.length})
           </div>

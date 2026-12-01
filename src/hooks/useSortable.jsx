@@ -9,8 +9,8 @@ export function useSortable(data, defaultKey) {
     const c = String(av).localeCompare(String(bv), undefined, { numeric: true, sensitivity: "base" });
     return sd === "asc" ? c : -c;
   });
-  const Th = ({ k, children, style }) => (
-    <th onClick={() => toggle(k)} style={{ cursor: "pointer", userSelect: "none", ...style }}>
+  const Th = ({ k, children, style, className }) => (
+    <th className={className} onClick={() => toggle(k)} style={{ cursor: "pointer", userSelect: "none", ...style }}>
       {children}{sk === k ? (sd === "asc" ? " ↑" : " ↓") : ""}
     </th>
   );

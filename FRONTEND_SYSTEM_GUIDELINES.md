@@ -54,7 +54,7 @@ color, for example a gradient.
 | Status | `--ok`, `--warn`, `--danger` | `#2d6a4f` / `#b45309` / `#c0392b` | adjusted | Money, capacity, errors |
 | Chrome | `--topbar-bg`, `--sidebar-*`, `--tab-active-*` | navy / white | navy | Shell only |
 | Elevation | `--shadow`, `--shadow-md`, `--shadow-lg` | navy-tinted | black | Card, popover, modal |
-| Radius | `--r` (10px) | | | Cards and panels |
+| Radius | `--r-sm` 6 · `--r` 10 · `--r-lg` 12 · `--r-xl` 16 · `--r-pill` | | | Tags and small buttons · buttons and inputs · cards · modals · status pills |
 
 **Contrast rules (measured):**
 
@@ -281,15 +281,19 @@ It erases feedback that users rely on.
 
 ## 6. Layout and responsive behavior
 
-### 6.1 Breakpoints (existing, keep them)
+### 6.1 Breakpoints: three tiers
 
-| Width | Behavior |
-|---|---|
-| > 900px | Full desktop: sidebar 220px, multi-column stat grids |
-| ≤ 900px | Grids reflow (`index.css` `@media(max-width:900px)`) |
-| ≤ 768px | Sidebar becomes `.bottom-nav`, modals become bottom sheets, topbar collapses behind "•••", `DoorCalendar` switches to list at 700px |
-| ≤ 480px | Tighter buttons and padding |
-| ≥ 640px | A few up-sizing rules |
+| Tier | Width | Navigation | Topbar |
+|---|---|---|---|
+| Phone | < 768px | `.bottom-nav` (4 items + "Mais") | Compact, secondary controls behind "•••" |
+| Tablet | 768–1199px | Sidebar as an 84px icon rail (icon over a short label, full label in `title`) | Compact, secondary controls behind "•••" |
+| Desktop | ≥ 1200px | Full 220px sidebar | Every control inline |
+
+- CSS: `@media(max-width:767px)` for phone, `@media(max-width:1199px)` for "not desktop",
+  `@media(min-width:768px) and (max-width:1199px)` for tablet only. Never 768 as a max-width.
+- JS: `useBreakpoint()` from `src/hooks/useBreakpoint.js` returns `"phone" | "tablet" | "desktop"`
+  (and `breakpointFor(width)` for one-off reads). Do not read `innerWidth` against a literal.
+- Other existing rules: grids reflow at 900px; tighter buttons at 480px; a few rules at 640px.
 
 Make responsive changes **structural** (reflow, collapse, reorder), not just smaller.
 The bottom nav, the bottom-sheet modal and the calendar-to-list switch are the model.
@@ -326,13 +330,15 @@ and `/portaria`:
 
 | Need | Use | Don't |
 |---|---|---|
-| Panel / grouped content | `.card` | `const card = { background:…, borderRadius:12, … }` (as in `DoorTab.jsx`) |
+| Panel / grouped content | `.card` (flat: border, no shadow, `--r-lg`; shadows only on things that float). No colored side stripe | `const card = { background:…, borderRadius:12, … }` (as in `DoorTab.jsx`), `borderLeft: 4px solid …` |
 | Tabular data | `.table` inside `overflow-x:auto` | Inline `th`/`td` style objects |
-| Actions | `.btn` + `.btn-primary`/`-ghost`/`-ok`/`-accent`, sizes `-sm`/`-xs` | `<button style={{…}}>` |
-| Status pill | `.badge` + status tint tokens | Hand-coded `#ecfdf5`/`#065f46` |
+| Actions | `.btn` + a level: `.btn-primary` (the one main action on a screen), `.btn-secondary` (bordered; `-ghost` is the same), `.btn-tertiary` (text only: "Mais", "Cancelar"). `.btn-danger` is an outline; `.btn-danger-solid` only for the final "yes" in a confirmation. `.btn-ok`/`-warn` only when the color is the meaning (mark paid). Sizes `-sm` (32px) / `-xs` (28px), both with a 44px tap area on touch. `.is-loading` + `disabled` while saving. Lucide icon first, then the label | `<button style={{…}}>`, emoji in buttons, a red solid button next to ordinary actions |
+| Status (Pago, Pendente, Cancelado…) | `.badge` + a tone (`-ok`/`-warn`/`-danger`/`-info`/`-neutral`) + `.has-dot`; `StatusBadge` for registrations | Hand-coded `#ecfdf5`/`#065f46`, emoji (✓ ⏰ ⚡) inside the pill |
+| Attribute (category, role, language, group) | `.tag` (neutral, square corners); roles via `ROLE_BADGE[role] \|\| "tag"` | A colored pill: color is for status, not for what someone is |
 | Feedback | `notify()` toast (via `useAppDataContext().notify`) | Sticky local banners for transient messages |
 | Dialog | `.modal-bg` > `.modal` | Custom fixed overlays |
-| Section switcher | `.tab` | Custom pill buttons |
+| Section switcher (views of one page) | `.tab` (+ `role="tab"`, `aria-selected`; count in `.badge-neutral`) | Custom pill buttons, `btn-primary`/`btn-ghost` pairs used as tabs |
+| Pick one of a few options (filters, Tabela/Cards) | `.pt` > `.pt-btn`, or `ViewToggle` | Hand-made toggles |
 
 The codebase has **~3,000 inline `style={{…}}` objects**, and only 23 files use the shared
 `.card`/`.table` classes. Don't rewrite old screens just to fix this. Leave each screen

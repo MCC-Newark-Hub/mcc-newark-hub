@@ -105,7 +105,7 @@ export default function PrayerEntryModal({ row, period, slots, members = [], chu
           </select>
         </div>
 
-        {error && <div role="alert" style={{ color: "#991b1b", fontSize: 13, marginBottom: 12 }}>{error}</div>}
+        {error && <div role="alert" style={{ color: "var(--danger-fg)", fontSize: 13, marginBottom: 12 }}>{error}</div>}
 
         <div style={{ display: "flex", gap: 10 }}>
           <button className="btn btn-ghost" onClick={onClose} disabled={saving} style={{ flex: 1 }}>{pt ? "Cancelar" : "Cancel"}</button>

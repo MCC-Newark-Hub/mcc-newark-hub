@@ -4,7 +4,7 @@ import { sb } from "@/lib/supabase";
 import { useAppDataContext } from "@/context/AppDataContext";
 import { STRINGS, fill } from "@/i18n/strings";
 import DoorCalendar from "@/components/DoorCalendar";
-import { DOOR_SLOTS, monthKey, shiftMonth, monthServices, generateSchedule } from "@/lib/doorSchedule";
+import { DOOR_SLOTS, monthKey, shiftMonth, monthServices, generateSchedule, monthTitle } from "@/lib/doorSchedule";
 import { fetchMonth, fetchWorkers, replaceMonthAssignments, DOOR_PUBLIC_PATH } from "@/lib/doorData";
 
 const SLOT_KEYS = { mon: "doorSlotMon", tue: "doorSlotTue", wed: "doorSlotWed", thu: "doorSlotThu", sat: "doorSlotSat", ebd: "doorSlotEbd", sun: "doorSlotSun" };
@@ -198,7 +198,7 @@ export default function DoorTab({ lang }) {
     return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   }, [rows]);
 
-  const monthTitle = new Date(`${month}-01T12:00:00`).toLocaleDateString(lang === "en" ? "en-US" : "pt-BR", { month: "long", year: "numeric" });
+  const monthHeading = monthTitle(month, lang);
   const fmtDay = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
   const published = !!info?.published_at;
   const card = { background: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, padding: 20, marginBottom: 24 };
@@ -206,7 +206,7 @@ export default function DoorTab({ lang }) {
 
   return (
     <div>
-      {loadError && <div role="alert" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 8, fontSize: 13, background: "#fef2f2", color: "#991b1b" }}>{tt.doorLoadFailed}</div>}
+      {loadError && <div role="alert" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 8, fontSize: 13, background: "var(--danger-bg)", color: "var(--danger-fg)" }}>{tt.doorLoadFailed}</div>}
 
       {/* Availability matrix */}
       <section style={card}>
@@ -281,7 +281,7 @@ export default function DoorTab({ lang }) {
         <h2 style={h2}>{tt.doorScheduleTitle}</h2>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "8px 0 16px" }}>
           <button className="btn btn-ghost btn-sm" onClick={() => setMonth(shiftMonth(month, -1))} aria-label={tt.doorPrev}><ChevronLeft size={16} /></button>
-          <strong style={{ minWidth: 150, textAlign: "center", textTransform: "capitalize", fontSize: 16, color: "var(--text)" }}>{monthTitle}</strong>
+          <strong style={{ minWidth: 150, textAlign: "center", fontSize: 16, color: "var(--text)" }}>{monthHeading}</strong>
           <button className="btn btn-ghost btn-sm" onClick={() => setMonth(shiftMonth(month, 1))} aria-label={tt.doorNext}><ChevronRight size={16} /></button>
           <label style={{ marginLeft: "auto", fontSize: 12, color: "var(--muted)", display: "flex", alignItems: "center", gap: 6 }}>
             {tt.doorPerService}

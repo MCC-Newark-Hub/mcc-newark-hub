@@ -1110,7 +1110,7 @@ export function useAppData({ getUserRef, notify }) {
     setEvents((p) => p.map((e) => e.id === event.id ? { ...e, registrations_locked: true, registration_paused: true } : e));
     await sb.from("events").update({ registrations_locked: true, registration_paused: true }).eq("id", event.id);
     logAudit("registrations_closed", "event", event.id, event.name, { pending_moved: pendingIds.length, paid_promoted: paidWlIds.length });
-    notify(`✓ Inscrições encerradas. ${pendingIds.length} pendente(s) → lista de espera. ${paidWlIds.length} pago(s) → lista principal.`);
+    notify(`Inscrições encerradas. ${pendingIds.length} pendente(s) → lista de espera. ${paidWlIds.length} pago(s) → lista principal.`);
   };
 
   const updateSessionTtlHours = async (hours) => {

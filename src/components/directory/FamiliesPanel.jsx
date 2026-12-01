@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Plus, Pencil, Trash2, ChevronUp, X } from "lucide-react";
+import { ChevronUp, Church, Pencil, Plus, Search, Trash2, Users, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { mapFamily } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import BulkBar from "@/components/BulkBar";
+import MoreMenu from "@/components/MoreMenu";
+import { useT } from "@/i18n/strings";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -17,6 +19,7 @@ function familyGas(family, members, gas) {
 
 // canDelete=false (GA leader in the Diretório) keeps create and edit but hides every delete.
 export default function FamiliesPanel({ members, families, setFamilies, gas, showGroup, showChurch, notify, logAudit, canDelete = true }) {
+  const t = useT();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("name");   // "name" | "group" | "church"
   const [groupBy, setGroupBy] = useState("none"); // "none" | "group" | "church"
@@ -145,7 +148,7 @@ export default function FamiliesPanel({ members, families, setFamilies, gas, sho
     <div>
       <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <div className="sb" style={{ maxWidth: 280 }}>
-          <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+          <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
           {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
         </div>
@@ -169,10 +172,11 @@ export default function FamiliesPanel({ members, families, setFamilies, gas, sho
         <div style={{ display: "flex", gap: 10, marginLeft: "auto", alignItems: "center" }}>
           <button className="btn btn-primary btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => openNew({ name: "", selectedMembers: [] })}><Plus size={14} /> Nova Família</button>
           {canDelete && (families || []).length > 0 && (
-            <button className="btn btn-danger btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }}
-              onClick={() => setDeleting({ ids: (families || []).map((f) => f.id).filter(Boolean), label: "" })}>
-              <Trash2 size={13} /> Excluir TODAS ({(families || []).length})
-            </button>
+            <MoreMenu label={t.actMore} ariaLabel={t.actMoreLabel} items={[{
+              key: "delete-all", danger: true, icon: <Trash2 size={14} />,
+              label: t.dirDeleteAllFamilies.replace("{n}", (families || []).length),
+              onClick: () => setDeleting({ ids: (families || []).map((f) => f.id).filter(Boolean), label: "" }),
+            }]} />
           )}
         </div>
       </div>
@@ -251,7 +255,7 @@ export default function FamiliesPanel({ members, families, setFamilies, gas, sho
               {groupedList ? groupedList.flatMap((grp) => [
                 <tr key={`grp-${grp.key}`} style={{ background: "var(--bg2)" }}>
                   <td colSpan={colCount} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                    {groupBy === "church" ? "🏛" : "👥"} {grp.key} <span style={{ opacity: .65, fontWeight: 400 }}>({grp.items.length})</span>
+                    {groupBy === "church" ? <Church size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />} {grp.key} <span style={{ opacity: .65, fontWeight: 400 }}>({grp.items.length})</span>
                   </td>
                 </tr>,
                 ...grp.items.map(renderRow),

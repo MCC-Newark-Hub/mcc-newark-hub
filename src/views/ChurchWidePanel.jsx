@@ -61,7 +61,7 @@ export default function ChurchWidePanel({ church, members, getStatus, getReg, up
                   title={m.name}
                   code={reg?.regNumber}
                   aside={<span className={`badge ${STATUS_CFG[s].badge}`}>{label[s]}</span>}
-                  badges={<span className="badge badge-blue">{m.category}</span>}
+                  badges={<span className="tag">{m.category}</span>}
                   actions={reg && canAct ? <RegActions reg={reg} {...actionProps} /> : null}
                 />
               );
@@ -86,7 +86,7 @@ export default function ChurchWidePanel({ church, members, getStatus, getReg, up
                   return (
                     <tr key={m.id}>
                       <td style={{ fontWeight: 600 }}><span className={`dot ${STATUS_CFG[s].dot}`}></span>{m.name}</td>
-                      <td><span className="badge badge-blue">{m.category}</span></td>
+                      <td><span className="tag">{m.category}</span></td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{reg?.regNumber || "—"}</td>
                       <td><span className={`badge ${STATUS_CFG[s].badge}`} style={{ fontSize: 10 }}>{label[s]}</span></td>
                       {canAct && <td className="sticky-actions">{reg && <RegActions reg={reg} {...actionProps} />}</td>}

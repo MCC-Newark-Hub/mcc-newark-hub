@@ -111,7 +111,7 @@ export default function TrumpetsImportModal({ tt, year, myGas, defaultGaId, memb
           .tfi-pick-results button:first-child{border-top:0}
           .tfi-pick-results button:hover,.tfi-pick-results button:focus-visible{background:var(--hover,#eff6ff)}
           .tfi-filters{display:flex;gap:8px;flex-wrap:wrap}
-          @media (max-width:768px){.tfi-filters .btn{min-height:44px}}
+          @media (max-width:767px){.tfi-filters .btn{min-height:44px}}
         `}</style>
         <h3 id="tfi-title" style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, margin: 0 }}>{step === "done" ? tt.importDone : tt.importTitle}</h3>
         <input ref={fileRef} type="file" accept=".csv,text/csv" hidden data-testid="tfi-file" onChange={readFile} />

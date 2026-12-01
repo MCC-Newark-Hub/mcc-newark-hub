@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
-import { Plus, Download, Pencil, Trash2 } from "lucide-react";
+import { Download, Pencil, Plus, StickyNote, Trash2 } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import { useAppDataContext } from "@/context/AppDataContext";
 import { scopeFor, churchesInScope } from "@/lib/directoryStats";
@@ -141,7 +141,7 @@ export default function CensusTab({ lang }) {
                     <td title={`${tt.censusCia} ${r.members_cia} · ${tt.censusAdults} ${r.members_adult}`}>{t.members}</td>
                     <td title={`${tt.censusCia} ${r.visitors_cia} · ${tt.censusAdults} ${r.visitors_adult}`}>{t.visitors}</td>
                     <td style={{ fontWeight: 700 }}>{t.overall}</td>
-                    <td>{r.entered_by_name}{r.notes ? " · ✎" : ""}</td>
+                    <td>{r.entered_by_name}{r.notes && <> · <StickyNote size={12} aria-label={tt.notes} /></>}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       <button className="btn btn-ghost" aria-label={tt.censusEdit} onClick={() => setEditing(r)}><Pencil size={14} /></button>
                       <button className="btn btn-ghost" aria-label={tt.censusDelete} onClick={() => setDeleting(r)}><Trash2 size={14} /></button>

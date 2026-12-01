@@ -5,7 +5,7 @@ import { useT, useLang, fill } from "@/i18n/strings";
 import { buildOrgChart, roleTotals, responsiblesOf, allRows, isRowOpen, AREA_REF } from "@/lib/orgChart";
 import { fetchResponsibles, addResponsible, removeResponsible } from "@/lib/orgData";
 import { exportImage, exportPdf } from "@/lib/exportElement";
-import { useWideScreen } from "@/hooks/useWideScreen";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
 import OrgChartDiagram from "@/components/directory/OrgChartDiagram";
 
 const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
@@ -27,7 +27,7 @@ export default function OrgChartPanel({ churches, members, canEdit = false }) {
   const [exporting, setExporting] = useState(null); // "image" | "pdf" | null
   const [exportError, setExportError] = useState(false);
   const [overrides, setOverrides] = useState(() => new Map()); // rows the user opened/closed in the drawing; the rest follow the defaults (also used by the export)
-  const wide = useWideScreen();
+  const wide = useBreakpoint() !== "phone";
   const sheetRef = useRef(null); // off-screen copy of the drawing, mounted only while exporting: same file on any device
   const [editing, setEditing] = useState(null); // { scope, ref, label } while the responsibles modal is open
   // Only the ministry levels for now; buildOrgChart already accepts scope "all" for GAs, louvor, etc. later.

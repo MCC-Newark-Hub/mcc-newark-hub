@@ -167,7 +167,7 @@ export default function BadgePrint({ regs: savedRegs, event, lang }) {
         </div>
       ) : pdfError ? (
         <div style={{ marginBottom: 12 }}>
-          <div style={{ background: "#fff0e6", borderRadius: 8, padding: "10px 14px", fontSize: 13, color: "#c4390a", marginBottom: 8 }}>
+          <div role="alert" style={{ background: "var(--danger-bg)", borderRadius: 8, padding: "10px 14px", fontSize: 13, color: "var(--danger-fg)", marginBottom: 8 }}>
             {lang === "en" ? "Could not generate the PDF. Try again:" : "Não foi possível gerar o PDF. Tente novamente:"}
           </div>
           <button className="btn btn-primary" style={{ width: "100%", marginBottom: 8 }} onClick={generateBadgePDF}>

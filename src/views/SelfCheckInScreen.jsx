@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import ICMLogo from '@/components/ICMLogo';
 import { useT } from '@/i18n/strings';
+import { CircleCheck, Hand } from "lucide-react";
 
 // Accent-insensitive search: "joao" matches "João"
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -79,7 +80,7 @@ norm(m.name).includes(norm(query)) ||
 
   if (step === 'done') return (
     <Card>
-      <div style={{ fontSize: 64, marginBottom: 12 }}>✅</div>
+      <div style={{ marginBottom: 12, color: "var(--ok)", lineHeight: 0 }} aria-hidden="true"><CircleCheck size={64} strokeWidth={1.5} /></div>
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 24, color: '#2d8a4e', marginBottom: 8 }}>
         {t.checkinDoneTitle}
       </h2>
@@ -94,7 +95,7 @@ norm(m.name).includes(norm(query)) ||
 
   if (step === 'already') return (
     <Card>
-      <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
+      <div style={{ marginBottom: 12, color: "var(--ok)", lineHeight: 0 }} aria-hidden="true"><CircleCheck size={48} strokeWidth={1.5} /></div>
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20, marginBottom: 8 }}>{t.checkinAlreadyTitle}</h2>
       <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 20 }}>{selected?.name} {t.checkinAlreadySuffix}</p>
       <button onClick={() => { setStep('search'); setQuery(''); setSelected(null); }}
@@ -106,7 +107,7 @@ norm(m.name).includes(norm(query)) ||
 
   if (step === 'confirm') return (
     <Card>
-      <div style={{ fontSize: 48, marginBottom: 12 }}>👋</div>
+      <div style={{ marginBottom: 12, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><Hand size={48} strokeWidth={1.5} /></div>
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, marginBottom: 4 }}>
         {selected?.badgeName || selected?.name}
       </h2>

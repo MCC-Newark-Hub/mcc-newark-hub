@@ -7,6 +7,7 @@ import { SEMINARY_TEACHER_ROLE } from "@/lib/memberRoles";
 
 const norm = (s) => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 import { SERVICE_TEAMS, STATUS_CFG } from "@/constants";
+import { Check, Circle, ClipboardList, Hourglass, X } from "lucide-react";
 
 export default function TeamsTab({ event, events, regs, members, rosters, setRosters, addReg, notify, logAudit, dbTeams }) {
   const t = useT();
@@ -220,7 +221,7 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
         </h2>
         <div className="page-actions">
           <button className="btn btn-ghost btn-sm" onClick={openImport}>
-            📋 Importar de evento anterior
+            <ClipboardList size={14} aria-hidden="true" /> Importar de evento anterior
           </button>
           <button
             className="btn btn-primary btn-sm"
@@ -443,13 +444,13 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
                     <span className="badge badge-blue">{mids.length} total</span>
                   )}
                   {counts.confirmed > 0 && (
-                    <span className="badge badge-green">{counts.confirmed}✓</span>
+                    <span className="badge badge-green">{counts.confirmed}<Check size={12} aria-hidden="true" /></span>
                   )}
                   {counts.pending > 0 && (
-                    <span className="badge badge-yellow">{counts.pending}⏳</span>
+                    <span className="badge badge-yellow">{counts.pending}<Hourglass size={12} aria-hidden="true" /></span>
                   )}
                   {counts.not_registered > 0 && (
-                    <span className="badge badge-gray">{counts.not_registered}○</span>
+                    <span className="badge badge-gray">{counts.not_registered}<Circle size={12} aria-hidden="true" /></span>
                   )}
                   {visibleNotRegisteredIds.length > 0 && (
                     <button
@@ -484,8 +485,8 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
                     {editTeam === team ? t.close : t.add}
                   </button>
                   {isCustom && mids.length === 0 && (
-                    <button className="btn btn-danger btn-xs" onClick={() => removeTeam(team)}>
-                      ✕
+                    <button className="btn btn-danger btn-xs" onClick={() => removeTeam(team)} aria-label={t.remove}>
+                      <X size={14} aria-hidden="true" />
                     </button>
                   )}
                 </div>
@@ -626,7 +627,7 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
                         ))}
                         {team === "Tradução" && (roster?.assignments || {})[mid] && (
                           <span className="badge badge-green" style={{ fontSize: 9, marginLeft: 4, verticalAlign: "middle" }} title="Idioma atribuído neste evento">
-                            ✓ {(roster.assignments)[mid]}
+                            <Check size={14} aria-hidden="true" /> {(roster.assignments)[mid]}
                           </span>
                         )}
                         {team === "Grupo de Louvor" && m.voiceType && (
@@ -641,7 +642,7 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
                         ))}
                         {team === "Grupo de Louvor" && (roster?.assignments || {})[mid] && (
                           <span className="badge badge-green" style={{ fontSize: 9, marginLeft: 4, verticalAlign: "middle" }} title="Atribuição neste evento">
-                            ✓ {(roster.assignments)[mid]}
+                            <Check size={14} aria-hidden="true" /> {(roster.assignments)[mid]}
                           </span>
                         )}
                       </span>

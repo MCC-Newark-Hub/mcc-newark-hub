@@ -7,7 +7,7 @@ import { resolveScopeChurches, periodTabLabel } from "@/lib/churchGroups";
 import { readImportRows, validateImportRows, suggestMembers, searchMembers, findOtherSlots } from "@/lib/prayerImport";
 
 const TEMPLATE_URL = "/modelos/modelo-importacao-oracao.xlsx";
-const COLORS = { ok: "#166534", warn: "#92400e", error: "#991b1b" };
+const COLORS = { ok: "#166534", warn: "#92400e", error: "var(--danger-fg)" };
 
 // Admin: import names from the filled-in .xlsx template into one prayer list.
 // Rows are checked against the list's scope and the slots already taken before anything is saved.
@@ -192,7 +192,7 @@ export default function PrayerImportModal({ period, slots, churches, groups, mem
         </div>
 
         {reading && <p style={{ color: "var(--muted)", fontSize: 13 }}>{tt.prayerImportReading}</p>}
-        {error && <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 12 }}>{error}</div>}
+        {error && <div role="alert" style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-fg)", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 12 }}>{error}</div>}
 
         {shownRows.length > 0 && (
           <>

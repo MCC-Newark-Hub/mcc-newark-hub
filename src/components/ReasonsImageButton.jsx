@@ -35,7 +35,7 @@ export default function ReasonsImageButton({ period, lang, className = "btn btn-
       <button type="button" className={className} onClick={run} disabled={exporting}>
         <Download size={14} /> {exporting ? tt.prayerReasonsExporting : tt.prayerReasonsImage}
       </button>
-      {failed && <span role="alert" style={{ color: "#991b1b", fontSize: 12 }}>{tt.prayerReasonsExportFailed}</span>}
+      {failed && <span role="alert" style={{ color: "var(--danger-fg)", fontSize: 12 }}>{tt.prayerReasonsExportFailed}</span>}
       {exporting && (
         <div className="org-offscreen" aria-hidden="true">
           <div ref={sheetRef} style={{ width: 600, boxSizing: "border-box", background: "#ffffff", color: "#03223f", padding: "28px 32px", fontFamily: "'Montserrat','Segoe UI',sans-serif", borderTop: "8px solid #8B0000" }}>

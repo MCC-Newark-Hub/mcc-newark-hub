@@ -21,6 +21,7 @@ import KitchenTab from "./admin/KitchenTab";
 import KitchenPlanningTab from "./admin/KitchenPlanningTab";
 import ReportsTab from "./admin/ReportsTab";
 import { SEMINARY_TEACHER_ROLE, saveMemberRoles } from "@/lib/memberRoles";
+import { Accessibility, Check, Circle, Clock, Hourglass, Pencil, RotateCcw, TriangleAlert } from "lucide-react";
 
 // Professoras roster (CIA leader): the Coordenação group and the group for members still waiting for a class.
 const COORD = "Coordenação";
@@ -155,7 +156,7 @@ function TeamLeaderView(props) {
         }
       });
     }
-    if (!silent) notify("✓ Added!");
+    if (!silent) notify("Added!");
   };
   const removeFromRoster = (team, mid, silent) => {
     const roster = rosters.find((r) => r.eventId === event?.id && r.team === team);
@@ -276,12 +277,12 @@ function TeamLeaderView(props) {
           {(isCozinhaLeader || isCIALeader || isTranslationLeader || isPraiseLeader) && (
             <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "2px solid var(--border)", paddingBottom: 0 }}>
               {(isCIALeader
-                ? [{ id: "cia", label: `📚 ${t.navCiaClasses}` }, { id: "equipe", label: t.navTeam }, { id: "professores", label: t.navTeachers }, { id: "relatorios", label: `📋 ${t.reports}` }]
+                ? [{ id: "cia", label: t.navCiaClasses }, { id: "equipe", label: t.navTeam }, { id: "professores", label: t.navTeachers }, { id: "relatorios", label: `📋 ${t.reports}` }]
                 : isCozinhaLeader
-                  ? [{ id: "equipe", label: t.navTeam }, { id: "planejamento", label: `🍽️ ${t.navPlanning}` }]
+                  ? [{ id: "equipe", label: t.navTeam }, { id: "planejamento", label: t.navPlanning }]
                   : isTranslationLeader
-                    ? [{ id: "traducao", label: `🌐 ${t.navTranslation}` }, { id: "equipe", label: t.navTeam }]
-                    : [{ id: "louvor", label: `🎵 ${t.navPraise}` }, { id: "equipe", label: t.navTeam }]
+                    ? [{ id: "traducao", label: t.navTranslation }, { id: "equipe", label: t.navTeam }]
+                    : [{ id: "louvor", label: t.navPraise }, { id: "equipe", label: t.navTeam }]
               ).map(({ id, label }) => {
                 const activeTab = isCIALeader ? ciaTab : isCozinhaLeader ? kitchenView : isTranslationLeader ? translationTab : praiseTab;
                 const setTab = isCIALeader ? setCiaTab : isCozinhaLeader ? setKitchenView : isTranslationLeader ? setTranslationTab : setPraiseTab;
@@ -410,7 +411,7 @@ function TeamLeaderView(props) {
                   })}
                   {accRegs.length > 0 && (
                     <div className="card" style={{ textAlign: "center", borderTop: `3px solid ${ACC_COLOR}`, padding: "12px 10px", flex: "1 1 70px" }}>
-                      <div style={{ fontSize: 22, fontWeight: 700, color: ACC_COLOR }}>♾ {accRegs.length}</div>
+                      <div style={{ fontSize: 22, fontWeight: 700, color: ACC_COLOR }}><Accessibility size={14} aria-hidden="true" /> {accRegs.length}</div>
                       <div style={{ fontSize: 11, color: "#6b7280" }}>Acessibilidade</div>
                     </div>
                   )}
@@ -440,7 +441,7 @@ function TeamLeaderView(props) {
                             <span className="badge badge-green" style={{ fontSize: 10 }}>{rows.filter((r) => r.presence === "present").length} presentes</span>
                           )}
                           {accCount > 0 && (
-                            <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 10, background: ACC_COLOR + "22", color: ACC_COLOR, border: `1px solid ${ACC_COLOR}55`, fontWeight: 700 }}>♾ {accCount}</span>
+                            <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 10, background: ACC_COLOR + "22", color: ACC_COLOR, border: `1px solid ${ACC_COLOR}55`, fontWeight: 700 }}><Accessibility size={11} aria-hidden="true" /> {accCount}</span>
                           )}
                           {teachers.length > 0 && (
                             <span style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
@@ -469,7 +470,7 @@ function TeamLeaderView(props) {
                                   <th style={{ width: 44 }}>Presença</th>
                                   <th>Nome</th>
                                   <th>Igreja</th>
-                                  <th style={{ width: 44, textAlign: "center" }}>♾</th>
+                                  <th style={{ width: 44, textAlign: "center" }}><Accessibility size={14} aria-hidden="true" /></th>
                                   <th>Mover</th>
                                 </tr>
                               </thead>
@@ -481,12 +482,12 @@ function TeamLeaderView(props) {
                                       <td style={{ textAlign: "center" }}>
                                         <button className="icon-btn" aria-pressed={present} aria-label={`${t.presence}: ${r.memberName}`} onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
                                           style={{ fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
-                                          {present ? "✓" : "○"}
+                                          {present ? <Check size={14} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
                                         </button>
                                       </td>
                                       <td style={{ fontWeight: 500 }}>
                                         {r.memberName}
-                                        {r.acessibilidade && <span style={{ marginLeft: 5, fontSize: 12, color: ACC_COLOR }}>♾</span>}
+                                        {r.acessibilidade && <span style={{ marginLeft: 5, color: ACC_COLOR }} aria-hidden="true"><Accessibility size={12} /></span>}
                                       </td>
                                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church || "—"}</td>
                                       <td style={{ textAlign: "center" }}>
@@ -495,7 +496,7 @@ function TeamLeaderView(props) {
                                           className="icon-btn" aria-pressed={!!r.acessibilidade}
                                           onClick={() => updateReg(r.id, { acessibilidade: !r.acessibilidade }, null, { silent: true })}
                                           style={{ fontSize: 16, lineHeight: 1, color: r.acessibilidade ? ACC_COLOR : "#d1d5db" }}>
-                                          ♾
+                                          <Accessibility size={14} aria-hidden="true" />
                                         </button>
                                       </td>
                                       <td>
@@ -538,7 +539,7 @@ function TeamLeaderView(props) {
                     <div className="card" style={{ padding: 0, overflow: "hidden", marginBottom: 16, borderTop: `3px solid ${ACC_COLOR}` }}>
                       <div style={{ padding: "12px 16px", background: "var(--bg2)", borderBottom: open ? "1px solid var(--border)" : "none", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <div onClick={() => setCiaExpanded((p) => ({ ...p, Acessibilidade: !open }))} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", flex: 1, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: 16, color: ACC_COLOR }}>♾</span>
+                          <span style={{ color: ACC_COLOR }} aria-hidden="true"><Accessibility size={16} /></span>
                           <span style={{ fontWeight: 700, fontSize: 15, color: ACC_COLOR }}>Acessibilidade</span>
                           <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 10, background: ACC_COLOR + "22", color: ACC_COLOR, border: `1px solid ${ACC_COLOR}55`, fontWeight: 700 }}>{accRegs.length} crianças</span>
                           {accTeachers.length > 0 && (
@@ -575,7 +576,7 @@ function TeamLeaderView(props) {
                                       <td style={{ textAlign: "center" }}>
                                         <button className="icon-btn" aria-pressed={present} aria-label={`${t.presence}: ${r.memberName}`} onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
                                           style={{ fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
-                                          {present ? "✓" : "○"}
+                                          {present ? <Check size={14} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
                                         </button>
                                       </td>
                                       <td style={{ fontWeight: 500 }}>{r.memberName}</td>
@@ -772,7 +773,7 @@ function TeamLeaderView(props) {
                                   ) : (
                                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                                       {(m.instruments || []).map((inst) => (
-                                        <span key={inst} className="badge badge-blue" style={{ fontSize: 10 }}>{inst}</span>
+                                        <span key={inst} className="tag">{inst}</span>
                                       ))}
                                     </div>
                                   )}
@@ -879,7 +880,7 @@ function TeamLeaderView(props) {
                                   ) : (
                                     <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                                       {capable.map((l) => (
-                                        <span key={l} className="badge badge-blue" style={{ fontSize: 10 }}>{l}</span>
+                                        <span key={l} className="tag">{l}</span>
                                       ))}
                                     </div>
                                   )}
@@ -1023,7 +1024,7 @@ function TeamLeaderView(props) {
                                   <option value={COORD}>{COORD}</option>
                                   {CIA_CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
                                 </select>
-                                <button title="Editar classe permanente" onClick={() => setEditingTeacher(isEditingThis ? null : m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: isEditingThis ? clsColor : "#9ca3af", fontSize: 14, lineHeight: 1, padding: "0 2px" }}>✏</button>
+                                <button title="Editar classe permanente" onClick={() => setEditingTeacher(isEditingThis ? null : m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: isEditingThis ? clsColor : "#9ca3af", fontSize: 14, lineHeight: 1, padding: "0 2px" }}><Pencil size={14} aria-hidden="true" /></button>
                                 <button onClick={() => removeFromRoster(team, m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", fontSize: 18, lineHeight: 1 }}>×</button>
                               </div>
                               {cls !== NO_CLASS && (
@@ -1151,13 +1152,13 @@ function TeamLeaderView(props) {
                     <h3 style={{ fontWeight: 700, fontSize: 15 }}>{team}</h3>
                     <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
                       {counts.confirmed > 0 && (
-                        <span className="badge badge-green">{counts.confirmed}✓</span>
+                        <span className="badge badge-green">{counts.confirmed}<Check size={12} aria-hidden="true" /></span>
                       )}
                       {counts.pending > 0 && (
-                        <span className="badge badge-yellow">{counts.pending}⏳</span>
+                        <span className="badge badge-yellow">{counts.pending}<Hourglass size={12} aria-hidden="true" /></span>
                       )}
                       {counts.not_registered > 0 && (
-                        <span className="badge badge-gray">{counts.not_registered}○</span>
+                        <span className="badge badge-gray">{counts.not_registered}<Circle size={12} aria-hidden="true" /></span>
                       )}
                       <button
                         className="btn btn-ghost btn-sm"
@@ -1257,9 +1258,9 @@ function TeamLeaderView(props) {
                             aside={<span className={`badge ${STATUS_CFG[s].badge}`}>{t[s === "not_registered" ? "notRegistered" : s === "pending" ? "pendPayment" : "confirmed"]}</span>}
                             meta={<span>{m.church}</span>}
                             badges={<>
-                              <span className="badge badge-blue">{m.category}</span>
+                              <span className="tag">{m.category}</span>
                               {(m.roles || []).includes(SEMINARY_TEACHER_ROLE) && <span className="badge badge-purple">Prof</span>}
-                              {(m.translationLanguages || []).map((lang) => <span key={lang} className="badge badge-blue">{lang}</span>)}
+                              {(m.translationLanguages || []).map((lang) => <span key={lang} className="tag">{lang}</span>)}
                             </>}
                             actions={<>{transferSelect(m)}{rosterMenu(m, reg, cancelledReg, overdueStatus)}</>}
                           />
@@ -1301,7 +1302,7 @@ function TeamLeaderView(props) {
                                   ))}
                                 </td>
                                 <td>
-                                  <span className="badge badge-blue">{m.category}</span>
+                                  <span className="tag">{m.category}</span>
                                 </td>
                                 <td style={{ fontSize: 12, color: "#6b7280" }}>{m.church}</td>
                                 <td>
@@ -1338,7 +1339,7 @@ function TeamLeaderView(props) {
                       color: "#92400e",
                     }}
                   >
-                    ⚠️{" "}
+                    <TriangleAlert size={14} aria-hidden="true" />{" "}
                     <strong>
                       {notReg.length} {t.notRegisteredWarn}:
                     </strong>{" "}
@@ -1385,7 +1386,7 @@ function TeamLeaderView(props) {
       {requestTarget && (
         <Modal onClose={() => { setRequestTarget(null); setRequestNote(""); }} maxWidth={380}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>{requestTarget.type === "reactivation" ? "♻️" : "⏰"}</div>
+            <div style={{ marginBottom: 10, lineHeight: 0, color: "var(--text-secondary)" }} aria-hidden="true">{requestTarget.type === "reactivation" ? <RotateCcw size={32} strokeWidth={1.5} /> : <Clock size={32} strokeWidth={1.5} />}</div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 17, marginBottom: 10 }}>
               {requestTarget.type === "reactivation" ? t.requestReactivation : t.requestExtension}
             </h3>

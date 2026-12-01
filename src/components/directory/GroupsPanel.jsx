@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { mapGA } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import BulkBar from "@/components/BulkBar";
+import MoreMenu from "@/components/MoreMenu";
+import { useT } from "@/i18n/strings";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -17,6 +19,7 @@ function sortData(data, sk, sd) {
 }
 
 export default function GroupsPanel({ members, setMembers, gas, setGas, churches, notify, logAudit, defaultChurch, lockChurch }) {
+  const t = useT();
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState(null);
   const [formData, setFormData] = useState({});
@@ -84,7 +87,7 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
   return (
     <div>
       <div className="sb" style={{ marginBottom: 14, maxWidth: 340 }}>
-        <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+        <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
         {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
       </div>
@@ -178,7 +181,7 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
                       if (error) { notify("Erro: " + error.message); return; }
                       setMembers((prev) => prev.map((x) => x.id === m.id ? { ...x, gaId: null } : x));
                       logAudit?.("member_ga_removed", "member", m.id, m.name, { ga: managingGA.name });
-                    }}>✕</button>
+                    }} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
                   </div>
                 ))}
               </div>
@@ -216,7 +219,7 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
                     <td>
                       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                         <button className="btn btn-ghost btn-xs" style={{ fontSize: 11 }} onClick={() => setManagingGA(g)}>
-                          👥 {(members || []).filter((m) => m.gaId === g.id).length}
+                          <Users size={14} aria-hidden="true" /> {(members || []).filter((m) => m.gaId === g.id).length}
                         </button>
                         <button className="btn btn-ghost btn-xs" onClick={() => openEdit(g, { name: g.name, church: g.church || "", leaderId: g.leaderId || "", description: g.description || "" })}><Pencil size={12} /></button>
                         <button className="btn btn-danger btn-xs" onClick={() => setDeleting({ ids: [g.id], label: g.name })}><Trash2 size={12} /></button>
@@ -233,10 +236,11 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
       <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
         <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => openNew({ name: "", church: lockChurch ? (defaultChurch || "") : "", leaderId: "", description: "" })}><Plus size={14} /> Novo Grupo</button>
         {(gas || []).length > 0 && (
-          <button className="btn btn-danger btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }}
-            onClick={() => setDeleting({ ids: (gas || []).map((g) => g.id).filter(Boolean), label: "" })}>
-            <Trash2 size={13} /> Excluir TODOS ({(gas || []).length})
-          </button>
+          <MoreMenu label={t.actMore} ariaLabel={t.actMoreLabel} items={[{
+            key: "delete-all", danger: true, icon: <Trash2 size={14} />,
+            label: t.dirDeleteAll.replace("{n}", (gas || []).length),
+            onClick: () => setDeleting({ ids: (gas || []).map((g) => g.id).filter(Boolean), label: "" }),
+          }]} />
         )}
       </div>
     </div>

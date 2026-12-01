@@ -1,5 +1,6 @@
 import { useState, useRef, Fragment } from "react";
-import { LayoutDashboard, ClipboardList, Users, Clock, BarChart2, Calendar, Check, Plus, FolderOpen, Pencil, Trash2, KeyRound, Copy, ChevronDown, ChevronUp, X, IdCard, UtensilsCrossed, Download, DollarSign } from "lucide-react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
+import { Banknote, BarChart2, Calendar, Check, ChevronDown, ChevronUp, Church, Circle, ClipboardList, Clock, Copy, CreditCard, DollarSign, Download, FolderOpen, IdCard, KeyRound, LayoutDashboard, Lock, MapPin, Pause, Pencil, Plus, Search, Tag, Ticket, Trash2, Users, UtensilsCrossed, X } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { CATEGORIES, TEAMS, ROLE_BADGE, ROLE_GROUPS, fmt, classifyVoice, normalizeNote, isValidNote } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -25,6 +26,7 @@ import { ALL_CHURCHES } from "@/lib/clerkScope";
 import RolesMultiSelect from "@/components/directory/RolesMultiSelect";
 import InfoCard from "@/components/InfoCard";
 import MoreMenu from "@/components/MoreMenu";
+import FilterBar from "@/components/FilterBar";
 import ViewToggle from "@/components/ViewToggle";
 import { useViewMode } from "@/hooks/useViewMode";
 import { memberRoleFields, primaryRole, rolesOf } from "@/lib/memberRoles";
@@ -184,30 +186,30 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
   const cancelledCount = regs.filter((r) => r.eventId === event?.id && r.cancelled).length;
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, color: "var(--text)" }}>{t.overview}</h2>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="page-actions">
           <PauseControl event={event} onToggle={toggleRegistrationPaused} lang={lang} />
           {!event?.registrations_locked && (
             <button className="btn btn-sm btn-danger" onClick={() => setConfirmClose(true)}>
-              🔒 {t.closeRegs}
+              <Lock size={14} aria-hidden="true" /> {t.closeRegs}
             </button>
           )}
           {event?.registrations_locked && (
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#dc2626", padding: "6px 12px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8 }}>
-              🔒 {t.regsClosedBadge}
+            <span style={{ fontSize: 13, fontWeight: 700, color: "var(--neutral-fg)", padding: "6px 12px", background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 8 }}>
+              <Lock size={14} aria-hidden="true" /> {t.regsClosedBadge}
             </span>
           )}
         </div>
       </div>
       {event?.registrations_locked && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#dc2626", fontWeight: 600 }}>
-          🔒 {t.regsClosedBanner}
+        <div style={{ background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "var(--neutral-fg)", fontWeight: 600 }}>
+          <Lock size={14} aria-hidden="true" /> {t.regsClosedBanner}
         </div>
       )}
       {!event?.registrations_locked && event?.registration_paused && (
         <div style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#92400e", fontWeight: 600 }}>
-          ⏸ {event?.registration_pause_mode === "waitlist" ? t.regsPausedWaitlist : t.regsPausedAll}
+          <Pause size={14} aria-hidden="true" /> {event?.registration_pause_mode === "waitlist" ? t.regsPausedWaitlist : t.regsPausedAll}
           {setLeadersRegisterWhenPaused && (
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, marginBottom: 0, fontSize: 13, fontWeight: 500, textTransform: "none", letterSpacing: "normal", color: "#92400e", cursor: "pointer" }}>
               <input type="checkbox" style={{ width: "auto", margin: 0, flex: "none" }} checked={leadersMayRegisterWhenPaused(event)} onChange={(e) => setLeadersRegisterWhenPaused(e.target.checked)} />
@@ -217,8 +219,8 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
         </div>
       )}
       {confirmClose && (
-        <div style={{ background: "#fef2f2", border: "2px solid #dc2626", borderRadius: 10, padding: "16px", marginBottom: 14 }}>
-          <div style={{ fontWeight: 700, fontSize: 15, color: "#dc2626", marginBottom: 8 }}>🔒 {t.closeConfirmTitle}</div>
+        <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 10, padding: "16px", marginBottom: 14 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, color: "var(--danger-fg)", marginBottom: 8 }}><Lock size={14} aria-hidden="true" /> {t.closeConfirmTitle}</div>
           <div style={{ fontSize: 13, color: "#374151", marginBottom: 12 }}>
             {t.closeConfirmIntro}<br />
             • {t.closeConfirmPending}<br />
@@ -227,7 +229,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
             {t.closeConfirmOutro}
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button className="btn btn-danger" onClick={async () => { setConfirmClose(false); await closeRegistrations(); }}>
+            <button className="btn btn-danger-solid" onClick={async () => { setConfirmClose(false); await closeRegistrations(); }}>
               {t.closeConfirmYes}
             </button>
             <button className="btn btn-ghost" onClick={() => setConfirmClose(false)}>{t.cancel}</button>
@@ -238,9 +240,9 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
       <div className="stat-grid-4" style={{ marginBottom: 18 }}>
         {[
           { label: t.registered, value: er.length, sub: `${t.cia}:${er.filter((r) => ["0-3","Criança","Intermediário"].includes(r.category)).length} · ${t.ya}:${er.filter((r) => ["Adolescente","Jovem","Adulto"].includes(r.category)).length}`, color: "#1a3a6b", icon: <Users size={22} /> },
-          { label: t.collected, value: fmt(coll), sub: `${paid.length} ${t.payers}`, color: "#2d8a4e", icon: "💵" },
+          { label: t.collected, value: fmt(coll), sub: `${paid.length} ${t.payers}`, color: "#2d8a4e", icon: <Banknote size={22} /> },
           { label: t.pendingAmt, value: fmt(pendA), sub: `${pend.length} ${t.people}`, color: "#d4820a", icon: <Clock size={22} /> },
-          { label: t.waitlist, value: wlRegs.length, sub: `${exRegs.length} ${t.overCapacity}`, color: "#92400e", icon: "🎫", onClick: () => navToRegs?.("waitlist") },
+          { label: t.waitlist, value: wlRegs.length, sub: `${exRegs.length} ${t.overCapacity}`, color: "#92400e", icon: <Ticket size={22} />, onClick: () => navToRegs?.("waitlist") },
         ].map((s) => (
           <div className="stat-card" key={s.label} style={{ borderTop: `3px solid ${s.color}`, cursor: s.onClick ? "pointer" : "default" }} onClick={s.onClick}>
             <div style={{ fontSize: 22, marginBottom: 4 }}>{s.icon}</div>
@@ -269,7 +271,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
                 {subRows.map((sr) => (
                   <div key={x.c + ":" + sr.ch} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0 5px 22px", borderBottom: "1px solid var(--border)", background: "var(--bg2)" }}>
                     <span style={{ fontSize: 12, color: "var(--muted)" }}>{sr.ch}</span>
-                    <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}✓</span><span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
+                    <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}<Check size={12} aria-hidden="true" /></span><span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
                   </div>
                 ))}
               </Fragment>
@@ -288,7 +290,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
                     <span style={{ display: "inline-block", width: 14, color: "#9ca3af" }}>{isOpen ? "▾" : "▸"}</span>
                     {x.ch}
                   </span>
-                  <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green">{x.paid}✓</span><span className="badge badge-blue">{x.total}</span></div>
+                  <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green">{x.paid}<Check size={12} aria-hidden="true" /></span><span className="badge badge-blue">{x.total}</span></div>
                 </div>
                 {subRows.map((sr) => (
                   <div key={x.ch + ":" + sr.c} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0 5px 22px", borderBottom: "1px solid var(--border)", background: "var(--bg2)" }}>
@@ -314,7 +316,7 @@ export function AdminGA({ gas, setGas, members, churches, regs, event, notify })
   const getStatus = (mid) => { const r = eventRegs.find((x) => x.memberId === mid); if (!r) return "not_registered"; return r.paid || r.exempt ? "confirmed" : "pending"; };
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.groups}</h2>
         <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => setShowNew(true)}><Plus size={14} /> {t.newGA}</button>
       </div>
@@ -341,9 +343,9 @@ export function AdminGA({ gas, setGas, members, churches, regs, event, notify })
                   <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>{t.leader}: {lead?.name || t.noLeader} · {gam.length} {t.members}</div>
                 </div>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  {counts.confirmed > 0 && <span className="badge badge-green">{counts.confirmed}✓</span>}
+                  {counts.confirmed > 0 && <span className="badge badge-green">{counts.confirmed}<Check size={12} aria-hidden="true" /></span>}
                   {counts.pending > 0 && <span className="badge badge-yellow">{counts.pending} <Clock size={10} /></span>}
-                  {counts.not_registered > 0 && <span className="badge badge-gray">{counts.not_registered}○</span>}
+                  {counts.not_registered > 0 && <span className="badge badge-gray">{counts.not_registered}<Circle size={12} aria-hidden="true" /></span>}
                   <span style={{ color: "#6b7280" }}>{isOpen ? "▲" : "▼"}</span>
                 </div>
               </div>
@@ -359,8 +361,8 @@ export function AdminGA({ gas, setGas, members, churches, regs, event, notify })
                           return (
                             <tr key={m.id}>
                               <td style={{ fontWeight: 600 }}>{m.name}</td>
-                              <td><span className="badge badge-blue">{m.category}</span></td>
-                              <td>{m.role ? <span className={`badge ${ROLE_BADGE[m.role]}`}>{m.role}</span> : <span style={{ color: "#9ca3af" }}>—</span>}</td>
+                              <td><span className="tag">{m.category}</span></td>
+                              <td>{m.role ? <span className={`badge ${ROLE_BADGE[m.role] || "tag"}`}>{m.role}</span> : <span style={{ color: "#9ca3af" }}>—</span>}</td>
                               <td>{s === "not_registered" ? <span className="badge badge-gray">○ {t.notRegistered}</span> : s === "pending" ? <span className="badge badge-yellow"><Clock size={10} /></span> : <span className="badge badge-green"><Check size={10} /></span>}</td>
                               <td>{!r ? "—" : r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : r.paid ? <span style={{ color: "#2d8a4e", fontWeight: 600 }}><Check size={10} /> {fmt(r.fee)}</span> : <span style={{ color: "#d4820a", fontWeight: 600 }}><Clock size={10} /> {fmt(r.fee)}</span>}</td>
                             </tr>
@@ -755,7 +757,7 @@ function SessionTtlCard({ settings, updateSessionTtlHours }) {
   const [savingTtl, setSavingTtl] = useState(false);
   return (
     <div className="card" style={{ padding: "14px 16px", marginBottom: 18, maxWidth: 420 }}>
-      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>🔒 Duração da Sessão</div>
+      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}><Lock size={14} aria-hidden="true" /> Duração da Sessão</div>
       <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>
         Depois de fazer login com o PIN, por quanto tempo o usuário continua conectado sem precisar digitar o PIN de novo (ex: se deixar o dispositivo aberto).
       </p>
@@ -795,7 +797,7 @@ function PaymentMarkersCard({ dbUsers, settings, updatePaymentMarkerIds }) {
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <div className="card" style={{ padding: "14px 16px", marginBottom: 18, maxWidth: 420 }}>
-      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>💳 Quem pode marcar como pago</div>
+      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}><CreditCard size={14} aria-hidden="true" /> Quem pode marcar como pago</div>
       <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>
         Só essas pessoas marcam (ou desmarcam) uma inscrição como paga. Sem ninguém marcado, todos que já podiam continuam podendo.
       </p>
@@ -982,7 +984,7 @@ export function AdminUsers({ dbUsers, setDbUsers, churches, dbTeams, gas, notify
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>Usuários & PINs</h2>
         <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={startNew}>
           <Plus size={14} /> Novo Usuário
@@ -1194,7 +1196,7 @@ export function AdminUsers({ dbUsers, setDbUsers, churches, dbTeams, gas, notify
             </ul>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmBulk(null)} disabled={bulkBusy}>Cancelar</button>
-              <button className={`btn ${confirmBulk === "delete" ? "btn-danger" : "btn-primary"}`} style={{ flex: 1 }} disabled={bulkBusy}
+              <button className={`btn ${confirmBulk === "delete" ? "btn-danger-solid" : "btn-primary"}`} style={{ flex: 1 }} disabled={bulkBusy}
                 onClick={confirmBulk === "delete" ? bulkDelete : bulkResetPins}>
                 {bulkBusy ? "Aguarde…" : confirmBulk === "delete" ? "Excluir" : "Gerar PINs"}
               </button>
@@ -1332,9 +1334,9 @@ function sortData(data, sk, sd) {
   });
 }
 function makeTh(sk, sd, toggle) {
-  return function Th({ k, children, style }) {
+  return function Th({ k, children, style, className }) {
     return (
-      <th onClick={() => toggle(k)} style={{ cursor: "pointer", userSelect: "none", ...style }}>
+      <th className={className} onClick={() => toggle(k)} style={{ cursor: "pointer", userSelect: "none", ...style }}>
         {children}{sk === k ? (sd === "asc" ? " ↑" : " ↓") : ""}
       </th>
     );
@@ -1344,6 +1346,7 @@ function makeTh(sk, sd, toggle) {
 // ── Directory ─────────────────────────────────────────────────────────────────
 
 export function AdminDirectory({ churches, setChurches, members, setMembers, families, setFamilies, gas, setGas, rosters, setRosters, dbTeams, setDbTeams, dbInstruments, setDbInstruments, dbVoiceTypes, setDbVoiceTypes, dbCategories, dbFunctions, dbImmigrationStatuses, events, regs, setRegs, notify, logAudit , tabs: onlyTabs, title = "Diretório" }) {
+  const t = useT();
   const ALL_TABS = [
     { id: "churches",    label: "Igrejas",               count: churches?.length },
     { id: "church_groups", label: "Polos e Áreas" },
@@ -1359,6 +1362,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
   // The Diretório menu shows a few of these at a time (Estrutura, Membros, Voluntários), in its own order.
   const TABS = onlyTabs ? onlyTabs.map((id) => ALL_TABS.find((tb) => tb.id === id)).filter(Boolean) : ALL_TABS;
   const [tab, setTab]         = useState(TABS[0].id);
+  const dirTabsRef = useActiveIntoView(tab);
   const [search, setSearch]   = useState("");
   const [groupBy, setGroupBy] = useState(""); // "" | "church" | "ga" | "family"
   const [filterType, setFilterType] = useState(""); // "" | "members" | "visitors"
@@ -1443,24 +1447,28 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         {title && <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>{title}</h2>}
       </div>
 
-      {TABS.length > 1 && <div role="tablist" style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "8px 0 16px" }}>
+      {TABS.length > 1 && <div ref={dirTabsRef} role="tablist" className="tab-bar" style={{ margin: "8px 0 16px" }}>
         {TABS.map((tb) => (
-          <button key={tb.id} className={`btn btn-sm ${tab === tb.id ? "btn-primary" : "btn-ghost"}`} onClick={() => switchTab(tb.id)}>
-            {tb.label}{tb.count != null && <span style={{ opacity: .65, fontWeight: 400, marginLeft: 4 }}>({tb.count})</span>}
+          <button key={tb.id} type="button" role="tab" aria-selected={tab === tb.id} className={`tab${tab === tb.id ? " active" : ""}`} onClick={() => switchTab(tb.id)}>
+            {tb.label}{tb.count != null && <span className="badge badge-neutral">{tb.count}</span>}
           </button>
         ))}
       </div>}
 
-      <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
-      <div className="sb" style={{ maxWidth: 340 }}>
-        <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+      <FilterBar
+        activeCount={tab === "members" ? [filterChurch, filterGa, filterType, filterGender, groupBy].filter(Boolean).length : 0}
+        search={
+      <div className="sb">
+        <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
         {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
       </div>
+        }
+      >
       {tab === "members" && (
         <>
           <select
@@ -1506,11 +1514,11 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
             </>
           )}
           {(filterChurch || filterGa || filterType || filterGender) && (
-            <button className="btn btn-ghost btn-sm" onClick={() => { setFilterChurch(""); setFilterGa(""); setFilterType(""); setFilterGender(""); }}>✕ Limpar</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => { setFilterChurch(""); setFilterGa(""); setFilterType(""); setFilterGender(""); }}><X size={14} aria-hidden="true" /> Limpar</button>
           )}
         </>
       )}
-      </div>
+      </FilterBar>
 
       {/* ── Churches ─────────────────────────────────────────────────────── */}
       {tab === "churches" && (() => {
@@ -1688,7 +1696,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                         <td data-label="Pastor" style={{ fontSize: 12 }}>{(members || []).find((m) => m.id === c.pastor_id)?.name || "—"}</td>
                         <td className="ts-actions-cell">
                           <div style={{ display: "flex", gap: 6 }}>
-                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || c.display)}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-xs" title="Ver no Maps" aria-label="Ver no Maps">🗺</a>
+                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || c.display)}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-xs" title="Ver no Maps" aria-label="Ver no Maps"><MapPin size={12} aria-hidden="true" /></a>
                             <button className="btn btn-ghost btn-xs" onClick={() => openEdit(c, { display: c.display, city: c.city || "", stateCode: c.state_code || "", stateName: c.state_name || "", countryCode: c.country_code || c.code || "EUA", country: c.country || "", address: c.address || "", churchName: c.church_name || "", pastorId: c.pastor_id || null, isHub: c.is_hub || false, churchType: c.church_type || "Igreja", propertyOwnership: c.property_ownership || "" })} aria-label="Editar"><Pencil size={12} /></button>
                             {c.id && <button className="btn btn-danger btn-xs" onClick={() => setDeleting({ ids: [c.id], label: c.display })} aria-label="Excluir"><Trash2 size={12} /></button>}
                           </div>
@@ -1764,14 +1772,14 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
           <InfoCard
             key={m.id}
             title={<>{(m.firstName && m.lastName) ? `${m.firstName} ${m.lastName}` : m.name}{m.isGuest && <span className="badge badge-gray" style={{ fontSize: 10, marginLeft: 6 }}>Visitante</span>}{missingHubGroup(m, churches) && <NoGroupTag />}</>}
-            code={m.badgeName && m.badgeName !== m.name ? `🏷 ${m.badgeName}` : null}
+            code={m.badgeName && m.badgeName !== m.name ? <><Tag size={12} aria-hidden="true" /> {m.badgeName}</> : null}
             meta={<>
               <span>{m.church || "—"}</span>
               <span>Grupo: {m.gaName || "—"}</span>
               {m.familyName && <span>Família: {m.familyName}</span>}
             </>}
             badges={<>
-              <span className="badge badge-blue">{m.category}</span>
+              <span className="tag">{m.category}</span>
               {m.gender && <span className="badge badge-gray">{m.gender}</span>}
               {memberRoles(m).map((r) => <span key={r} className="badge badge-gray">{r}</span>)}
             </>}
@@ -1792,23 +1800,23 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
               {m.isGuest && <span className="badge badge-gray" style={{ fontSize: 9, marginLeft: 5, verticalAlign: "middle" }}>Visitante</span>}
               {missingHubGroup(m, churches) && <NoGroupTag />}
             </td>
-            <td className="ts-hide" style={{ color: "var(--muted)", fontSize: 12 }}>{m.badgeName}</td>
-            <td><span className="badge badge-gray">{m.gender}</span></td>
-            <td><span className="badge badge-blue">{m.category}</span></td>
+            <td className="ts-hide col-low" style={{ color: "var(--muted)", fontSize: 12 }}>{m.badgeName}</td>
+            <td className="col-tab"><span className="badge badge-gray">{m.gender}</span></td>
+            <td><span className="tag">{m.category}</span></td>
             <td style={{ fontSize: 12 }}>{m.church}</td>
             <td className={m.gaName ? undefined : "ts-hide"} style={{ fontSize: 12 }}>{m.gaName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.gaName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
-            <td className={m.familyName ? undefined : "ts-hide"} style={{ fontSize: 12 }}>{m.familyName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.familyName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
+            <td className={m.familyName ? "col-opt" : "ts-hide col-opt"} style={{ fontSize: 12 }}>{m.familyName ? <span className="badge badge-gray" style={{ fontSize: 10 }}>{m.familyName}</span> : <span style={{ color: "var(--muted)" }}>—</span>}</td>
             <td style={{ fontSize: 12 }}>
               {(() => {
                 const roles = m.roles && m.roles.length > 0 ? m.roles : (m.role ? [m.role] : []);
                 if (roles.length === 0) return <span style={{ color: "var(--muted)" }}>—</span>;
                 return <div style={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
-                  {roles.slice(0, 2).map((r) => <span key={r} className="badge badge-blue" style={{ fontSize: 10 }}>{r}</span>)}
+                  {roles.slice(0, 2).map((r) => <span key={r} className="tag">{r}</span>)}
                   {roles.length > 2 && <span className="badge badge-gray" style={{ fontSize: 10 }}>+{roles.length - 2}</span>}
                 </div>;
               })()}
             </td>
-            <td className="ts-hide" style={{ fontSize: 11, color: "var(--muted)", maxWidth: 160 }}>{m.notes ? m.notes.slice(0, 40) + (m.notes.length > 40 ? '…' : '') : '—'}</td>
+            <td className="ts-hide col-low" style={{ fontSize: 11, color: "var(--muted)", maxWidth: 160 }}>{m.notes ? m.notes.slice(0, 40) + (m.notes.length > 40 ? '…' : '') : '—'}</td>
             <td className="ts-actions-cell">
               <div style={{ display: "flex", gap: 6 }}>
                 <button className="btn btn-ghost btn-xs" onClick={() => editMember(m)} title="Editar" aria-label={`Editar ${m.name}`}><Pencil size={12} /></button>
@@ -2076,7 +2084,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   </div>
                 ) : !bulkChurchPick && !bulkFamPick && (
                   <button className="btn btn-ghost btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}
-                    onClick={() => setBulkGaPick(true)}>👥 Atribuir GA</button>
+                    onClick={() => setBulkGaPick(true)}><Users size={14} aria-hidden="true" /> Atribuir GA</button>
                 )}
                 {/* ── Bulk Church ── */}
                 {bulkChurchPick ? (
@@ -2097,7 +2105,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   </div>
                 ) : !bulkGaPick && !bulkFamPick && (
                   <button className="btn btn-ghost btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}
-                    onClick={() => setBulkChurchPick(true)}>⛪ Atribuir Igreja</button>
+                    onClick={() => setBulkChurchPick(true)}><Church size={14} aria-hidden="true" /> Atribuir Igreja</button>
                 )}
                 {/* ── Bulk Family ── */}
                 {bulkFamPick ? (
@@ -2139,7 +2147,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   </div>
                 ) : !bulkGaPick && !bulkChurchPick && (
                   <button className="btn btn-ghost btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}
-                    onClick={() => setBulkFamPick(true)}>👨‍👩‍👧 Atribuir Família</button>
+                    onClick={() => setBulkFamPick(true)}><Users size={14} aria-hidden="true" /> Atribuir Família</button>
                 )}
               </BulkBar>
             )}
@@ -2161,10 +2169,11 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
               }}><Download size={13} /> Exportar CSV ({list.length})</button>
               <ViewToggle mode={memberView} onChange={setMemberView} />
               {(members || []).length > 0 && (
-                <button className="btn btn-danger btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }}
-                  onClick={() => setDeleting({ ids: (members || []).map((m) => m.id).filter(Boolean), label: "" })}>
-                  <Trash2 size={13} /> Excluir TODOS ({(members || []).length})
-                </button>
+                <MoreMenu label={t.actMore} ariaLabel={t.actMoreLabel} items={[{
+                  key: "delete-all", danger: true, icon: <Trash2 size={14} />,
+                  label: t.dirDeleteAll.replace("{n}", (members || []).length),
+                  onClick: () => setDeleting({ ids: (members || []).map((m) => m.id).filter(Boolean), label: "" }),
+                }]} />
               )}
             </div>
             {memberView === "cards" ? (
@@ -2174,7 +2183,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   <section key={`cg-${g.familyId ?? "none"}`}>
                     {g.familyName && (
                       <h3 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 8px" }}>
-                        {groupBy === "family" ? "👪" : groupBy === "church" ? "⛪" : "👥"} {g.familyName}
+                        {groupBy === "church" ? <Church size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />} {g.familyName}
                         <span style={{ opacity: .65, fontWeight: 400, marginLeft: 6 }}>{g.members.length} membro{g.members.length !== 1 ? "s" : ""}</span>
                       </h3>
                     )}
@@ -2192,13 +2201,13 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                         <input type="checkbox" checked={allIds.length > 0 && allIds.every((id) => selected.includes(id))}
                           onChange={(e) => e.target.checked ? selAll(allIds) : clearSel()} />
                       </th>
-                      <MbTh k="name">Nome</MbTh><th>Crachá</th><th style={{ width: 55 }}>Gên.</th><MbTh k="category">Categoria</MbTh><MbTh k="church">Igreja</MbTh><MbTh k="gaName">GA</MbTh><MbTh k="familyName">Família</MbTh><th>Função</th><th>Notas</th><th style={{ width: 90 }}></th>
+                      <MbTh k="name" className="col-name">Nome</MbTh><th className="col-low">Crachá</th><th className="col-tab" style={{ width: 55 }}>Gên.</th><MbTh k="category">Categoria</MbTh><MbTh k="church">Igreja</MbTh><MbTh k="gaName">GA</MbTh><MbTh k="familyName" className="col-opt">Família</MbTh><th>Função</th><th className="col-low">Notas</th><th style={{ width: 90 }}></th>
                     </tr>
                   </thead>
                   <tbody>
                     {groups
                       ? groups.flatMap((g) => {
-                          const icon = groupBy === "family" ? "👪" : groupBy === "church" ? "⛪" : "👥";
+                          const icon = groupBy === "church" ? <Church size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />;
                           const visitors = g.members.filter((m) => m.isGuest).length;
                           return [
                             <tr key={`g-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Plus, Pencil, Trash2, Printer, DollarSign } from "lucide-react";
+import { DollarSign, Pencil, Plus, Printer, Sparkles, Trash2, Utensils } from "lucide-react";
 import { sb } from "@/lib/supabase";
 
 const UNIT_OPTS = ["bandeja", "fardo", "panela", "saco", "caixa", "garrafa", "pacote", "kg", "L", "un."];
@@ -141,14 +141,14 @@ export default function KitchenPlanningTab({ regs, event, events, notify, logAud
     const pastEvents = (events || []).filter((e) => e.id !== event?.id);
     return (
       <div className="card" style={{ padding: 28, textAlign: "center" }}>
-        <div style={{ fontSize: 32, marginBottom: 8 }}>🍽️</div>
+        <div style={{ marginBottom: 8, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><Utensils size={32} strokeWidth={1.5} /></div>
         <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 6 }}>Planejamento de Cozinha</h3>
         <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 20 }}>
           {active.length} participantes ativos — comece criando a lista de itens.
         </p>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
           <button className="btn btn-primary" disabled={seeding} onClick={seedDefaults}>
-            {seeding ? "Criando…" : "✨ Usar itens padrão"}
+            {seeding ? "Criando…" : <><Sparkles size={14} aria-hidden="true" /> Usar itens padrão</>}
           </button>
           {pastEvents.length > 0 && (
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -175,7 +175,7 @@ export default function KitchenPlanningTab({ regs, event, events, notify, logAud
     <div>
       {/* Sub-tab bar */}
       <div style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: "2px solid var(--border)", paddingBottom: 0 }}>
-        {[{ id: "plano", label: "Planejamento" }, { id: "compras", label: "🛒 Lista de Compras" }].map(({ id, label }) => (
+        {[{ id: "plano", label: "Planejamento" }, { id: "compras", label: "Lista de Compras" }].map(({ id, label }) => (
           <button key={id} onClick={() => setView(id)} style={{
             background: "none", border: "none", cursor: "pointer", padding: "6px 14px", fontSize: 13,
             fontWeight: view === id ? 700 : 400,

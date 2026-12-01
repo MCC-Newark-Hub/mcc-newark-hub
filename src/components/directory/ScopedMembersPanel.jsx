@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Handshake, Search, Tag, Trash2, Users } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { sb } from "@/lib/supabase";
 import Modal from "@/components/Modal";
@@ -59,15 +59,15 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
     <tr key={m.id}>
       <td>
         <div style={{ fontWeight: 600 }}>{m.name}{missingHubGroup(m, churches) && <NoGroupTag />}</div>
-        {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "var(--muted)" }}>🏷 {m.badgeName}</div>}
+        {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "var(--muted)" }}><Tag size={14} aria-hidden="true" /> {m.badgeName}</div>}
       </td>
       <td><RoleBadges member={m} /></td>
-      <td><span className="badge badge-blue">{m.category}</span></td>
+      <td><span className="tag">{m.category}</span></td>
       <td style={{ fontSize: 12 }}>{familyName(m) || <span style={{ color: "var(--muted)" }}>—</span>}</td>
       <td>
         <div style={{ display: "flex", gap: 4 }}>
           <button className="btn btn-ghost btn-sm" onClick={() => openEdit(m)}>{t.edit}</button>
-          {canDelete && <button className="btn btn-danger btn-sm" aria-label={t.dirDelete} onClick={() => requestDelete(m)}>🗑</button>}
+          {canDelete && <button className="btn btn-danger btn-sm" aria-label={t.dirDelete} onClick={() => requestDelete(m)}><Trash2 size={14} aria-hidden="true" /></button>}
         </div>
       </td>
     </tr>
@@ -87,9 +87,9 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
             <option value={GA_NONE}>{t.dirGaNone}</option>
           </select>
         )}
-        <button className={`btn btn-sm ${groupBy === "family" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "family"} onClick={() => setGroupBy((p) => (p === "family" ? "" : "family"))}>👪 {t.dirGroupByFamily}</button>
+        <button className={`btn btn-sm ${groupBy === "family" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "family"} onClick={() => setGroupBy((p) => (p === "family" ? "" : "family"))}><Users size={14} aria-hidden="true" /> {t.dirGroupByFamily}</button>
         {gaTools && (
-          <button className={`btn btn-sm ${groupBy === "ga" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "ga"} onClick={() => setGroupBy((p) => (p === "ga" ? "" : "ga"))}>🤝 {t.dirGroupByGa}</button>
+          <button className={`btn btn-sm ${groupBy === "ga" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "ga"} onClick={() => setGroupBy((p) => (p === "ga" ? "" : "ga"))}><Handshake size={14} aria-hidden="true" /> {t.dirGroupByGa}</button>
         )}
         <button className="btn btn-primary" onClick={openNew}>+ {t.dirNewMember}</button>
       </div>
@@ -110,7 +110,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
                 ? groupByGa(shown, gas, t.dirGaNone).flatMap((g) => [
                     <tr key={`gg-${g.gaId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                       <td colSpan={5} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                        🤝 {g.gaName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                        <Handshake size={14} aria-hidden="true" /> {g.gaName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                       </td>
                     </tr>,
                     ...g.members.map(row),
@@ -120,7 +120,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
                 : groupByFamily(shown, families).flatMap((g) => [
                     <tr key={`fg-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                       <td colSpan={5} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                        👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                        <Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                       </td>
                     </tr>,
                     ...g.members.map(row),
@@ -152,7 +152,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
       {confirmDelete && (
         <Modal onClose={() => !deleting && setConfirmDelete(null)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>{t.dirDeleteTitle}</h3>
             <p style={{ color: confirmDelete.regCount > 0 ? "#c0392b" : "var(--muted)", fontSize: 14, marginBottom: 20 }}>
               {confirmDelete.regCount > 0
@@ -164,7 +164,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
                 {confirmDelete.regCount > 0 ? t.close : t.cancel}
               </button>
               {confirmDelete.regCount === 0 && (
-                <button className="btn btn-danger" style={{ flex: 1 }} onClick={deleteNow} disabled={deleting}>
+                <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={deleteNow} disabled={deleting}>
                   {deleting ? t.dirDeleting : t.dirDelete}
                 </button>
               )}

@@ -1,5 +1,5 @@
 import { useState, Fragment, useRef } from "react";
-import { LayoutDashboard, ClipboardList, Clock, BarChart2, BookOpen, DollarSign, Network } from "lucide-react";
+import { BarChart2, BookOpen, Check, ClipboardList, Clock, DollarSign, LayoutDashboard, Network, Pause, TrendingUp } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { CATEGORIES, fmt, deadlineStatus, ORG_CHART_USER_IDS } from "@/constants";
 import { useTopbarContent } from "@/context/TopbarContext";
@@ -158,7 +158,7 @@ function PastorView(props) {
                 <CapBar event={event} activeCount={activeCount} wlCount={wlRegs.length} exCount={exRegs.length} onWaitlistClick={wlRegs.length > 0 ? () => navToRegs("waitlist") : undefined} />
                 {event?.registration_paused && (
                   <div style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#92400e", fontWeight: 600 }}>
-                    {event?.registration_pause_mode === "waitlist" ? "⏸ Inscrições pausadas — novas inscrições vão para a lista de espera e passam para a lista principal ao retomar, enquanto houver vagas." : "⏸ Inscrições pausadas — ninguém consegue se inscrever, nem na lista de espera."}
+                    <Pause size={14} aria-hidden="true" /> {event?.registration_pause_mode === "waitlist" ? "Inscrições pausadas — novas inscrições vão para a lista de espera e passam para a lista principal ao retomar, enquanto houver vagas." : "Inscrições pausadas — ninguém consegue se inscrever, nem na lista de espera."}
                   </div>
                 )}
                 <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
@@ -168,7 +168,7 @@ function PastorView(props) {
                   <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 10, padding: "14px 16px", marginBottom: 18, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                     <div style={{ flex: 1, minWidth: 200 }}>
                       <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 2 }}>
-                        📈 {lang === "en" ? "Increase Capacity" : "Aumentar Capacidade"}
+                        <TrendingUp size={14} aria-hidden="true" /> {lang === "en" ? "Increase Capacity" : "Aumentar Capacidade"}
                       </div>
                       <div style={{ fontSize: 12, color: "var(--muted)" }}>
                         {lang === "en" ? "Current" : "Atual"}: <strong>{event.capacity}</strong>
@@ -248,7 +248,7 @@ function PastorView(props) {
                           {subRows.map((sr) => (
                             <div key={x.c + ":" + sr.ch} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0 5px 22px", borderBottom: "1px solid var(--border)", background: "var(--bg2)" }}>
                               <span style={{ fontSize: 12, color: "var(--muted)" }}>{sr.ch}</span>
-                              <div style={{ display: "flex", gap: 6 }}>{showFinancials && <span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}✓</span>}<span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
+                              <div style={{ display: "flex", gap: 6 }}>{showFinancials && <span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}<Check size={12} aria-hidden="true" /></span>}<span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
                             </div>
                           ))}
                         </Fragment>
@@ -267,7 +267,7 @@ function PastorView(props) {
                               <span style={{ display: "inline-block", width: 14, color: "#9ca3af" }}>{isOpen ? "▾" : "▸"}</span>
                               {x.ch}
                             </span>
-                            <div style={{ display: "flex", gap: 5 }}>{showFinancials && <span className="badge badge-green">{x.paid}✓</span>}<span className="badge badge-blue">{x.total}</span></div>
+                            <div style={{ display: "flex", gap: 5 }}>{showFinancials && <span className="badge badge-green">{x.paid}<Check size={12} aria-hidden="true" /></span>}<span className="badge badge-blue">{x.total}</span></div>
                           </div>
                           {subRows.map((sr) => (
                             <div key={x.ch + ":" + sr.c} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0 5px 22px", borderBottom: "1px solid var(--border)", background: "var(--bg2)" }}>
@@ -294,12 +294,12 @@ function PastorView(props) {
                                 <span style={{ display: "inline-block", width: 14, color: "#9ca3af" }}>{isOpen ? "▾" : "▸"}</span>
                                 {x.key}
                               </span>
-                              <div style={{ display: "flex", gap: 5 }}>{showFinancials && <span className="badge badge-green">{x.paid}✓</span>}<span className="badge badge-blue">{x.total}</span></div>
+                              <div style={{ display: "flex", gap: 5 }}>{showFinancials && <span className="badge badge-green">{x.paid}<Check size={12} aria-hidden="true" /></span>}<span className="badge badge-blue">{x.total}</span></div>
                             </div>
                             {subRows.map((sr) => (
                               <div key={x.key + ":" + sr.ch} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0 5px 22px", borderBottom: "1px solid var(--border)", background: "var(--bg2)" }}>
                                 <span style={{ fontSize: 12, color: "var(--muted)" }}>{sr.ch}</span>
-                                <div style={{ display: "flex", gap: 6 }}>{showFinancials && <span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}✓</span>}<span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
+                                <div style={{ display: "flex", gap: 6 }}>{showFinancials && <span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}<Check size={12} aria-hidden="true" /></span>}<span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
                               </div>
                             ))}
                           </Fragment>

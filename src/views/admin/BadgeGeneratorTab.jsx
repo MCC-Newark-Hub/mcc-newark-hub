@@ -2,6 +2,7 @@ import { useState } from "react";
 import logoSrc from "@/assets/images/logo/icm-logo.png";
 import { useAppDataContext } from "@/context/AppDataContext";
 import { liveBadgeRegs } from "@/lib/badgeData";
+import { ChartColumn, Printer } from "lucide-react";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -268,7 +269,7 @@ export default function BadgeGeneratorTab({ regs, event, rosters, notify }) {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>Crachás</h2>
       </div>
       <p style={{ color: "#6b7280", fontSize: 13, marginBottom: 18 }}>
@@ -303,18 +304,18 @@ export default function BadgeGeneratorTab({ regs, event, rosters, notify }) {
         </div>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <span style={{ fontSize: 13, color: "var(--muted)" }}>{selected.length} selecionado(s) de {filtered.length} exibido(s)</span>
-        <div style={{ display: "flex", gap: 8 }}>
+      <div className="page-head" style={{ marginBottom: 10 }}>
+        <span style={{ fontSize: 13, color: "var(--muted)", flex: "1 1 auto" }}>{selected.length} selecionado(s) de {filtered.length} exibido(s)</span>
+        <div className="page-actions">
           <button className="btn btn-ghost btn-sm" onClick={exportCSV}>
-            📊 Exportar CSV{selected.length > 0 ? ` (${selected.length})` : ""}
+            <ChartColumn size={14} aria-hidden="true" /> Exportar CSV{selected.length > 0 ? ` (${selected.length})` : ""}
           </button>
           <button
             className="btn btn-primary btn-sm"
             disabled={selected.length === 0 || generating}
             onClick={generate}
           >
-            🖨️ {generating ? "Gerando…" : `Gerar Crachás (${selected.length})`}
+            <Printer size={14} aria-hidden="true" /> {generating ? "Gerando…" : `Gerar Crachás (${selected.length})`}
           </button>
         </div>
       </div>
@@ -341,7 +342,7 @@ export default function BadgeGeneratorTab({ regs, event, rosters, notify }) {
                 <tr key={r.id} style={{ background: selected.includes(r.id) ? "var(--sidebar-active-bg)" : "" }}>
                   <td><input type="checkbox" checked={selected.includes(r.id)} onChange={() => toggleOne(r.id)} /></td>
                   <td style={{ fontWeight: 500 }}>{r.memberName}</td>
-                  <td><span className="badge badge-blue">{r.category}</span></td>
+                  <td><span className="tag">{r.category}</span></td>
                   <td style={{ fontSize: 12 }}>{(() => { const t = (r.team && r.team !== "Participante" ? r.team : null); return t || <span style={{ color: "var(--muted)" }}>—</span>; })()}</td>
                   <td style={{ fontSize: 12 }}>{r.church}</td>
                 </tr>

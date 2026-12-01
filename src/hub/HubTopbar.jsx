@@ -26,7 +26,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
   const heading = title || sectionLabel;
 
   const iconBtnStyle = { background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex", alignItems: "center", color: "rgba(255,255,255,.8)" };
-  const ghostBtnStyle = { color: "rgba(255,255,255,.85)", borderColor: "rgba(255,255,255,.3)" };
+  const ghostBtnStyle = { background: "transparent", color: "rgba(255,255,255,.85)", borderColor: "rgba(255,255,255,.3)" };
 
   const langButtons = (
     <div style={{ display: "flex", gap: 4 }}>
@@ -108,7 +108,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <div style={{ flex: 1 }} />
 
       {/* Desktop: every control inline. Mobile: collapsed behind "•••" (CSS toggles which shows — no inline
-          display here, it would beat the media-query rule in index.css that hides this under 768px). */}
+          display here, it would beat the media-query rule in index.css that hides this under 1200px). */}
       <div className="topbar-desktop-controls">
         {helpButton}
         {langButtons}
@@ -129,7 +129,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <div className="topbar-desktop-controls">{logoutButton}</div>
 
       <div className="topbar-more" style={{ position: "relative" }}>
-        {/* display comes from the .topbar-more-btn CSS rule (none on desktop, flex under 768px) —
+        {/* display comes from the .topbar-more-btn CSS rule (none on desktop, flex under 1200px) —
             iconBtnStyle's own `display` is dropped here so it can't out-specificity that rule. */}
         <button className="topbar-more-btn" style={{ ...iconBtnStyle, display: undefined }} onClick={() => setMoreOpen((v) => !v)} title="Mais opções">
           <MoreHorizontal size={18} />

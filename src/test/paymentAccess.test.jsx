@@ -36,26 +36,26 @@ describe("who may mark paid", () => {
 const pending = { id: "r1", memberName: "Ana", paid: false, exempt: false, cancelled: false, waitlisted: false, presence: "unknown" };
 
 describe("Pago button and hint", () => {
-  it("hides ✓ Pago from someone not allowed, keeping Presente", () => {
+  it("hides Pago from someone not allowed, keeping Presente", () => {
     render(
       <PaymentAccessContext.Provider value={{ allowed: false, names: ["Nairon Pimentel", "Filipe Bicalho"] }}>
         <RegActions reg={pending} onPaid={vi.fn()} onPresence={vi.fn()} />
         <PaidOnlyHint />
       </PaymentAccessContext.Provider>
     );
-    expect(screen.queryByRole("button", { name: "✓ Pago" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pago" })).toBeNull();
     expect(screen.getByRole("button", { name: "Presente" })).toBeTruthy();
     expect(screen.getByText("Pagamentos são marcados só por Nairon Pimentel e Filipe Bicalho.")).toBeTruthy();
   });
 
-  it("shows ✓ Pago to someone allowed, with no hint", () => {
+  it("shows Pago to someone allowed, with no hint", () => {
     const { container } = render(
       <PaymentAccessContext.Provider value={{ allowed: true, names: [] }}>
         <RegActions reg={pending} onPaid={vi.fn()} />
         <PaidOnlyHint />
       </PaymentAccessContext.Provider>
     );
-    expect(screen.getByRole("button", { name: "✓ Pago" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pago" })).toBeTruthy();
     expect(container.textContent).not.toMatch(/Pagamentos são marcados/);
   });
 });
