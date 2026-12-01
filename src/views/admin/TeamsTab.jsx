@@ -207,14 +207,7 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 6,
-        }}
-      >
+      <div className="page-head" style={{ marginBottom: 6 }}>
         <h2
           style={{
             fontFamily: "'Lora',Georgia,serif",
@@ -225,7 +218,7 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
         >
           {t.teams}
         </h2>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="page-actions">
           <button className="btn btn-ghost btn-sm" onClick={openImport}>
             📋 Importar de evento anterior
           </button>

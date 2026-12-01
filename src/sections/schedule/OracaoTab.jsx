@@ -519,16 +519,18 @@ export default function OracaoTab({ lang }) {
                                   )}
                                 </div>
                                 <button
+                                  className="icon-btn"
                                   onClick={(e) => { e.stopPropagation(); setEditingRow(row); }}
                                   aria-label={fill(STRINGS[pt ? "pt" : "en"].prayerEditAria, { name: row.member_name })}
-                                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", padding: 0, lineHeight: 1, marginTop: 1 }}
+                                  style={{ color: "var(--muted)", lineHeight: 1 }}
                                 >
                                   <Pencil size={12} />
                                 </button>
                                 <button
+                                  className="icon-btn"
                                   onClick={(e) => { e.stopPropagation(); clearSlot(row); }}
                                   aria-label={pt ? "Remover" : "Remove"}
-                                  style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", padding: 0, lineHeight: 1, marginTop: 1 }}
+                                  style={{ color: "#dc2626", lineHeight: 1 }}
                                 >
                                   <X size={12} />
                                 </button>
