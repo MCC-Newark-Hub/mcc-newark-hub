@@ -164,7 +164,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
                 {confirmDelete.regCount > 0 ? t.close : t.cancel}
               </button>
               {confirmDelete.regCount === 0 && (
-                <button className="btn btn-danger" style={{ flex: 1 }} onClick={deleteNow} disabled={deleting}>
+                <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={deleteNow} disabled={deleting}>
                   {deleting ? t.dirDeleting : t.dirDelete}
                 </button>
               )}

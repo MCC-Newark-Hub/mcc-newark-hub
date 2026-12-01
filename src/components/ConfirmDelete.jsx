@@ -11,7 +11,7 @@ export default function ConfirmDelete({ label, count, onConfirm, onCancel }) {
         </p>
         <div style={{ display: "flex", gap: 10 }}>
           <button className="btn btn-ghost" style={{ flex: 1 }} onClick={onCancel}>Cancelar</button>
-          <button className="btn btn-danger" style={{ flex: 1 }} onClick={onConfirm}>Excluir</button>
+          <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={onConfirm}>Excluir</button>
         </div>
       </div>
     </div>

@@ -42,7 +42,7 @@ export default function UiSampler({ lang, setLang }) {
         <div className="page-head" style={{ marginBottom: 24 }}>
           <div>
             <h1 className="section-title">UI sampler</h1>
-            <p className="section-sub" style={{ marginBottom: 0 }}>Shared classes and components, as the app renders them today.</p>
+            <p className="section-sub" style={{ marginBottom: 0 }}>Shared classes and components, as the app renders them.</p>
           </div>
           <div className="page-actions">
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setLang(lang === "pt" ? "en" : "pt")}>
@@ -62,6 +62,10 @@ export default function UiSampler({ lang, setLang }) {
             <button type="button" className="btn btn-ok">{t.paid}</button>
             <button type="button" className="btn btn-warn">{t.pending}</button>
             <button type="button" className="btn btn-danger"><Trash2 size={16} aria-hidden="true" /> {t.cancel}</button>
+            <button type="button" className="btn btn-secondary">{t.edit}</button>
+            <button type="button" className="btn btn-tertiary">{t.cancel}</button>
+            <button type="button" className="btn btn-danger-solid">{t.cancel}</button>
+            <button type="button" className="btn btn-primary is-loading" disabled>{t.save}</button>
             <button type="button" className="btn btn-primary" disabled>{t.save}</button>
             <button type="button" className="btn btn-ghost" disabled>{t.cancel}</button>
           </div>

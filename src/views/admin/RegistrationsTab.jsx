@@ -581,7 +581,7 @@ export default function RegistrationsTab(props) {
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmDelete(null)}>Cancelar</button>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={async () => {
+              <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={async () => {
                 const ids = confirmDelete.bulk ? confirmDelete.ids : [confirmDelete.id];
                 // Separate real UUIDs from optimistic tmp-ids
                 const realIds = ids.filter((id) => id && !String(id).startsWith("tmp-"));
@@ -612,7 +612,7 @@ export default function RegistrationsTab(props) {
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmBulkCancel(false)}>Manter</button>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={() => {
+              <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={() => {
                 bulkSel.forEach((id) => {
                   updateReg(id, { cancelled: true, cancelReason: "nonpayment_manual" }, { status: "Cancelado", note: "Cancelado em lote — pagamento em atraso" }, { silent: true });
                 });

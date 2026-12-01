@@ -684,7 +684,7 @@ function ClerkView(props) {
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmBulkCancel(false)}>{t.keep}</button>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={() => {
+              <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={() => {
                 bulkSel.forEach((id) => {
                   updateReg(id, { cancelled: true, cancelReason: "nonpayment_manual" }, { status: "Cancelado", note: "Cancelado em lote — pagamento em atraso" }, { silent: true });
                 });
@@ -716,7 +716,7 @@ function ClerkView(props) {
                 {confirmDeleteMember.regCount > 0 ? "Fechar" : "Cancelar"}
               </button>
               {confirmDeleteMember.regCount === 0 && (
-                <button className="btn btn-danger" style={{ flex: 1 }} onClick={confirmDeleteMemberNow} disabled={deletingMember}>
+                <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={confirmDeleteMemberNow} disabled={deletingMember}>
                   {deletingMember ? "Removendo..." : "Excluir"}
                 </button>
               )}

@@ -43,7 +43,7 @@
   --tab-active-text:#ffffff;
   --modal-bg:#ffffff;
   --overlay:rgba(3,34,63,.55);
-  --r:10px;
+  --r-sm:6px; --r:10px; --r-lg:12px; --r-xl:16px; --r-pill:999px;
   /* Status tints (background + text pairs) */
   --ok-bg:#ecfdf5; --ok-fg:#065f46; --danger-bg:#fef2f2; --danger-fg:#991b1b;
   --warn-bg:#fffbeb; --warn-fg:#92400e; --neutral-bg:#f3f4f6; --neutral-fg:#4b5563;
@@ -114,27 +114,48 @@ html,body,#root{height:100%;}
 body{font-family:'Montserrat','Segoe UI',sans-serif;background:var(--bg);color:var(--text);transition:background .25s,color .25s;}
 
 /* ── BUTTONS ── */
-.btn{border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:transform var(--dur-press) var(--ease-out),background-color 180ms ease,box-shadow 180ms ease,border-color 180ms ease;font-family:'Montserrat',inherit;white-space:nowrap;letter-spacing:.01em;}
-.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(139,0,0,.25);}.btn-primary:hover{background:var(--primary-hover);transform:translateY(-1px);box-shadow:0 4px 12px rgba(139,0,0,.3);}
-.btn-accent{background:var(--accent);color:#fff;box-shadow:0 2px 8px rgba(180,25,38,.25);}.btn-accent:hover{background:var(--accent-hover);transform:translateY(-1px);}
-.btn-ok{background:var(--ok);color:#fff;}.btn-ok:hover{background:var(--ok-hover);}
-.btn-danger{background:var(--danger);color:#fff;}
-.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text);}.btn-ghost:hover{background:var(--bg2);border-color:var(--muted);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;min-height:40px;padding:0 16px;border:1px solid transparent;border-radius:var(--r);font:600 13px/1.2 'Montserrat',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform var(--dur-press) var(--ease-out),background-color var(--dur-fast) ease,border-color var(--dur-fast) ease,color var(--dur-fast) ease;}
+.btn svg{flex:none;}
+/* Three levels: primary (the one main action on a screen), secondary (bordered),
+   tertiary (text only: "Mais", "Cancelar", links). Danger is an outline; the solid red
+   (.btn-danger-solid) is only for the final "yes" inside a confirmation. */
+.btn-primary,.btn-accent{background:var(--primary);color:#fff;}
+.btn-secondary,.btn-ghost{background:var(--card);border-color:var(--input-border);color:var(--text);}
+.btn-tertiary{background:transparent;color:var(--text-secondary);}
+.btn-danger{background:transparent;border-color:currentColor;color:var(--danger-fg);}
+.btn-danger-solid{background:var(--danger);color:#fff;}
+.btn-ok{background:var(--ok);color:#fff;}
 .btn-warn{background:var(--warn);color:#fff;}
-.btn-sm{padding:5px 12px;font-size:12px;border-radius:6px;}.btn-xs{padding:3px 8px;font-size:11px;border-radius:5px;}
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover,.btn-accent:hover{background:var(--primary-hover);}
+  .btn-secondary:hover,.btn-ghost:hover{background:var(--bg2);border-color:var(--muted);}
+  .btn-tertiary:hover{background:var(--bg2);color:var(--text);}
+  .btn-danger:hover{background:var(--danger-bg);}
+  .btn-danger-solid:hover{background:var(--danger-fg);}
+  .btn-ok:hover{background:var(--ok-hover);}
+}
+.btn-sm{min-height:32px;padding:0 12px;font-size:12px;border-radius:var(--r-sm);gap:4px;}
+.btn-xs{min-height:28px;padding:0 8px;font-size:12px;border-radius:var(--r-sm);gap:4px;}
 /* Press feedback: every .btn variant, on click or tap — this rule must stay after the
    :hover rules above so it wins the specificity tie when a mouse press happens mid-hover. */
 .btn:active{transform:scale(.97);}
-.btn:disabled,.btn:disabled:hover,.btn:disabled:active{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--neutral-bg);border-color:transparent;color:var(--muted);cursor:not-allowed;transform:none;}
+/* Saving state: <button className="btn btn-primary is-loading" disabled> */
+.btn.is-loading{color:transparent !important;}
+.btn.is-loading::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);border-right-color:transparent;animation:btn-spin .7s linear infinite;}
+@keyframes btn-spin{to{transform:rotate(360deg);}}
 
 /* ── CARDS ── */
 .card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:20px;box-shadow:var(--shadow);transition:background .25s,border-color .25s;}
 
 /* ── FORMS ── */
-input,select,textarea{width:100%;padding:9px 12px;border:1.5px solid var(--input-border);border-radius:8px;font-size:14px;font-family:'Montserrat',inherit;outline:none;transition:border-color .15s,background .25s;background:var(--input-bg);color:var(--text);}
-input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,0,0,.1);}
+input,select,textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--input-border);border-radius:var(--r);font-size:14px;font-family:'Montserrat',system-ui,sans-serif;outline:none;transition:border-color .15s,background .25s;background:var(--input-bg);color:var(--text);}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(139,0,0,.15);}
+input[type=checkbox],input[type=radio]{min-height:0;accent-color:var(--primary);}
+textarea{min-height:72px;}
 select option{background:var(--input-bg);color:var(--text);}
-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:5px;}
+label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;}
 
 /* ── BADGES ── */
 .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.02em;}
@@ -152,7 +173,7 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 
 /* ── TABLES ── */
 .table{width:100%;border-collapse:collapse;font-size:13px;}
-.table th{text-align:left;padding:10px 14px;background:var(--table-header-bg);border-bottom:2px solid var(--border);font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+.table th{text-align:left;padding:10px 14px;background:var(--table-header-bg);border-bottom:2px solid var(--border);font-size:12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em;}
 .table td{padding:10px 14px;border-bottom:1px solid var(--border-light);color:var(--text);vertical-align:middle;transition:background .15s;}
 .table tr:hover td{background:var(--table-hover-bg);}
 
@@ -173,7 +194,7 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 .stat-card{background:var(--card);border-radius:var(--r);padding:18px 20px;border:1px solid var(--border);box-shadow:var(--shadow);transition:background .25s;}
 
 /* ── TABS ── */
-.tab{padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:background-color 150ms ease,color 150ms ease,box-shadow 150ms ease;white-space:nowrap;letter-spacing:.02em;}
+.tab{padding:7px 14px;border-radius:6px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:background-color 150ms ease,color 150ms ease,box-shadow 150ms ease;white-space:nowrap;letter-spacing:.02em;}
 .tab.active{background:var(--tab-active-bg);color:var(--tab-active-text);box-shadow:var(--shadow);}
 
 /* ── LAYOUT ── */
@@ -307,8 +328,8 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 @media(max-width:480px){
   .fr3{grid-template-columns:1fr 1fr;}
   .stat-grid-3{grid-template-columns:repeat(2,1fr);}
-  .btn{padding:8px 14px;font-size:13px;}
-  .btn-sm{padding:6px 10px;font-size:12px;}
+  .btn{padding:0 14px;}
+  .btn-sm{padding:0 10px;}
 }
 
 /* ── PHONES: no zoom-on-focus, nothing too small to tap ──
@@ -329,15 +350,15 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 }
 @media(pointer:coarse){
   .btn{min-height:44px;}
-  .btn-sm{min-height:40px;min-width:40px;}
-  .btn-xs{min-height:40px;min-width:40px;}
-  .btn-sm,.btn-xs{display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+  /* Small buttons keep their look but get a 44px tap area */
+  .btn-sm,.btn-xs{min-height:40px;min-width:44px;}
+  .btn-sm::before,.btn-xs::before{content:"";position:absolute;inset:-2px 0;}
   .topbar > button,.topbar-more-btn{min-width:44px;min-height:44px;justify-content:center;}
   .lang-btn{min-height:40px;min-width:44px;}
 }
 
 /* Text-only button (a link that does something): no chrome, but a 44px-tall hit area. */
-.link-btn{background:none;border:none;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:13px;cursor:pointer;text-align:left;}
+.link-btn{background:none;border:none;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:4px;font:inherit;color:inherit;font-size:13px;cursor:pointer;text-align:left;}
 .link-btn:active{opacity:.7;}
 
 /* ── PICK LIST: search results you tap to choose (name on top, details below) ── */
@@ -572,6 +593,7 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
    Removes spatial movement, keeps the opacity changes that carry meaning. */
 @media (prefers-reduced-motion: reduce){
   .btn:active,.icon-btn:active,.bn-item:active,.bn-sheet-item:active{transform:none;}
+  .btn.is-loading::after{animation-duration:1.5s;}
   .modal{transition:opacity 150ms ease;@starting-style{transform:none;}}
   .toast,.toast.toast-leaving{transform:none;transition:opacity 150ms ease;}
 }

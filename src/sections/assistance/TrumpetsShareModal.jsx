@@ -66,7 +66,7 @@ export default function TrumpetsShareModal({ tt, year, ga, onClose }) {
                   <div role="alert" style={{ fontSize: 13, fontWeight: 600, color: "var(--danger)" }}>{confirm === "renew" ? tt.shareRenewConfirm : tt.shareRevokeConfirm}</div>
                   <div className="tfs-actions">
                     <button type="button" className="btn btn-ghost" onClick={() => setConfirm(null)} disabled={busy}>{tt.cancel}</button>
-                    <button type="button" className="btn btn-danger" onClick={confirm === "renew" ? create : revoke} disabled={busy}>{confirm === "renew" ? tt.shareRenew : tt.shareRevoke}</button>
+                    <button type="button" className="btn btn-danger-solid" onClick={confirm === "renew" ? create : revoke} disabled={busy}>{confirm === "renew" ? tt.shareRenew : tt.shareRevoke}</button>
                   </div>
                 </>
               ) : (

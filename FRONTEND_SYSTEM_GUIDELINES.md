@@ -54,7 +54,7 @@ color, for example a gradient.
 | Status | `--ok`, `--warn`, `--danger` | `#2d6a4f` / `#b45309` / `#c0392b` | adjusted | Money, capacity, errors |
 | Chrome | `--topbar-bg`, `--sidebar-*`, `--tab-active-*` | navy / white | navy | Shell only |
 | Elevation | `--shadow`, `--shadow-md`, `--shadow-lg` | navy-tinted | black | Card, popover, modal |
-| Radius | `--r` (10px) | | | Cards and panels |
+| Radius | `--r-sm` 6 · `--r` 10 · `--r-lg` 12 · `--r-xl` 16 · `--r-pill` | | | Tags and small buttons · buttons and inputs · cards · modals · status pills |
 
 **Contrast rules (measured):**
 
@@ -328,7 +328,7 @@ and `/portaria`:
 |---|---|---|
 | Panel / grouped content | `.card` | `const card = { background:…, borderRadius:12, … }` (as in `DoorTab.jsx`) |
 | Tabular data | `.table` inside `overflow-x:auto` | Inline `th`/`td` style objects |
-| Actions | `.btn` + `.btn-primary`/`-ghost`/`-ok`/`-accent`, sizes `-sm`/`-xs` | `<button style={{…}}>` |
+| Actions | `.btn` + a level: `.btn-primary` (the one main action on a screen), `.btn-secondary` (bordered; `-ghost` is the same), `.btn-tertiary` (text only: "Mais", "Cancelar"). `.btn-danger` is an outline; `.btn-danger-solid` only for the final "yes" in a confirmation. `.btn-ok`/`-warn` only when the color is the meaning (mark paid). Sizes `-sm` (32px) / `-xs` (28px), both with a 44px tap area on touch. `.is-loading` + `disabled` while saving. Lucide icon first, then the label | `<button style={{…}}>`, emoji in buttons, a red solid button next to ordinary actions |
 | Status pill | `.badge` + status tint tokens | Hand-coded `#ecfdf5`/`#065f46` |
 | Feedback | `notify()` toast (via `useAppDataContext().notify`) | Sticky local banners for transient messages |
 | Dialog | `.modal-bg` > `.modal` | Custom fixed overlays |

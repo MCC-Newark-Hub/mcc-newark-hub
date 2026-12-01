@@ -227,7 +227,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
             Esta ação não pode ser desfeita facilmente. Confirma?
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button className="btn btn-danger" onClick={async () => { setConfirmClose(false); await closeRegistrations(); }}>
+            <button className="btn btn-danger-solid" onClick={async () => { setConfirmClose(false); await closeRegistrations(); }}>
               Sim, Encerrar Inscrições
             </button>
             <button className="btn btn-ghost" onClick={() => setConfirmClose(false)}>Cancelar</button>
@@ -1194,7 +1194,7 @@ export function AdminUsers({ dbUsers, setDbUsers, churches, dbTeams, gas, notify
             </ul>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmBulk(null)} disabled={bulkBusy}>Cancelar</button>
-              <button className={`btn ${confirmBulk === "delete" ? "btn-danger" : "btn-primary"}`} style={{ flex: 1 }} disabled={bulkBusy}
+              <button className={`btn ${confirmBulk === "delete" ? "btn-danger-solid" : "btn-primary"}`} style={{ flex: 1 }} disabled={bulkBusy}
                 onClick={confirmBulk === "delete" ? bulkDelete : bulkResetPins}>
                 {bulkBusy ? "Aguarde…" : confirmBulk === "delete" ? "Excluir" : "Gerar PINs"}
               </button>

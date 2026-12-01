@@ -13,6 +13,20 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **New look for buttons, fields and labels** (visual refresh, step 2):
+  - **Buttons and form fields now really use Montserrat.** Before, they declared `font-family:'Montserrat',inherit`. That value is invalid, so browsers dropped it and showed Arial.
+  - **Buttons come in three levels:**
+    - primary: solid wine, without the red glow and the hover "jump";
+    - secondary: bordered, on the card color (`-ghost` is the same);
+    - tertiary: text only.
+  - **Delete buttons:** "Delete" style buttons are now a red outline. The solid red stays only on the final "yes" inside a confirmation (`.btn-danger-solid`: delete member, registration or event, close registrations, revoke a share link…).
+  - **Disabled buttons** are neutral grey instead of a washed-out pink.
+  - **New saving state:** `.is-loading` shows a spinner.
+  - **Sizes:** 40px default, 32px small, 28px extra small. On touch screens they keep a 44px tap area.
+  - **Fields:** 40px tall, thinner border and a clearer focus ring.
+  - **Labels:** 13px in normal case and the darker secondary text color, instead of 11px uppercase grey that failed contrast on the cream background. Table headers go from 10px to 12px.
+  - **New radius scale:** `--r-sm`, `--r-lg`, `--r-xl` and `--r-pill`.
+  - The topbar's "Ver como", "Trocar Função" and "Sair" stay transparent on the navy bar. `.tab` and `.link-btn` inherit the app font and text color, so the link no longer turns black in dark mode.
 - UI foundation for the revamp (no visible change). `FRONTEND_SYSTEM_GUIDELINES.md` is now in the repo, so every checkout and worktree has it. `src/index.css` gets the remaining design tokens: warn and neutral status tints (light and dark), the spacing scale (`--space-*`), the type scale (`--text-*`) and the motion curves and durations (`--ease-*`, `--dur-*`). Buttons, modals and toasts use the `--ease-out` curve. A `prefers-reduced-motion` block removes the press and slide motion for people who ask their phone for less motion. New test `src/test/hexRatchet.test.js` counts raw hex colors in JSX (1,402 today) and fails if the count grows, so dark-mode debt can only shrink.
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 

@@ -249,7 +249,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
               </button>
               {!confirmDelete.checking && confirmDelete.regCount === 0 && (
                 <button
-                  className="btn btn-danger"
+                  className="btn btn-danger-solid"
                   style={{ flex: 1 }}
                   onClick={confirmDeleteEvent}
                   disabled={deleting}
@@ -284,7 +284,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                       autoFocus
                     />
                     <button
-                      className="btn btn-danger"
+                      className="btn btn-danger-solid"
                       style={{ width: "100%" }}
                       disabled={deleting || forceConfirmText !== confirmDelete.name}
                       onClick={forceDeleteEvent}

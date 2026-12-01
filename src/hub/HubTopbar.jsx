@@ -24,7 +24,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
   const heading = title || sectionLabel;
 
   const iconBtnStyle = { background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex", alignItems: "center", color: "rgba(255,255,255,.8)" };
-  const ghostBtnStyle = { color: "rgba(255,255,255,.85)", borderColor: "rgba(255,255,255,.3)" };
+  const ghostBtnStyle = { background: "transparent", color: "rgba(255,255,255,.85)", borderColor: "rgba(255,255,255,.3)" };
 
   const langButtons = (
     <div style={{ display: "flex", gap: 4 }}>
