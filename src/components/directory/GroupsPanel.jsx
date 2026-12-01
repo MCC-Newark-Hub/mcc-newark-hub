@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Plus, Pencil, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { mapGA } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import BulkBar from "@/components/BulkBar";
+import { useT } from "@/i18n/strings";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -17,6 +18,7 @@ function sortData(data, sk, sd) {
 }
 
 export default function GroupsPanel({ members, setMembers, gas, setGas, churches, notify, logAudit, defaultChurch, lockChurch }) {
+  const t = useT();
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState(null);
   const [formData, setFormData] = useState({});
@@ -84,7 +86,7 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
   return (
     <div>
       <div className="sb" style={{ marginBottom: 14, maxWidth: 340 }}>
-        <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+        <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
         {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
       </div>
@@ -178,7 +180,7 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
                       if (error) { notify("Erro: " + error.message); return; }
                       setMembers((prev) => prev.map((x) => x.id === m.id ? { ...x, gaId: null } : x));
                       logAudit?.("member_ga_removed", "member", m.id, m.name, { ga: managingGA.name });
-                    }}>✕</button>
+                    }} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
                   </div>
                 ))}
               </div>

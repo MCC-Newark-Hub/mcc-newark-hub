@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Plus, Trash2, ArrowUp, ArrowDown, Link } from "lucide-react";
+import { ArrowDown, ArrowUp, Link, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { sb } from "@/lib/supabase";
 
 const SERVICE_LABELS = ["Único", "Manhã", "Tarde", "Noite"];
@@ -292,7 +292,7 @@ export default function SetlistTab({ lang }) {
                       <span>{t}</span>
                       <span style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                         {count > 0 && <span style={{ fontSize: 11, background: "#e0e7ff", color: "#3730a3", borderRadius: 99, padding: "1px 7px", fontWeight: 700 }}>{count}×</span>}
-                        {recent && <span style={{ fontSize: 11, background: "#fef3c7", color: "#92400e", borderRadius: 99, padding: "1px 7px", fontWeight: 700 }}>⚠ 7d</span>}
+                        {recent && <span style={{ fontSize: 11, background: "#fef3c7", color: "#92400e", borderRadius: 99, padding: "1px 7px", fontWeight: 700 }}><TriangleAlert size={14} aria-hidden="true" /> 7d</span>}
                       </span>
                     </div>
                   );
@@ -337,7 +337,7 @@ export default function SetlistTab({ lang }) {
                 <span style={{ fontSize: 14, fontWeight: 600, color: "var(--text)" }}>{e.song_number}</span>
                 <span style={{ fontSize: 14, color: "var(--text)", display: "flex", alignItems: "center", gap: 6 }}>
                   {e.song_title}
-                  {recent && <span style={{ fontSize: 10, background: "#fef3c7", color: "#92400e", borderRadius: 99, padding: "1px 6px", fontWeight: 700 }}>⚠ 7d</span>}
+                  {recent && <span style={{ fontSize: 10, background: "#fef3c7", color: "#92400e", borderRadius: 99, padding: "1px 6px", fontWeight: 700 }}><TriangleAlert size={14} aria-hidden="true" /> 7d</span>}
                 </span>
                 <span style={{ display: "flex", gap: 2 }}>
                   <button onClick={() => moveEntry(idx, -1)} disabled={idx === 0}

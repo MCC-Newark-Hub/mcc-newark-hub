@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Plus, Pencil, Trash2, Printer, DollarSign } from "lucide-react";
+import { DollarSign, Pencil, Plus, Printer, Trash2, Utensils } from "lucide-react";
 import { sb } from "@/lib/supabase";
 
 const UNIT_OPTS = ["bandeja", "fardo", "panela", "saco", "caixa", "garrafa", "pacote", "kg", "L", "un."];
@@ -141,7 +141,7 @@ export default function KitchenPlanningTab({ regs, event, events, notify, logAud
     const pastEvents = (events || []).filter((e) => e.id !== event?.id);
     return (
       <div className="card" style={{ padding: 28, textAlign: "center" }}>
-        <div style={{ fontSize: 32, marginBottom: 8 }}>🍽️</div>
+        <div style={{ marginBottom: 8, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><Utensils size={32} strokeWidth={1.5} /></div>
         <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 6 }}>Planejamento de Cozinha</h3>
         <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 20 }}>
           {active.length} participantes ativos — comece criando a lista de itens.

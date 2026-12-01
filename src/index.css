@@ -631,3 +631,6 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 }
 @media (min-width:641px){.hub-tile-chevron{display:none;}}
 @media (prefers-reduced-motion: reduce){.hub-tile:active:not(:disabled){transform:none;}}
+
+/* Lucide icons sit on the text baseline when used inline (outside a flex container) */
+svg.lucide{vertical-align:-0.125em;flex:none;}

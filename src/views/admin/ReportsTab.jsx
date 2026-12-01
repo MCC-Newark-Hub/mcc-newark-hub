@@ -3,6 +3,7 @@ import { useT } from "@/i18n/strings";
 import { fmt, ROLE_BADGE, CATEGORIES, deadlineStatus } from "@/constants";
 import { buildTeamReport } from "@/lib/teamReport";
 import { staffGetContacts } from "@/lib/contactApi";
+import { Accessibility, Tag, Zap } from "lucide-react";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const byName = (a, b) => norm(a.memberName).localeCompare(norm(b.memberName));
@@ -856,7 +857,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <th>{t.churchH}</th>
                   <th>{t.teamH}</th>
                   {showFinancials && <th>{t.statusH}</th>}
-                  <th>🏷</th>
+                  <th><Tag size={14} aria-hidden="true" /></th>
                   <th>{t.presH}</th>
                 </tr>
               </thead>
@@ -868,8 +869,8 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <td style={{ fontWeight: 600 }}>
                       {r.memberName}
                       {r.excedente && (
-                        <span className="exc" style={{ marginLeft: 6 }}>
-                          ⚡
+                        <span className="badge badge-warn" style={{ marginLeft: 6 }} title={t.excedente} aria-label={t.excedente}>
+                          <Zap size={12} aria-hidden="true" />
                         </span>
                       )}
                     </td>
@@ -1289,7 +1290,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                               <td style={{ color: "#9ca3af", fontSize: 12 }}>{i + 1}</td>
                               <td style={{ fontWeight: 600 }}>
                                 {r.memberName}
-                                {r.acessibilidade && <span style={{ marginLeft: 5, fontSize: 12, color: "#0891b2" }}>♾</span>}
+                                {r.acessibilidade && <span style={{ marginLeft: 5, color: "#0891b2" }} aria-hidden="true"><Accessibility size={12} /></span>}
                               </td>
                               {ciaCols.church && <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurch(r)}</td>}
                               {ciaCols.status && (

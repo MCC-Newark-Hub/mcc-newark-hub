@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Pencil, Trash2, ChevronUp, X } from "lucide-react";
+import { ChevronUp, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { mapFamily } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
@@ -145,7 +145,7 @@ export default function FamiliesPanel({ members, families, setFamilies, gas, sho
     <div>
       <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <div className="sb" style={{ maxWidth: 280 }}>
-          <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+          <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
           {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
         </div>

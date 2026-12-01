@@ -8,6 +8,7 @@ import { fetchEventTeams, importTeamsFromEvent } from "@/lib/rosterImport";
 import { cleanPrefix } from "@/lib/regNumber";
 import { nextEventId } from "@/lib/eventId";
 import { eventRequiresContact } from "@/lib/contact";
+import { Trash2 } from "lucide-react";
 
 export default function EventsTab({ events, setEvents, event, setEvent, lang, notify, rosters, setRosters, logAudit }) {
   const t = useT();
@@ -220,7 +221,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
       {confirmDelete && (
         <Modal onClose={() => !deleting && setConfirmDelete(null)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>
               Confirmar exclusão
             </h3>

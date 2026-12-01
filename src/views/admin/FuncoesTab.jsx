@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { BookOpen, Church, List, Pencil, Search, X } from "lucide-react";
 import { musicPicks } from "@/lib/musicianFields";
 import { FUNC_GROUPS, saveMemberPicks, saveMemberRoles } from "@/lib/memberRoles";
+import { useT } from "@/i18n/strings";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 export default function FuncoesTab({ members, setMembers, gas, notify, logAudit, churchLock, filterMemberIds }) {
+  const t = useT();
   const [activeGroup, setActiveGroup] = useState("louvor");
   const [groupByChurch, setGroupByChurch] = useState(false);
   const [groupByClass, setGroupByClass] = useState(false);
@@ -142,7 +144,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             {m.church}{subRoles.length > 0 && <span style={{ marginLeft: 5 }}>· {subRoles.join(", ")}</span>}
           </div>
         </div>
-        {!group?.gaLeaders && <span style={{ fontSize: 11, color: "#9ca3af" }}>✏</span>}
+        {!group?.gaLeaders && <span style={{ color: "#9ca3af" }} aria-hidden="true"><Pencil size={11} /></span>}
       </div>
     );
   };
@@ -172,7 +174,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
       {/* Toolbar */}
       <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <div className="sb" style={{ maxWidth: 280 }}>
-          <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+          <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
           {search && (
             <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}>
@@ -204,7 +206,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
           {filtered.length} {filtered.length === 1 ? "membro" : "membros"}
         </span>
         <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: 6, overflow: "hidden" }}>
-          <button onClick={() => setViewMode("list")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "list" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "list" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer" }} title="Lista">☰</button>
+          <button onClick={() => setViewMode("list")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "list" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "list" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer" }} title="Lista"><List size={14} aria-hidden="true" /></button>
           <button onClick={() => setViewMode("card")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "card" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "card" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer", borderLeft: "1px solid var(--border)" }} title="Cards">▦</button>
         </div>
         {!group?.gaLeaders && (
@@ -249,7 +251,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
           <div className="modal" style={{ maxWidth: 480 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, margin: 0 }}>Funções — {roleEditing.name}</h3>
-              <button className="btn btn-ghost btn-sm" onClick={() => setRoleEditing(null)}>✕</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setRoleEditing(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
             </div>
             <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 14 }}>{roleEditing.church}</p>
             {group?.roleGroups ? (
@@ -338,7 +340,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             churchGroups.map((cg) => (
               <div key={cg.church}>
                 <div style={{ padding: "7px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 12 }}>⛪ {cg.church}</span>
+                  <span style={{ fontWeight: 700, fontSize: 12 }}><Church size={14} aria-hidden="true" /> {cg.church}</span>
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>{cg.members.length}</span>
                 </div>
                 {classGroups.map(({ role, label }) => {
@@ -359,7 +361,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             churchGroups.map((cg) => (
               <div key={cg.church}>
                 <div style={{ padding: "7px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 12 }}>⛪ {cg.church}</span>
+                  <span style={{ fontWeight: 700, fontSize: 12 }}><Church size={14} aria-hidden="true" /> {cg.church}</span>
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>{cg.members.length}</span>
                 </div>
                 {cg.members.map(renderRow)}
@@ -369,7 +371,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             classGroups.map(({ role, label, members: mems }) => (
               <div key={role}>
                 <div style={{ padding: "7px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 12 }}>📚 {label}</span>
+                  <span style={{ fontWeight: 700, fontSize: 12 }}><BookOpen size={14} aria-hidden="true" /> {label}</span>
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>{mems.length}</span>
                 </div>
                 {mems.map(renderRow)}

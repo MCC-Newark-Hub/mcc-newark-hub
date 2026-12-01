@@ -1,8 +1,9 @@
+import { Trash2 } from "lucide-react";
 export default function ConfirmDelete({ label, count, onConfirm, onCancel }) {
   return (
     <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && onCancel()}>
       <div className="modal" style={{ maxWidth: 360, textAlign: "center" }}>
-        <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+        <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
         <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>Confirmar exclusão</h3>
         <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>
           {count > 1

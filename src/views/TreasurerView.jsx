@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { usePaymentAccess } from "@/context/PaymentAccessContext";
-import { TrendingUp, ClipboardList, Receipt, PlusCircle, Plus, Pencil, Trash2, ExternalLink, X } from "lucide-react";
+import { Check, ClipboardList, ExternalLink, Pencil, Plus, PlusCircle, Receipt, Search, Trash2, TrendingUp, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { fmt } from "@/constants";
 import { useT } from "@/i18n/strings";
@@ -115,7 +115,7 @@ function RegsTab({ eventRegs, updateReg, notify, readOnly }) {
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, marginBottom: 14 }}>Inscrições</h2>
       <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <div className="sb" style={{ maxWidth: 240 }}>
-          <span className="si-icon">🔍</span>
+          <span className="si-icon"><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nome…" />
           {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
         </div>
@@ -154,7 +154,7 @@ function RegsTab({ eventRegs, updateReg, notify, readOnly }) {
                   <td><span className={`badge ${badgeCls}`}>{status}</span></td>
                   <td>
                     {isPending && !readOnly && payment.allowed && (
-                      <button className="btn btn-ok btn-sm" onClick={() => markPaid(r)}>✓ Marcar Pago</button>
+                      <button className="btn btn-ok btn-sm" onClick={() => markPaid(r)}><Check size={14} aria-hidden="true" /> Marcar Pago</button>
                     )}
                   </td>
                 </tr>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardList, Lock, Search, HelpCircle } from "lucide-react";
+import { ClipboardList, HelpCircle, Lock, PartyPopper, Search } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import ICMLogo from "@/components/ICMLogo";
 import PinLogin from "@/components/PinLogin";
@@ -107,7 +107,7 @@ function LoginScreen({ login, lang, setLang, event, activeCount, waitlistedCount
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {isEventPast ? (
               <div style={{ background: "rgba(255,255,255,.12)", border: "1.5px solid rgba(255,255,255,.25)", borderRadius: 14, padding: "22px 20px", textAlign: "center", marginBottom: 4 }}>
-                <div style={{ fontSize: 38, marginBottom: 10 }}>🎉</div>
+                <div style={{ marginBottom: 10, color: "var(--ok)", lineHeight: 0 }} aria-hidden="true"><PartyPopper size={38} strokeWidth={1.5} /></div>
                 <div style={{ color: "#fff", fontFamily: "'Lora',Georgia,serif", fontSize: 19, fontWeight: 700, marginBottom: 8 }}>
                   {lang === "en" ? "Event concluded!" : "Evento realizado!"}
                 </div>

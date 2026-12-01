@@ -22,12 +22,12 @@ export default function CapBar({ event, activeCount, wlCount, exCount, onWaitlis
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {exCount > 0 && (
             <span className="exc">
-              ⚡{exCount} {t.exceeding}
+              {exCount} {t.exceeding}
             </span>
           )}
           {wlCount > 0 && (
             <span className="wl" onClick={onWaitlistClick} style={{ cursor: onWaitlistClick ? "pointer" : "default" }}>
-              ⏳{wlCount} {t.waiting}
+              {wlCount} {t.waiting}
             </span>
           )}
           <span style={{ fontSize: 14, fontWeight: 700, color }}>

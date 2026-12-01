@@ -1,5 +1,5 @@
 import { useState, useRef, Fragment } from "react";
-import { LayoutDashboard, ClipboardList, Users, Clock, BarChart2, Calendar, Check, Plus, FolderOpen, Pencil, Trash2, KeyRound, Copy, ChevronDown, ChevronUp, X, IdCard, UtensilsCrossed, Download, DollarSign } from "lucide-react";
+import { BarChart2, Calendar, Check, ChevronDown, ChevronUp, Church, ClipboardList, Clock, Copy, CreditCard, DollarSign, Download, FolderOpen, IdCard, KeyRound, LayoutDashboard, Lock, Pencil, Plus, Search, Trash2, Users, UtensilsCrossed, X } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { CATEGORIES, TEAMS, ROLE_BADGE, ROLE_GROUPS, fmt, classifyVoice, normalizeNote, isValidNote } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -218,7 +218,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
       )}
       {confirmClose && (
         <div style={{ background: "#fef2f2", border: "2px solid #dc2626", borderRadius: 10, padding: "16px", marginBottom: 14 }}>
-          <div style={{ fontWeight: 700, fontSize: 15, color: "#dc2626", marginBottom: 8 }}>🔒 Confirmar Encerramento de Inscrições</div>
+          <div style={{ fontWeight: 700, fontSize: 15, color: "#dc2626", marginBottom: 8 }}><Lock size={14} aria-hidden="true" /> Confirmar Encerramento de Inscrições</div>
           <div style={{ fontSize: 13, color: "#374151", marginBottom: 12 }}>
             Esta ação irá:<br />
             • Mover <strong>todos os pendentes</strong> para a lista de espera<br />
@@ -755,7 +755,7 @@ function SessionTtlCard({ settings, updateSessionTtlHours }) {
   const [savingTtl, setSavingTtl] = useState(false);
   return (
     <div className="card" style={{ padding: "14px 16px", marginBottom: 18, maxWidth: 420 }}>
-      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>🔒 Duração da Sessão</div>
+      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}><Lock size={14} aria-hidden="true" /> Duração da Sessão</div>
       <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>
         Depois de fazer login com o PIN, por quanto tempo o usuário continua conectado sem precisar digitar o PIN de novo (ex: se deixar o dispositivo aberto).
       </p>
@@ -795,7 +795,7 @@ function PaymentMarkersCard({ dbUsers, settings, updatePaymentMarkerIds }) {
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <div className="card" style={{ padding: "14px 16px", marginBottom: 18, maxWidth: 420 }}>
-      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}>💳 Quem pode marcar como pago</div>
+      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 4 }}><CreditCard size={14} aria-hidden="true" /> Quem pode marcar como pago</div>
       <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 10 }}>
         Só essas pessoas marcam (ou desmarcam) uma inscrição como paga. Sem ninguém marcado, todos que já podiam continuam podendo.
       </p>
@@ -1457,7 +1457,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
 
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
       <div className="sb" style={{ maxWidth: 340 }}>
-        <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+        <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
         {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
       </div>
@@ -1506,7 +1506,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
             </>
           )}
           {(filterChurch || filterGa || filterType || filterGender) && (
-            <button className="btn btn-ghost btn-sm" onClick={() => { setFilterChurch(""); setFilterGa(""); setFilterType(""); setFilterGender(""); }}>✕ Limpar</button>
+            <button className="btn btn-ghost btn-sm" onClick={() => { setFilterChurch(""); setFilterGa(""); setFilterType(""); setFilterGender(""); }}><X size={14} aria-hidden="true" /> Limpar</button>
           )}
         </>
       )}
@@ -2076,7 +2076,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   </div>
                 ) : !bulkChurchPick && !bulkFamPick && (
                   <button className="btn btn-ghost btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}
-                    onClick={() => setBulkGaPick(true)}>👥 Atribuir GA</button>
+                    onClick={() => setBulkGaPick(true)}><Users size={14} aria-hidden="true" /> Atribuir GA</button>
                 )}
                 {/* ── Bulk Church ── */}
                 {bulkChurchPick ? (
@@ -2097,7 +2097,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   </div>
                 ) : !bulkGaPick && !bulkFamPick && (
                   <button className="btn btn-ghost btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}
-                    onClick={() => setBulkChurchPick(true)}>⛪ Atribuir Igreja</button>
+                    onClick={() => setBulkChurchPick(true)}><Church size={14} aria-hidden="true" /> Atribuir Igreja</button>
                 )}
                 {/* ── Bulk Family ── */}
                 {bulkFamPick ? (
@@ -2139,7 +2139,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   </div>
                 ) : !bulkGaPick && !bulkChurchPick && (
                   <button className="btn btn-ghost btn-sm" style={{ display: "flex", alignItems: "center", gap: 5 }}
-                    onClick={() => setBulkFamPick(true)}>👨‍👩‍👧 Atribuir Família</button>
+                    onClick={() => setBulkFamPick(true)}><Users size={14} aria-hidden="true" /> Atribuir Família</button>
                 )}
               </BulkBar>
             )}

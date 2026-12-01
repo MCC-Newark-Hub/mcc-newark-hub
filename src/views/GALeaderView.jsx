@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, Check, Hourglass, Users, X } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { deadlineStatus } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -193,7 +193,7 @@ function GALeaderView(props) {
           {/* ── Transfer member between groups (same church only) ── */}
           {showTransfer && myChurchGAs.length > 1 && (
             <div className="card" style={{ marginBottom: 20, padding: "14px 16px" }}>
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>🔀 Transferir Membro Entre Grupos</div>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}><ArrowLeftRight size={14} aria-hidden="true" /> Transferir Membro Entre Grupos</div>
               <div className="fr" style={{ marginBottom: 10 }}>
                 <div>
                   <label style={{ fontSize: 12 }}>Membro</label>
@@ -272,8 +272,8 @@ function GALeaderView(props) {
             const conf = gam.filter((m) => getStatus(m.id) === "confirmed");
             const statusBadge = (s) => s === "not_registered"
               ? <span className="badge badge-gray">○ {t.notRegistered}</span>
-              : s === "pending" ? <span className="badge badge-yellow">⏳ {t.pendPayment}</span>
-              : <span className="badge badge-green">✓ {t.confirmed}</span>;
+              : s === "pending" ? <span className="badge badge-yellow"><Hourglass size={14} aria-hidden="true" /> {t.pendPayment}</span>
+              : <span className="badge badge-green"><Check size={14} aria-hidden="true" /> {t.confirmed}</span>;
             const memberActions = (m, reg, cancelledReg, overdueStatus) => (
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setEditingMember(memberToForm(m, families)); setNewFamilyName(""); }}>{t.edit}</button>
@@ -321,9 +321,9 @@ function GALeaderView(props) {
                     {s === "not_registered" ? (
                       <span className="badge badge-gray">○</span>
                     ) : s === "pending" ? (
-                      <span className="badge badge-yellow">⏳</span>
+                      <span className="badge badge-yellow"><Hourglass size={14} aria-hidden="true" /></span>
                     ) : (
-                      <span className="badge badge-green">✓</span>
+                      <span className="badge badge-green"><Check size={14} aria-hidden="true" /></span>
                     )}
                   </td>
                   <td style={{ fontSize: 12, color: "#6b7280" }}>
@@ -357,7 +357,7 @@ function GALeaderView(props) {
                     <span className="badge badge-green">{conf.length}✓</span>
                     <span className="badge badge-yellow">{pendG.length}⏳</span>
                     <span className="badge badge-gray">{notR.length}○</span>
-                    <button className="btn btn-ghost btn-xs" onClick={() => setManagingGA(ga)}>👥 Gerenciar Membros</button>
+                    <button className="btn btn-ghost btn-xs" onClick={() => setManagingGA(ga)}><Users size={14} aria-hidden="true" /> Gerenciar Membros</button>
                     <ViewToggle mode={viewMode} onChange={setViewMode} />
                   </div>
                 </div>
@@ -365,7 +365,7 @@ function GALeaderView(props) {
                   <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                     {(groupByFam ? groupByFamily(gam, families) : [{ familyId: "__all__", familyName: null, members: gam }]).map((g) => (
                       <section key={`cf-${g.familyId ?? "none"}`}>
-                        {g.familyName && <h4 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 8px" }}>👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span></h4>}
+                        {g.familyName && <h4 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 8px" }}><Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span></h4>}
                         <div className="info-cards">{g.members.map(renderMemberCard)}</div>
                       </section>
                     ))}
@@ -480,7 +480,7 @@ function GALeaderView(props) {
                     const { error } = await sb.from("members").update({ ga_id: null }).eq("id", m.id);
                     if (error) { notify("Erro: " + error.message); return; }
                     setMembers((prev) => prev.map((x) => x.id === m.id ? { ...x, gaId: null } : x));
-                  }}>✕</button>
+                  }} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
                 </div>
               ))}
             </div>
@@ -511,7 +511,7 @@ function GALeaderView(props) {
       {pendingMove && (
         <Modal onClose={() => setPendingMove(null)} maxWidth={380}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>🔀</div>
+            <div style={{ marginBottom: 10, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><ArrowLeftRight size={32} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 17, marginBottom: 10 }}>Mover membro?</h3>
             <p style={{ color: "#6b7280", fontSize: 14, marginBottom: 20 }}>
               <strong>{pendingMove.member.name}</strong> já está em <strong>{pendingMove.fromGA.name}</strong>.

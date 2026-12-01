@@ -4,6 +4,7 @@ import PaidOnlyHint from "@/components/PaidOnlyHint";
 import { useT } from "@/i18n/strings";
 import { TEAMS, ROLE_GROUPS, deadlineStatus } from "@/constants";
 import StaffContactEditor from "@/components/StaffContactEditor";
+import { Check } from "lucide-react";
 
 function DetailModal({
   reg, onClose, onUpdate, canEditPayment, lang, dbTeams, regs, event, members, gas,
@@ -58,8 +59,8 @@ function DetailModal({
             {reg.regNumber}
           </div>
           {reg.excedente && (
-            <span className="exc" style={{ display: "inline-block", marginTop: 4 }}>
-              ⚡ {t.excedente}
+            <span className="exc" style={{ marginTop: 4 }}>
+              {t.excedente}
             </span>
           )}
           <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4 }}>{reg.memberName}</div>
@@ -123,7 +124,7 @@ function DetailModal({
                   disabled={!payment.allowed}
                   onChange={(e) => setF({ ...f, paid: e.target.checked })}
                 />
-                <label htmlFor="dp">✓ {t.paid}</label>
+                <label htmlFor="dp"><Check size={14} aria-hidden="true" /> {t.paid}</label>
                   <PaidOnlyHint />
               </div>
             )}

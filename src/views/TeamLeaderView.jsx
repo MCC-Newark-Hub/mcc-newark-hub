@@ -21,6 +21,7 @@ import KitchenTab from "./admin/KitchenTab";
 import KitchenPlanningTab from "./admin/KitchenPlanningTab";
 import ReportsTab from "./admin/ReportsTab";
 import { SEMINARY_TEACHER_ROLE, saveMemberRoles } from "@/lib/memberRoles";
+import { Accessibility, Pencil } from "lucide-react";
 
 // Professoras roster (CIA leader): the Coordenação group and the group for members still waiting for a class.
 const COORD = "Coordenação";
@@ -410,7 +411,7 @@ function TeamLeaderView(props) {
                   })}
                   {accRegs.length > 0 && (
                     <div className="card" style={{ textAlign: "center", borderTop: `3px solid ${ACC_COLOR}`, padding: "12px 10px", flex: "1 1 70px" }}>
-                      <div style={{ fontSize: 22, fontWeight: 700, color: ACC_COLOR }}>♾ {accRegs.length}</div>
+                      <div style={{ fontSize: 22, fontWeight: 700, color: ACC_COLOR }}><Accessibility size={14} aria-hidden="true" /> {accRegs.length}</div>
                       <div style={{ fontSize: 11, color: "#6b7280" }}>Acessibilidade</div>
                     </div>
                   )}
@@ -469,7 +470,7 @@ function TeamLeaderView(props) {
                                   <th style={{ width: 44 }}>Presença</th>
                                   <th>Nome</th>
                                   <th>Igreja</th>
-                                  <th style={{ width: 44, textAlign: "center" }}>♾</th>
+                                  <th style={{ width: 44, textAlign: "center" }}><Accessibility size={14} aria-hidden="true" /></th>
                                   <th>Mover</th>
                                 </tr>
                               </thead>
@@ -486,7 +487,7 @@ function TeamLeaderView(props) {
                                       </td>
                                       <td style={{ fontWeight: 500 }}>
                                         {r.memberName}
-                                        {r.acessibilidade && <span style={{ marginLeft: 5, fontSize: 12, color: ACC_COLOR }}>♾</span>}
+                                        {r.acessibilidade && <span style={{ marginLeft: 5, color: ACC_COLOR }} aria-hidden="true"><Accessibility size={12} /></span>}
                                       </td>
                                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church || "—"}</td>
                                       <td style={{ textAlign: "center" }}>
@@ -537,7 +538,7 @@ function TeamLeaderView(props) {
                     <div className="card" style={{ padding: 0, overflow: "hidden", marginBottom: 16, borderTop: `3px solid ${ACC_COLOR}` }}>
                       <div style={{ padding: "12px 16px", background: "var(--bg2)", borderBottom: open ? "1px solid var(--border)" : "none", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <div onClick={() => setCiaExpanded((p) => ({ ...p, Acessibilidade: !open }))} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", flex: 1, flexWrap: "wrap" }}>
-                          <span style={{ fontSize: 16, color: ACC_COLOR }}>♾</span>
+                          <span style={{ color: ACC_COLOR }} aria-hidden="true"><Accessibility size={16} /></span>
                           <span style={{ fontWeight: 700, fontSize: 15, color: ACC_COLOR }}>Acessibilidade</span>
                           <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 10, background: ACC_COLOR + "22", color: ACC_COLOR, border: `1px solid ${ACC_COLOR}55`, fontWeight: 700 }}>{accRegs.length} crianças</span>
                           {accTeachers.length > 0 && (
@@ -1022,7 +1023,7 @@ function TeamLeaderView(props) {
                                   <option value={COORD}>{COORD}</option>
                                   {CIA_CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
                                 </select>
-                                <button title="Editar classe permanente" onClick={() => setEditingTeacher(isEditingThis ? null : m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: isEditingThis ? clsColor : "#9ca3af", fontSize: 14, lineHeight: 1, padding: "0 2px" }}>✏</button>
+                                <button title="Editar classe permanente" onClick={() => setEditingTeacher(isEditingThis ? null : m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: isEditingThis ? clsColor : "#9ca3af", fontSize: 14, lineHeight: 1, padding: "0 2px" }}><Pencil size={14} aria-hidden="true" /></button>
                                 <button onClick={() => removeFromRoster(team, m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", fontSize: 18, lineHeight: 1 }}>×</button>
                               </div>
                               {cls !== NO_CLASS && (

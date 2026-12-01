@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CHURCH_LIST } from "@/constants";
+import { Church } from "lucide-react";
 
 const norm = (s) => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 
@@ -54,7 +55,7 @@ export default function ChurchSearch({ value, onChange, placeholder, churches })
     <div>
       <div style={{ position: "relative" }}>
         <div className="sb">
-          <span className="si-icon">⛪</span>
+          <span className="si-icon"><Church size={16} aria-hidden="true" /></span>
           <input
             value={isNoChurch ? "Sem Igreja" : isOtherMode ? "Outra / Não Listada" : search}
             onChange={function (e) {

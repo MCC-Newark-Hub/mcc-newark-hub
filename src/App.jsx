@@ -56,6 +56,7 @@ import TrumpetsSharedView from "@/views/TrumpetsSharedView";
 import TrumpetsSelfAddView from "@/views/TrumpetsSelfAddView";
 import TrumpetsReasonsView from "@/views/TrumpetsReasonsView";
 import PrayerPublicView from "@/views/PrayerPublicView";
+import { Eye } from "lucide-react";
 
 // Dev-only style sampler: the import only exists in dev builds (see src/dev/UiSampler.jsx).
 const UiSampler = import.meta.env.DEV ? lazy(() => import("@/dev/UiSampler")) : null;
@@ -397,7 +398,7 @@ export default function App() {
             {/* While seeing as someone: who it is, and the way back */}
             {user?.viewedBy && (
               <div role="status" className="see-as-bar">
-                <span>👁 {lang === "en" ? "Viewing as" : "Vendo como"} <strong>{user.name}</strong> · {ROLE_LABELS[user.sysRole] || user.sysRole}</span>
+                <span><Eye size={14} aria-hidden="true" /> {lang === "en" ? "Viewing as" : "Vendo como"} <strong>{user.name}</strong> · {ROLE_LABELS[user.sysRole] || user.sysRole}</span>
                 <button className="btn btn-sm" onClick={stopSeeAs}>{lang === "en" ? "Back to admin" : "Voltar ao admin"}</button>
               </div>
             )}

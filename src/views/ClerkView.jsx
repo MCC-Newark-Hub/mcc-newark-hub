@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ClipboardList, Users, Home, HeartHandshake, BarChart2, BookOpen } from "lucide-react";
+import { Ban, BarChart2, BookOpen, ClipboardList, HeartHandshake, Home, IdCard, RefreshCw, Search, Tag, Trash2, Users, X } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { ROLE_BADGE, fmt, deadlineStatus } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -338,7 +338,7 @@ function ClerkView(props) {
                 {regChurchMode === "pick" && regChurchPick.length > 0 && (
                   <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{regChurchPick.length} selecionada(s)</span>
                 )}
-                <button type="button" className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvClerkTitle} style={{ marginLeft: "auto" }}>🪪 {t.badgeCsv}</button>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvClerkTitle} style={{ marginLeft: "auto" }}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
               </div>
               {regChurchMode === "pick" && (
                 <div className="card" style={{ padding: 12, marginBottom: 10, maxWidth: 420 }}>
@@ -471,7 +471,7 @@ function ClerkView(props) {
                           <tr key={m.id}>
                             <td>
                               <div style={{ fontWeight: 600 }}>{m.name}</div>
-                              {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "#6b7280" }}>🏷 {m.badgeName}</div>}
+                              {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "#6b7280" }}><Tag size={14} aria-hidden="true" /> {m.badgeName}</div>}
                             </td>
                             <td><RoleBadges member={m} /></td>
                             <td><span className="tag">{m.category}</span></td>
@@ -479,7 +479,7 @@ function ClerkView(props) {
                             <td>
                               <div style={{ display: "flex", gap: 4 }}>
                                 <button className="btn btn-ghost btn-sm" onClick={() => openEditMember(m)}>{t.edit}</button>
-                                <button className="btn btn-danger btn-sm" onClick={() => requestDeleteMember(m)}>🗑</button>
+                                <button className="btn btn-danger btn-sm" aria-label={t.dirDelete} onClick={() => requestDeleteMember(m)}><Trash2 size={14} aria-hidden="true" /></button>
                               </div>
                             </td>
                           </tr>
@@ -571,8 +571,8 @@ function ClerkView(props) {
           <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setReplaceTarget(null)}>
             <div className="modal" style={{ maxWidth: 420 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}>🔄 Solicitar Substituição</h3>
-                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)}>✕</button>
+                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}><RefreshCw size={14} aria-hidden="true" /> Solicitar Substituição</h3>
+                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
               </div>
               <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
@@ -677,7 +677,7 @@ function ClerkView(props) {
       {confirmBulkCancel && (
         <Modal onClose={() => setConfirmBulkCancel(false)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🚫</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Ban size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>{t.bulkCancelConfirmTitle}</h3>
             <p style={{ color: "#6b7280", fontSize: 14, marginBottom: 20 }}>
               {t.bulkCancelBtn} <strong>{bulkSel.length}</strong> {t.bulkCancelConfirmBody}
@@ -700,7 +700,7 @@ function ClerkView(props) {
       {confirmDeleteMember && (
         <Modal onClose={() => !deletingMember && setConfirmDeleteMember(null)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>Confirmar exclusão</h3>
             {confirmDeleteMember.regCount > 0 ? (
               <p style={{ color: "#c0392b", fontSize: 14, marginBottom: 20 }}>

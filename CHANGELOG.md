@@ -13,6 +13,16 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Icons instead of emoji, part 1** (visual refresh, step 5):
+  - **What changed:** 109 emoji written directly in screen markup are now Lucide icons, in 30 files. That covers:
+    - search fields (🔍), close buttons (✕), delete buttons (🗑);
+    - CSV buttons (🪪, 📇), the "Atribuir GA / Igreja / Família" bulk buttons, the "Vendo como" bar;
+    - the big symbols at the top of confirmation and check-in screens (🗑️, 🚫, ✅, 👋, 🔒, ⏳, 🎉, 💵);
+    - and the accessibility mark (♾ → the accessibility icon).
+  - **One style:** every icon uses the same line style and takes the text color. The large ones are tinted by meaning: red for delete or blocked, amber for wait or warning, green for done.
+  - **Icon-only buttons:** close and delete buttons that now show only an icon get a spoken label ("Fechar"/"Close", "Excluir"/"Delete").
+  - **No double marks:** the "excedente" and "em espera" pills on the capacity bar and in the registration detail lose their ⚡ and ⏳, since the pills already carry a colored dot.
+  - **What's left:** about 150 emoji inside text strings (toast messages, labels built in code, print and CSV output). Part 2 handles those.
 - **Cards, tabs, segmented controls and the Home screen** (visual refresh, step 4):
   - **Cards:** flat, with a border and no shadow. Corners are 12px, and padding is 16px on phones. Shadows stay only on things that float (menus, modals, toasts).
   - **Side stripes removed.** The colored stripe on the left of the Resumo totals card and of the selected event is gone. The selected event now gets a wine outline, and the waitlist summary gets the warning tint.

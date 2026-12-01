@@ -22,6 +22,7 @@ import ExemptConfirm from "@/components/ExemptConfirm";
 import InfoCard from "@/components/InfoCard";
 import ViewToggle from "@/components/ViewToggle";
 import { useViewMode } from "@/hooks/useViewMode";
+import { Ban, Contact, IdCard, Lock, RefreshCw, Search, Tag, Trash2, X } from "lucide-react";
 
 const norm = (s) => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -216,10 +217,10 @@ export default function RegistrationsTab(props) {
               </button>
             </>
           )}
-          <button className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvTitle}>🪪 {t.badgeCsv}</button>
-          <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={t.contactsCsvTitle}>📇 {exportingContacts ? "…" : t.contactsCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={t.contactsCsvTitle}><Contact size={14} aria-hidden="true" /> {exportingContacts ? "…" : t.contactsCsv}</button>
           {event?.registrations_locked && (
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#dc2626", padding: "6px 10px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 6 }}>🔒 Encerrado</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "#dc2626", padding: "6px 10px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 6 }}><Lock size={14} aria-hidden="true" /> Encerrado</span>
           )}
           <button className="btn btn-primary" onClick={() => setShowReg(true)}>{t.addNew}</button>
         </div>
@@ -227,7 +228,7 @@ export default function RegistrationsTab(props) {
       <ContactChangeRequests memberIds={all.filter((r) => !r.cancelled).map((r) => r.memberId)} notify={notify} />
       <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
         <div className="sb" style={{ flex: 1, minWidth: 160 }}>
-          <span className="si-icon">🔍</span>
+          <span className="si-icon"><Search size={16} aria-hidden="true" /></span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -356,7 +357,7 @@ export default function RegistrationsTab(props) {
                   <td>
                     <div style={{ fontWeight: 600 }}>{r.memberName}</div>
                     {r.badgeName && r.badgeName !== r.memberName && (
-                      <div style={{ fontSize: 11, color: "#6b7280" }}>🏷 {r.badgeName}</div>
+                      <div style={{ fontSize: 11, color: "#6b7280" }}><Tag size={14} aria-hidden="true" /> {r.badgeName}</div>
                     )}
                   </td>
                   <td>
@@ -470,8 +471,8 @@ export default function RegistrationsTab(props) {
           <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setReplaceTarget(null)}>
             <div className="modal" style={{ maxWidth: 420 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}>🔄 Substituir Inscrito</h3>
-                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)}>✕</button>
+                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}><RefreshCw size={14} aria-hidden="true" /> Substituir Inscrito</h3>
+                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
               </div>
               <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
@@ -572,7 +573,7 @@ export default function RegistrationsTab(props) {
       {confirmDelete && (
         <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setConfirmDelete(null)}>
           <div className="modal" style={{ maxWidth: 380, textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>Excluir inscrição?</h3>
             <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>
               {confirmDelete.bulk
@@ -605,7 +606,7 @@ export default function RegistrationsTab(props) {
       {confirmBulkCancel && (
         <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setConfirmBulkCancel(false)}>
           <div className="modal" style={{ maxWidth: 380, textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🚫</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Ban size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>Cancelar inscrições em atraso?</h3>
             <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>
               Cancelar <strong>{bulkSel.length}</strong> inscrições com pagamento em atraso? Esta ação não pode ser desfeita.

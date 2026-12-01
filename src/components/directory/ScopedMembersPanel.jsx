@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { Search, Tag, Trash2 } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { sb } from "@/lib/supabase";
 import Modal from "@/components/Modal";
@@ -59,7 +59,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
     <tr key={m.id}>
       <td>
         <div style={{ fontWeight: 600 }}>{m.name}{missingHubGroup(m, churches) && <NoGroupTag />}</div>
-        {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "var(--muted)" }}>🏷 {m.badgeName}</div>}
+        {m.badgeName && m.badgeName !== m.name && <div style={{ fontSize: 11, color: "var(--muted)" }}><Tag size={14} aria-hidden="true" /> {m.badgeName}</div>}
       </td>
       <td><RoleBadges member={m} /></td>
       <td><span className="tag">{m.category}</span></td>
@@ -67,7 +67,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
       <td>
         <div style={{ display: "flex", gap: 4 }}>
           <button className="btn btn-ghost btn-sm" onClick={() => openEdit(m)}>{t.edit}</button>
-          {canDelete && <button className="btn btn-danger btn-sm" aria-label={t.dirDelete} onClick={() => requestDelete(m)}>🗑</button>}
+          {canDelete && <button className="btn btn-danger btn-sm" aria-label={t.dirDelete} onClick={() => requestDelete(m)}><Trash2 size={14} aria-hidden="true" /></button>}
         </div>
       </td>
     </tr>
@@ -152,7 +152,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
       {confirmDelete && (
         <Modal onClose={() => !deleting && setConfirmDelete(null)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>{t.dirDeleteTitle}</h3>
             <p style={{ color: confirmDelete.regCount > 0 ? "#c0392b" : "var(--muted)", fontSize: 14, marginBottom: 20 }}>
               {confirmDelete.regCount > 0

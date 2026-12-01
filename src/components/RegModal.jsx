@@ -13,6 +13,7 @@ import SearchSelect from "./SearchSelect";
 import StaffContactFields from "./StaffContactFields";
 import { useStaffContacts, NEW_PERSON } from "@/hooks/useStaffContacts";
 import { musicRow } from "@/lib/musicianFields";
+import { Check, ClipboardList, FileText, Lock, Zap } from "lucide-react";
 
 // Accent-insensitive search: "joao" matches "João"
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -155,7 +156,7 @@ function RegModal({
     return (
       <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && onClose()}>
         <div className="modal">
-          <div style={{ fontSize: 32, textAlign: "center", marginBottom: 8 }}>🔐</div>
+          <div style={{ textAlign: "center", marginBottom: 8, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Lock size={32} strokeWidth={1.5} /></div>
           <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20, textAlign: "center", marginBottom: 6 }}>
             Inscrição Administrativa
           </h3>
@@ -166,7 +167,7 @@ function RegModal({
             Esta inscrição será enviada para aprovação do Pastor. Um comentário é obrigatório.
           </p>
           <div style={{ border: "1.5px solid #f59e0b", borderRadius: 10, padding: "14px 16px", background: "#fffbeb", marginBottom: 16 }}>
-            <div style={{ fontWeight: 700, marginBottom: 6 }}>📝 Comentário obrigatório *</div>
+            <div style={{ fontWeight: 700, marginBottom: 6 }}><FileText size={14} aria-hidden="true" /> Comentário obrigatório *</div>
             <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 8 }}>
               Registre a autorização recebida, ex: "Pastor ciente", "Aprovado pelo Pastor por telefone".
             </p>
@@ -205,7 +206,7 @@ function RegModal({
     return (
       <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && onClose()}>
         <div className="modal">
-          <div style={{ fontSize: 32, textAlign: "center", marginBottom: 8 }}>⚡</div>
+          <div style={{ textAlign: "center", marginBottom: 8, color: "var(--warn)", lineHeight: 0 }} aria-hidden="true"><Zap size={32} strokeWidth={1.5} /></div>
           <h3
             style={{
               fontFamily: "'Lora',Georgia,serif",
@@ -227,7 +228,7 @@ function RegModal({
                 padding: "14px 16px",
               }}
             >
-              <div style={{ fontWeight: 700, marginBottom: 6 }}>📋 {t.sendToWaitlist}</div>
+              <div style={{ fontWeight: 700, marginBottom: 6 }}><ClipboardList size={14} aria-hidden="true" /> {t.sendToWaitlist}</div>
               <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 10 }}>{t.waitlistNote}</p>
               <button
                 className="btn btn-warn"
@@ -248,7 +249,7 @@ function RegModal({
                 background: "#fffbeb",
               }}
             >
-              <div style={{ fontWeight: 700, marginBottom: 6 }}>⚡ {t.requestPastor}</div>
+              <div style={{ fontWeight: 700, marginBottom: 6 }}><Zap size={14} aria-hidden="true" /> {t.requestPastor}</div>
               <p style={{ fontSize: 13, color: "#6b7280", marginBottom: 10 }}>{t.overrideNote}</p>
               <textarea
                 rows={2}
@@ -757,7 +758,7 @@ function RegModal({
                         }}
                       >
                         {selected && (
-                          <span style={{ color: "#fff", fontSize: 10, fontWeight: 900 }}>✓</span>
+                          <span style={{ color: "#fff", fontWeight: 900 }} aria-hidden="true"><Check size={10} /></span>
                         )}
                       </div>
                       <div style={{ flex: 1 }}>

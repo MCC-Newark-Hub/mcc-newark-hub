@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { Pencil, Search, X } from "lucide-react";
 import { ROLE_GROUPS } from "@/constants";
 import { musicPicks } from "@/lib/musicianFields";
 import { FUNC_GROUPS as SHARED_FUNC_GROUPS, saveMemberPicks } from "@/lib/memberRoles";
+import { useT } from "@/i18n/strings";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -11,6 +12,7 @@ const LABELS = { intercessao: "Grupo de Intercessão", louvor: "Grupo de Louvor 
 const FUNC_GROUPS = SHARED_FUNC_GROUPS.map((g) => ({ ...g, label: LABELS[g.id] || g.label }));
 
 export default function MemberFunctionsView({ members, setMembers, gas, notify, churchLock, filterMemberIds }) {
+  const t = useT();
   const readOnly = !setMembers;
   const [viewMode, setViewMode] = useState("funcao"); // "funcao" | "membro"
   const [search, setSearch] = useState("");
@@ -76,7 +78,7 @@ export default function MemberFunctionsView({ members, setMembers, gas, notify, 
     <>
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
         <div className="sb" style={{ maxWidth: 300 }}>
-          <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+          <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
           {search && (
             <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}>
@@ -109,7 +111,7 @@ export default function MemberFunctionsView({ members, setMembers, gas, notify, 
           <div className="modal" style={{ maxWidth: 480 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, margin: 0 }}>Funções — {roleEditing.name}</h3>
-              <button className="btn btn-ghost btn-sm" onClick={() => setRoleEditing(null)}>✕</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setRoleEditing(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
             </div>
             <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 14 }}>{roleEditing.church}</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -277,7 +279,7 @@ export default function MemberFunctionsView({ members, setMembers, gas, notify, 
                           </div>
                         </div>
                         {!readOnly && !group.gaLeaders && (
-                          <span style={{ fontSize: 11, color: "#9ca3af", flexShrink: 0, alignSelf: "center" }}>✏</span>
+                          <span style={{ color: "#9ca3af", flexShrink: 0, alignSelf: "center" }} aria-hidden="true"><Pencil size={11} /></span>
                         )}
                       </div>
                     );

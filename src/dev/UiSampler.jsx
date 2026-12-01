@@ -78,11 +78,6 @@ export default function UiSampler({ lang, setLang }) {
             <button type="button" className="link-btn">{t.edit}</button>
             <button type="button" className="icon-btn" aria-label={t.edit}><Trash2 size={16} aria-hidden="true" /></button>
           </div>
-          <div style={row}>
-            {/* Emoji-in-button, as several screens still do */}
-            <button type="button" className="btn btn-ghost btn-sm">🎫 CSV</button>
-            <button type="button" className="btn btn-ghost btn-sm">🗑 {t.cancel}</button>
-          </div>
         </Section>
 
         <Section title="Badges and status">
