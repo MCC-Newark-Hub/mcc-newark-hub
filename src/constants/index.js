@@ -168,6 +168,7 @@ export const ROLES_SYS = {
   CLERK: "clerk",
   PASTOR: "pastor",
   GA_LEADER: "ga_leader",
+  GA_SECRETARY: "ga_secretary",
   TEAM_LEADER: "team_leader",
   TREASURER: "treasurer",
 };

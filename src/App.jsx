@@ -18,6 +18,7 @@ const ROLE_LABELS = {
   clerk: "Secretaria",
   pastor: "Pastores",
   ga_leader: "Líder de GA",
+  ga_secretary: "Secretário(a) de GA",
   team_leader: "Líder de Equipe",
   treasurer: "Tesouraria",
 };

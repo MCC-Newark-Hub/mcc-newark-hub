@@ -181,3 +181,11 @@ describe("Diretório by profile", () => {
     expect(screen.getByText("Fechar")).toBeTruthy();
   });
 });
+
+describe("ga_secretary sections", () => {
+  const sec = { name: "S", sysRoles: ["ga_secretary"], gaIds: ["GA1"] };
+  it("reaches only Assistência", () => {
+    const ids = ["events", "cms", "assistance", "schedule", "worship", "apprentice", "settings"];
+    expect(ids.filter((id) => canSeeSection(sec, id))).toEqual(["assistance"]);
+  });
+});

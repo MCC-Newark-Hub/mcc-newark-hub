@@ -745,6 +745,7 @@ const ROLE_LABELS = {
   clerk: "Secretaria",
   pastor: "Pastor",
   ga_leader: "Líder de GA",
+  ga_secretary: "Secretário(a) de GA",
   team_leader: "Líder de Equipe",
   treasurer: "Tesoureiro(a)",
 };
@@ -948,7 +949,7 @@ export function AdminUsers({ dbUsers, setDbUsers, churches, dbTeams, gas, notify
         initials: editing.initials || editing.name.slice(0, 2).toUpperCase(),
         church: editing.church || null,
         team_leads: sysRoles.includes("team_leader") ? (editing.teamLeads || []) : [],
-        ga_ids: sysRoles.includes("ga_leader") ? (editing.gaIds || []) : [],
+        ga_ids: sysRoles.some((r) => r === "ga_leader" || r === "ga_secretary") ? (editing.gaIds || []) : [],
       };
       // Saved by /api/app-users (admin only; it writes the audit log). The browser can't write app_users (migration 055).
       const saved = await saveAppUser({
@@ -1119,9 +1120,9 @@ export function AdminUsers({ dbUsers, setDbUsers, churches, dbTeams, gas, notify
                   </div>
                 </div>
               )}
-              {(editing.sysRoles || []).includes("ga_leader") && (
+              {(editing.sysRoles || []).some((r) => r === "ga_leader" || r === "ga_secretary") && (
                 <div>
-                  <label>Grupos de Assistência que lidera</label>
+                  <label>{(editing.sysRoles || []).includes("ga_leader") ? "Grupos de Assistência que lidera" : "Grupos de Assistência (secretário/a)"}</label>
                   <p style={{ fontSize: 11, color: "var(--muted)", margin: "0 0 6px" }}>
                     Pode liderar mais de um — ex: co-líderes ou líder interino.
                   </p>
@@ -1291,7 +1292,7 @@ export function AdminUsers({ dbUsers, setDbUsers, churches, dbTeams, gas, notify
                 </td>
                 <td className="ts-break" style={{ fontSize: 12, color: "var(--muted)" }}>
                   {u.church || "—"}
-                  {(u.sys_role === "ga_leader" || u.sysRole === "ga_leader") && (u.ga_ids || u.gaIds || []).length > 0 && (
+                  {["ga_leader", "ga_secretary"].includes(u.sys_role || u.sysRole) && (u.ga_ids || u.gaIds || []).length > 0 && (
                     <div style={{ marginTop: 2 }}>
                       {(u.ga_ids || u.gaIds || []).map((gid) => {
                         const g = (gas || []).find((x) => x.id === gid);
