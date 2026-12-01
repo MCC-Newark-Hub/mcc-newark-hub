@@ -56,6 +56,27 @@ describe("generate — positions", () => {
     for (const a of r.assignments) expect(a.personId.startsWith(a.positionId)).toBe(true);
   });
 
+  it("covers every seat when only one person can do the scarce position (review finding)", () => {
+    // A can do Som or Projeção, B only Som: B→Som, A→Projeção covers every Sunday.
+    const people = [P("A", ["sun"], ["som", "proj"]), P("B", ["sun"], ["som"])];
+    const units = monthUnits("2026-11", { unit: "service", slots: ["sun"] });
+    for (let seed = 1; seed <= 50; seed++) {
+      const r = generate({ type: ALL_ON, positions: SOM, people, units, seed });
+      expect(r.uncovered).toEqual([]);
+      for (const u of units) expect(on(r, u.date, u.slot).find((a) => a.positionId === "proj").personId).toBe("A");
+    }
+  });
+
+  it("never schedules inactive people or archived positions (review finding)", () => {
+    const people = [P("on", ["wed"], ["som", "old"]), { ...P("off", ["wed"], ["som", "old"]), isActive: false }];
+    const positions = [{ id: "som", count: 1 }, { id: "old", count: 1, isActive: false }];
+    const units = monthUnits("2026-11", { unit: "service", slots: ["wed"] });
+    const r = generate({ type: ALL_ON, positions, people, units });
+    expect(r.assignments.every((a) => a.personId === "on" && a.positionId === "som")).toBe(true);
+    expect(r.uncovered.every((x) => x.positionId === "som")).toBe(true);
+    expect([...r.counts.keys()]).toEqual(["on"]);
+  });
+
   it("reports missing seats per position and keeps the seats it could fill", () => {
     const units = monthUnits("2026-11", { unit: "service", slots: ["sat"] });
     const r = generate({ type: ALL_ON, positions: [{ id: "p", count: 3 }], people: [P("a", ["sat"]), P("b", ["sat"])], units });

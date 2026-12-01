@@ -1414,6 +1414,14 @@ git commit -m "Escalas: document migration 062 and the schedules engine foundati
 
 - [ ] **Step 6: Hand the migration to the user (do not apply it yourself)**
 
+Before applying, run this pre-flight query; it must return no rows (a stray day value would make the migration roll
+back):
+
+```sql
+SELECT id, name, days FROM door_workers
+WHERE NOT days <@ ARRAY['mon','tue','wed','thu','sat','ebd','sun']::text[];
+```
+
 Tell the user to paste `migrations/062_schedules_engine.sql` into the Supabase SQL editor of the production project,
 then run these checks and share the output:
 

@@ -25,6 +25,19 @@ describe("migration 062 — schedules engine", () => {
     }
   });
 
+  it("keeps one deterministic Porta person per name, preferring the active one with most days (review finding)", () => {
+    expect(sql).toMatch(/DISTINCT ON \(lower\(btrim\(w\.name\)\)\)/);
+    expect(sql).toMatch(/ORDER BY lower\(btrim\(w\.name\)\), w\.is_active DESC, cardinality\(w\.days\) DESC, w\.created_at/);
+    // assignments of a dropped duplicate still link to the person who was kept, by name
+    expect(sql).toMatch(/COALESCE\(pe\.id, pn\.id\)/);
+  });
+
+  it("reads Flores dates whether the old column is date or text (review finding)", () => {
+    const flores = sql.slice(sql.indexOf("DO $$"));
+    expect(flores).not.toMatch(/[^:]service_date - \(/);
+    expect(flores).toMatch(/service_date::date/);
+  });
+
   it("copies Porta and Flores and runs in one transaction", () => {
     expect(sql).toMatch(/FROM door_workers/);
     expect(sql).toMatch(/FROM door_assignments/);

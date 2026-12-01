@@ -37,19 +37,24 @@ const availableOn = (person, unit, type) => !usesDays(type, unit) || (person.day
 const canFill = (person, position, unit, type) => (person.positionIds || []).includes(position.id) && availableOn(person, unit, type);
 const capacityOf = (person, units, type) => Math.max(1, units.filter((u) => availableOn(person, u, type)).length);
 
-export function generate({ type, positions, people, units, history = [], seed = 1, attempts = 200 }) {
+export function generate({ type, positions: allPositions, people: allPeople, units, history = [], seed = 1, attempts = 200 }) {
+  // Hard rule 0: inactive people and archived positions never enter the draw.
+  const positions = allPositions.filter((p) => p.isActive !== false);
+  const people = allPeople.filter((p) => p.isActive !== false);
   // Filling one unit at a time can paint itself into a corner, so the month is drawn many times and the draw with
-  // the fewest broken rules wins (then the fairest).
+  // the fewest empty seats wins, then the fewest broken rules, then the fairest. (With a single position the empty
+  // seats are the same in every draw, so this picks exactly what the Porta generator picks.)
   const pick = rng(seed);
   let best = null;
   for (let i = 0; i < attempts; i++) {
     const r = draw({ type, positions, people, units, history, seed: Math.floor(pick() * 4294967296) });
+    const missing = r.uncovered.reduce((n, u) => n + u.missing, 0);
     const weekBreaks = r.exceptions.filter((e) => e.rule === "week").length;
     const loads = people.map((p) => r.counts.get(p.id) / capacityOf(p, units, type));
     const spread = loads.length ? Math.max(...loads) - Math.min(...loads) : 0;
-    const key = [weekBreaks, r.exceptions.length - weekBreaks, spread];
+    const key = [missing, weekBreaks, r.exceptions.length - weekBreaks, spread];
     if (!best || lexLess(key, best.key)) best = { r, key };
-    if (!best.key[0] && !best.key[1] && i >= 20) break;
+    if (!best.key[1] && !best.key[2] && i >= 20) break;
   }
   return best.r;
 }
@@ -88,7 +93,13 @@ function draw({ type, positions, people, units, history, seed }) {
 
   for (const u of order) {
     const inUnit = [];
-    for (const pos of positions) {
+    // The scarcest position of the unit is filled first, so a person who is the only one able to do it is not
+    // used up elsewhere (no random draws here, so one-position schedules are unaffected).
+    const scarce = positions
+      .map((pos, i) => ({ pos, i, n: people.filter((p) => canFill(p, pos, u, type)).length }))
+      .sort((a, b) => a.n - b.n || a.i - b.i)
+      .map((x) => x.pos);
+    for (const pos of scarce) {
       const chosen = [];
       for (let k = 0; k < pos.count; k++) {
         const pool = people.filter((p) => canFill(p, pos, u, type) && !inUnit.includes(p));

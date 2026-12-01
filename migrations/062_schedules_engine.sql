@@ -134,12 +134,15 @@ FROM (VALUES
 JOIN schedule_types st ON st.slug = v.slug
 WHERE NOT EXISTS (SELECT 1 FROM schedule_positions p WHERE p.type_id = st.id AND p.name_pt = v.name_pt);
 
--- ── Porta: door_* → portaria. Ids are kept so worker_id → person_id still lines up. ──
+-- ── Porta: door_* → portaria. Ids are kept so worker_id → person_id still lines up. door_workers allows the same
+--    name twice but schedule_people does not: the active row with the most days (then the oldest) is kept, and the
+--    other row's assignments are linked to it by name below. ──
 INSERT INTO schedule_people (id, type_id, member_id, name, days, position_ids, is_active, created_at)
-SELECT w.id, st.id, w.member_id, w.name, w.days, ARRAY[sp.id], w.is_active, w.created_at
+SELECT DISTINCT ON (lower(btrim(w.name))) w.id, st.id, w.member_id, btrim(w.name), w.days, ARRAY[sp.id], w.is_active, w.created_at
 FROM door_workers w
 JOIN schedule_types st ON st.slug = 'portaria'
 JOIN schedule_positions sp ON sp.type_id = st.id AND sp.name_pt = 'Porta'
+ORDER BY lower(btrim(w.name)), w.is_active DESC, cardinality(w.days) DESC, w.created_at
 ON CONFLICT DO NOTHING;
 
 INSERT INTO schedule_months (type_id, month, generated_at, published_at)
@@ -149,11 +152,13 @@ JOIN schedule_types st ON st.slug = 'portaria'
 ON CONFLICT DO NOTHING;
 
 INSERT INTO schedule_assignments (id, type_id, month, service_date, slot, position_id, person_id, person_name, created_at)
-SELECT a.id, st.id, a.month, a.service_date, a.slot, sp.id, pe.id, a.worker_name, a.created_at
+SELECT a.id, st.id, a.month, a.service_date, a.slot, sp.id, COALESCE(pe.id, pn.id), a.worker_name, a.created_at
 FROM door_assignments a
 JOIN schedule_types st ON st.slug = 'portaria'
 JOIN schedule_positions sp ON sp.type_id = st.id AND sp.name_pt = 'Porta'
 LEFT JOIN schedule_people pe ON pe.id = a.worker_id
+LEFT JOIN door_workers w ON w.id = a.worker_id
+LEFT JOIN schedule_people pn ON pn.type_id = st.id AND lower(pn.name) = lower(btrim(w.name))
 ON CONFLICT DO NOTHING;
 
 -- ── Flores: schedule_rotations (type 'flores') → flores, one row per week (the Monday of service_date).
@@ -173,11 +178,12 @@ BEGIN
   FROM schedule_rotations r
   LEFT JOIN members m ON m.id = r.member_id
   WHERE r.type = 'flores' AND coalesce(btrim(r.member_name), '') <> ''
-  ORDER BY lower(r.member_name), r.service_date DESC
+  ORDER BY lower(r.member_name), r.service_date::date DESC
   ON CONFLICT DO NOTHING;
 
+  -- service_date is cast because the old table has no migration file: it may be date or text.
   INSERT INTO schedule_months (type_id, month, published_at)
-  SELECT DISTINCT v_type, to_char(r.service_date - (extract(isodow FROM r.service_date)::int - 1), 'YYYY-MM'), now()
+  SELECT DISTINCT v_type, to_char(r.service_date::date - (extract(isodow FROM r.service_date::date)::int - 1), 'YYYY-MM'), now()
   FROM schedule_rotations r
   WHERE r.type = 'flores' AND coalesce(btrim(r.member_name), '') <> ''
   ON CONFLICT DO NOTHING;
@@ -185,7 +191,7 @@ BEGIN
   INSERT INTO schedule_assignments (type_id, month, service_date, slot, position_id, person_id, person_name)
   SELECT v_type, to_char(r.wk, 'YYYY-MM'), r.wk, NULL, v_pos, pe.id, r.member_name
   FROM (
-    SELECT member_name, service_date - (extract(isodow FROM service_date)::int - 1) AS wk
+    SELECT member_name, service_date::date - (extract(isodow FROM service_date::date)::int - 1) AS wk
     FROM schedule_rotations
     WHERE type = 'flores' AND coalesce(btrim(member_name), '') <> ''
   ) r
