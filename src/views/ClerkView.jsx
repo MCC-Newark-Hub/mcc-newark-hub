@@ -139,7 +139,7 @@ function ClerkView(props) {
 
   const eventApprovals = (approvals || []).filter((a) => a.eventId === event?.id);
   const pendingApprovalList = eventApprovals.filter((a) => a.status === "pending");
-  useTopbarContent({ title: user?.name || t.clerkTitle, sub: `${t.clerkTitle} · ${eventSubtitle(event, lang)}`, pendingCount: pendingApprovalList.length, helpPath: "tutorials/register-member" });
+  useTopbarContent({ title: t.clerkTitle, sub: eventSubtitle(event, lang), pendingCount: pendingApprovalList.length, helpPath: "tutorials/register-member" });
   const resolvedApprovalList = eventApprovals.filter((a) => a.status !== "pending");
   const allActiveAll = regs.filter((r) => r.eventId === event?.id && !r.cancelled && !r.waitlisted);
   const allActive = allActiveAll.filter((r) => inRegScope(r.church));
@@ -174,20 +174,20 @@ function ClerkView(props) {
     { k: "waitlist", l: `${t.waitlistTab} (${myWlRegs.length})` },
     { k: "overdue", l: `${t.overdueTab} (${myOverdueRegs.length})` },
     { k: "cancelled", l: t.cancelledTab },
-    { k: "approvals", l: `Solicitações${pendingApprovalList.length > 0 ? ` (${pendingApprovalList.length})` : ""}` },
+    { k: "approvals", l: `${t.navRequests}${pendingApprovalList.length > 0 ? ` (${pendingApprovalList.length})` : ""}` },
   ];
 
   const myFamilies = families.filter((f) => (f.memberIds || []).some((id) => myMembers.some((m) => m.id === id)));
   const myGas = (gas || []).filter((g) => inScope(g.church));
 
   const navItems = [
-    { id: "resumo", icon: <BarChart2 size={16} />, label: "Resumo" },
+    { id: "resumo", icon: <BarChart2 size={16} />, label: t.navSummary },
     { id: "regs", icon: <ClipboardList size={16} />, label: t.registrations || "Inscrições" },
     { id: "reports", icon: <BarChart2 size={16} />, label: t.reports },
-    { id: "members", icon: <Users size={16} />, label: `Membros (${myMembers.length})` },
-    { id: "families", icon: <Home size={16} />, label: `Famílias (${myFamilies.length})` },
-    { id: "groups", icon: <HeartHandshake size={16} />, label: `Grupos (${myGas.length})` },
-    { id: "functions", icon: <BookOpen size={16} />, label: "Membros com Funções" },
+    { id: "members", icon: <Users size={16} />, label: `${t.navMembers} (${myMembers.length})` },
+    { id: "families", icon: <Home size={16} />, label: `${t.navFamilies} (${myFamilies.length})` },
+    { id: "groups", icon: <HeartHandshake size={16} />, label: `${t.navGroups} (${myGas.length})` },
+    { id: "functions", icon: <BookOpen size={16} />, label: t.navMembersWithFunctions },
   ];
   const switchSec = (id) => { setSec(id); setSearch(""); };
   // Crachás CSV: the active registrations of the churches picked in the filter (their own church by default).
@@ -304,13 +304,13 @@ function ClerkView(props) {
                     className="btn btn-primary"
                     onClick={() => { setPrefill(null); setShowReg(true); }}
                     disabled={!!restriction}
-                    title={restriction ? restrictionLabel(restriction, lang) + " — apenas o Administrador pode inscrever" : undefined}
+                    title={restriction ? `${restrictionLabel(restriction, lang)} — ${t.regOnlyAdmin}` : undefined}
                   >
                     {t.addNew}
                   </button>
                   {restriction && (
                     <span style={{ fontSize: 12, color: "#dc2626", fontWeight: 600 }}>
-                      🔒 {restrictionLabel(restriction, lang)} — contate o Administrador
+                      🔒 {restrictionLabel(restriction, lang)} — {t.regContactAdmin}
                     </span>
                   )}
                 </div>

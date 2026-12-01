@@ -252,7 +252,9 @@ label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase
 @media(max-width:768px){
   .topbar{padding:0 14px;height:52px;}
   .user-name{display:none;}
-  .topbar-sub{display:none;}
+  .topbar-heading{align-items:center !important;}
+  .topbar-titles{flex-direction:column;align-items:flex-start !important;gap:1px !important;line-height:1.2;}
+  .topbar-sub{font-size:11px !important;}
   .topbar-desktop-controls{display:none;}
   .topbar-more-btn{display:flex;}
   .topbar-pending-full{display:none;}

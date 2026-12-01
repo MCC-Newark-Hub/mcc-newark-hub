@@ -243,7 +243,7 @@ function TeamLeaderView(props) {
           {/* Top-level view selector — CIA leaders don't need Membros com Funções, and with Equipe alone
               there is nothing to choose (their own tabs below already have an Equipe) */}
           {!isCIALeader && <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "2px solid var(--border)", paddingBottom: 0 }}>
-            {[{ id: "equipe", label: "Equipe" }, ...(!isCIALeader ? [{ id: "funcoes", label: "Membros com Funções" }] : [])].map(({ id, label }) => (
+            {[{ id: "equipe", label: t.navTeam }, ...(!isCIALeader ? [{ id: "funcoes", label: t.navMembersWithFunctions }] : [])].map(({ id, label }) => (
               <button
                 key={id}
                 onClick={() => setMainView(id)}
@@ -276,12 +276,12 @@ function TeamLeaderView(props) {
           {(isCozinhaLeader || isCIALeader || isTranslationLeader || isPraiseLeader) && (
             <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "2px solid var(--border)", paddingBottom: 0 }}>
               {(isCIALeader
-                ? [{ id: "cia", label: "📚 CIA — Classes" }, { id: "equipe", label: "Equipe" }, { id: "professores", label: "Professores" }, { id: "relatorios", label: "📋 Relatórios" }]
+                ? [{ id: "cia", label: `📚 ${t.navCiaClasses}` }, { id: "equipe", label: t.navTeam }, { id: "professores", label: t.navTeachers }, { id: "relatorios", label: `📋 ${t.reports}` }]
                 : isCozinhaLeader
-                  ? [{ id: "equipe", label: "Equipe" }, { id: "planejamento", label: "🍽️ Planejamento" }]
+                  ? [{ id: "equipe", label: t.navTeam }, { id: "planejamento", label: `🍽️ ${t.navPlanning}` }]
                   : isTranslationLeader
-                    ? [{ id: "traducao", label: "🌐 Tradução" }, { id: "equipe", label: "Equipe" }]
-                    : [{ id: "louvor", label: "🎵 Louvor" }, { id: "equipe", label: "Equipe" }]
+                    ? [{ id: "traducao", label: `🌐 ${t.navTranslation}` }, { id: "equipe", label: t.navTeam }]
+                    : [{ id: "louvor", label: `🎵 ${t.navPraise}` }, { id: "equipe", label: t.navTeam }]
               ).map(({ id, label }) => {
                 const activeTab = isCIALeader ? ciaTab : isCozinhaLeader ? kitchenView : isTranslationLeader ? translationTab : praiseTab;
                 const setTab = isCIALeader ? setCiaTab : isCozinhaLeader ? setKitchenView : isTranslationLeader ? setTranslationTab : setPraiseTab;
@@ -454,7 +454,7 @@ function TeamLeaderView(props) {
                           )}
                         </div>
                         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                          <button className="btn btn-ghost btn-xs" onClick={() => setExcModal({ cat, name: "", church: "", note: "" })}>+ Excedente</button>
+                          <button className="btn btn-ghost btn-xs" onClick={() => setExcModal({ cat, name: "", church: "", note: "" })}>{t.ciaAddOverflow}</button>
                           <span onClick={() => setCiaExpanded((p) => ({ ...p, [cat]: !open }))} style={{ color: "var(--muted)", fontSize: 13, cursor: "pointer" }}>{open ? "▲" : "▼"}</span>
                         </div>
                       </div>
