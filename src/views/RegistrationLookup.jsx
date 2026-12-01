@@ -327,8 +327,9 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
     <div style={{ minHeight: "100vh", background: "linear-gradient(160deg,#8B0000 0%,#b41926 50%,#03223f 100%)", padding: "24px 16px" }}>
       <div style={{ maxWidth: 520, margin: "0 auto" }}>
         <button
+          className="link-btn"
           onClick={onBack}
-          style={{ background: "none", border: "none", color: "rgba(255,255,255,.8)", fontSize: 13, cursor: "pointer", padding: 0, display: "flex", alignItems: "center", gap: 4, marginBottom: 20 }}
+          style={{ color: "rgba(255,255,255,.8)", marginBottom: 12 }}
         >
           <ArrowLeft size={14} /> {lang === "en" ? "Home" : "Início"}
         </button>

@@ -237,7 +237,7 @@ export default function DoorTab({ lang }) {
                     </td>
                   ))}
                   <td style={td}>
-                    <button onClick={() => removeWorker(w)} aria-label={`${tt.doorRemoveWorker}: ${w.name}`} title={tt.doorRemoveWorker} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", display: "flex" }}>
+                    <button onClick={() => removeWorker(w)} aria-label={`${tt.doorRemoveWorker}: ${w.name}`} title={tt.doorRemoveWorker} className="icon-btn" style={{ color: "var(--muted)" }}>
                       <Trash2 size={15} />
                     </button>
                   </td>

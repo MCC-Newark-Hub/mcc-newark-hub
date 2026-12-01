@@ -479,8 +479,8 @@ function TeamLeaderView(props) {
                                   return (
                                     <tr key={r.id}>
                                       <td style={{ textAlign: "center" }}>
-                                        <button onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
-                                          style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
+                                        <button className="icon-btn" aria-pressed={present} aria-label={`${t.presence}: ${r.memberName}`} onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
+                                          style={{ fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
                                           {present ? "✓" : "○"}
                                         </button>
                                       </td>
@@ -492,8 +492,9 @@ function TeamLeaderView(props) {
                                       <td style={{ textAlign: "center" }}>
                                         <button
                                           title={r.acessibilidade ? "Remover tag Acessibilidade" : "Marcar como Acessibilidade"}
+                                          className="icon-btn" aria-pressed={!!r.acessibilidade}
                                           onClick={() => updateReg(r.id, { acessibilidade: !r.acessibilidade }, null, { silent: true })}
-                                          style={{ background: "none", border: "none", cursor: "pointer", fontSize: 16, lineHeight: 1, color: r.acessibilidade ? ACC_COLOR : "#d1d5db" }}>
+                                          style={{ fontSize: 16, lineHeight: 1, color: r.acessibilidade ? ACC_COLOR : "#d1d5db" }}>
                                           ♾
                                         </button>
                                       </td>
@@ -572,8 +573,8 @@ function TeamLeaderView(props) {
                                   return (
                                     <tr key={r.id}>
                                       <td style={{ textAlign: "center" }}>
-                                        <button onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
-                                          style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
+                                        <button className="icon-btn" aria-pressed={present} aria-label={`${t.presence}: ${r.memberName}`} onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
+                                          style={{ fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
                                           {present ? "✓" : "○"}
                                         </button>
                                       </td>

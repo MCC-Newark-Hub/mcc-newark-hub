@@ -141,7 +141,7 @@ function GALeaderView(props) {
               )}
               <p style={{ color: "#6b7280", fontSize: 13 }}>{t.readOnlyNote}</p>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="page-actions">
               <button className="btn btn-ghost btn-sm" onClick={() => setShowReports((v) => !v)}>
                 {showReports ? "Ocultar Relatórios" : "📊 Relatórios"}
               </button>

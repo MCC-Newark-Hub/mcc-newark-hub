@@ -290,8 +290,9 @@ function ClerkView(props) {
               />
 
               {tab !== "approvals" && (
-                <div style={{ display: "flex", gap: 10, marginBottom: 10 }}>
-                  <div className="sb" style={{ flex: 1 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                  {/* 240px basis: on a phone the search gets its own full-width row instead of shrinking to an icon */}
+                  <div className="sb" style={{ flex: "1 1 240px", minWidth: 0 }}>
                     <span className="si-icon"><Search size={16} /></span>
                     <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={`${t.searchMember}...`} />
                   </div>

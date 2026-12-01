@@ -125,8 +125,9 @@ export default function CensusPublicView({ lang, setLang }) {
             {lang === "en" ? "PT" : "EN"}
           </button>
         )}
-        <h1 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 24, color: "var(--text)", marginBottom: 4 }}>{tt.censusPageTitle}</h1>
-        <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 18 }}>{tt.censusPageIntro}</p>
+        {/* paddingRight keeps the title and intro clear of the language button in the corner */}
+        <h1 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 24, color: "var(--text)", marginBottom: 4, paddingRight: 56 }}>{tt.censusPageTitle}</h1>
+        <p style={{ color: "var(--text-secondary)", fontSize: 14, marginBottom: 18, paddingRight: 56 }}>{tt.censusPageIntro}</p>
 
         <div style={box}>
           <label htmlFor="census-church" style={label}>{tt.censusChurch}</label>

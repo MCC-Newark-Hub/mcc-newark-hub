@@ -13,6 +13,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
 ### Fixed
+- **Phones: nothing off the screen, nothing too small to tap** (UI review, theme 1).
+  - Inscrições and Equipes (admin) and Meus Grupos (GA leader): the buttons next to the page title wrap onto the next line instead of running off the right edge, so "+ Inscrever", "+ Nova Equipe", "Transferir Membro", "Membros com Funções" and "+ Novo Membro" are reachable again (new `.page-head` / `.page-actions` classes).
+  - Inscrições (Secretaria): the member search gets its own full-width row on phones; it had shrunk to a 48px square next to "+ Inscrever".
+  - 44px touch areas (`.icon-btn` / `.link-btn`) for the CIA presence ✓/○ and accessibility ♾ buttons (they were 10–11px), the edit/remove buttons on Oração 24h (12px), the remove-worker button on Portaria, and "← Início" on Consultar Inscrição.
+  - Hand-made buttons (filter chips, tabs, card buttons) render in Montserrat instead of Arial (`button{font-family:inherit}`).
+  - `/frequencia`: the EN button no longer covers the title and intro.
 - Editar Membro (Secretaria, líder de GA, CMS): saving a member no longer moves them to the editor's own church. The church now follows the member's group, or stays the member's own; only a new member without a group takes the editor's church. A secretary based in New York who sees every church had moved a Newark 2 member to New York this way (`src/lib/memberChurch.js`).
 
 ### Added
