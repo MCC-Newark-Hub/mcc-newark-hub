@@ -9,6 +9,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
+
 ### Fixed
 - Editar Membro (Secretaria, líder de GA, CMS): saving a member no longer moves them to the editor's own church. The church now follows the member's group, or stays the member's own; only a new member without a group takes the editor's church. A secretary based in New York who sees every church had moved a Newark 2 member to New York this way (`src/lib/memberChurch.js`).
 

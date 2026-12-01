@@ -22,6 +22,12 @@ import KitchenPlanningTab from "./admin/KitchenPlanningTab";
 import ReportsTab from "./admin/ReportsTab";
 import { SEMINARY_TEACHER_ROLE, saveMemberRoles } from "@/lib/memberRoles";
 
+// Professoras roster (CIA leader): the Coordenação group and the group for members still waiting for a class.
+const COORD = "Coordenação";
+const NO_CLASS = "Sem classe ainda";
+const FUNCS_KEY = "_funcs";
+const CLASS_FUNCS = ["Aula", "Louvor", "Apoio"];
+
 function TeamLeaderView(props) {
   const {
     event,
@@ -191,6 +197,22 @@ function TeamLeaderView(props) {
         if (error) { notify("Erro ao salvar atribuição: " + error.message); return; }
         if (!data?.length) { notify("Erro: registro não encontrado ao salvar atribuição."); return; }
         logAudit?.("roster_assignment_changed", "roster", roster.id, team, { memberId, value: value || null });
+      });
+  };
+  // What each person does in their class (Professoras roster): any of CLASS_FUNCS, kept under FUNCS_KEY inside the
+  // roster's assignments map so no new column is needed. Every reader looks up assignments[memberId], never the key list.
+  const setMemberFunctions = (team, memberId, fns) => {
+    const roster = rosters.find((r) => r.eventId === event?.id && r.team === team);
+    if (!roster?.id) { notify("Aguarde — equipe ainda sendo criada. Tente novamente."); return; }
+    const funcs = { ...((roster.assignments || {})[FUNCS_KEY] || {}) };
+    if (fns.length) funcs[memberId] = fns; else delete funcs[memberId];
+    const updated = { ...(roster.assignments || {}), [FUNCS_KEY]: funcs };
+    setRosters((prev) => prev.map((r) => (r.id === roster.id ? { ...r, assignments: updated } : r)));
+    sb.from("rosters").update({ assignments: updated }).eq("id", roster.id).select()
+      .then(({ data, error }) => {
+        if (error) { notify("Erro ao salvar função: " + error.message); return; }
+        if (!data?.length) { notify("Erro: registro não encontrado ao salvar função."); return; }
+        logAudit?.("roster_class_function_changed", "roster", roster.id, team, { memberId, functions: fns });
       });
   };
   const transferMember = (fromTeam, member, toTeam) => {
@@ -921,7 +943,7 @@ function TeamLeaderView(props) {
             // Professoras team: grouped-by-class view for CIA leader
             if (team === "Professoras" && isCIALeader) {
               const CIA_CLASS_OPTIONS = ["0-3", "Criança", "Intermediário", "Adolescente", "Acessibilidade"];
-              const CIA_CLASS_COLORS = { "0-3": "#db2777", "Criança": "#dc2626", "Intermediário": "#2563eb", "Adolescente": "#ca8a04", "Acessibilidade": "#0891b2", "Sem atribuição": "#9ca3af" };
+              const CIA_CLASS_COLORS = { "0-3": "#db2777", "Criança": "#dc2626", "Intermediário": "#2563eb", "Adolescente": "#ca8a04", "Acessibilidade": "#0891b2", [NO_CLASS]: "#9ca3af" };
               const assignments = roster?.assignments || {};
               const defaultTeacherClass = (m) => {
                 const roles = m?.roles || [];
@@ -930,16 +952,14 @@ function TeamLeaderView(props) {
                 if (roles.includes("Professor(a) de Adolescentes")) return "Adolescente";
                 return "";
               };
-              const isTeacher = (m) => CIA_CLASS_OPTIONS.slice(0, 4).some((cat) => {
-                const roleMap = { "Criança": "Professor(a) de Crianças", "Intermediário": "Professor(a) de Intermediários", "Adolescente": "Professor(a) de Adolescentes" };
-                return (m.roles || []).includes(roleMap[cat]);
-              });
-              const coordenacao = teamMembers.filter((m) => !isTeacher(m));
-              const teacherMembers = teamMembers.filter((m) => isTeacher(m));
-              const effectiveClass = (m) => assignments[m.id] || defaultTeacherClass(m) || "Sem atribuição";
+              // Coordenação only when the leader picks it; a teacher falls into their permanent class; anyone else
+              // waits in "Sem classe ainda" until a class is chosen.
+              const effectiveClass = (m) => assignments[m.id] || defaultTeacherClass(m) || NO_CLASS;
+              const funcsOf = (mid) => (assignments[FUNCS_KEY] || {})[mid] || [];
+              const coordenacao = teamMembers.filter((m) => effectiveClass(m) === COORD);
               const grouped = {};
-              [...CIA_CLASS_OPTIONS, "Sem atribuição"].forEach((c) => { grouped[c] = []; });
-              teacherMembers.forEach((m) => { const cls = effectiveClass(m); (grouped[cls] || grouped["Sem atribuição"]).push(m); });
+              [...CIA_CLASS_OPTIONS, NO_CLASS].forEach((c) => { grouped[c] = []; });
+              teamMembers.filter((m) => effectiveClass(m) !== COORD).forEach((m) => { const cls = effectiveClass(m); (grouped[cls] || grouped[NO_CLASS]).push(m); });
               const isEditing = editTeam === team;
               return (
                 <div key={team} style={{ marginBottom: 24 }}>
@@ -966,7 +986,8 @@ function TeamLeaderView(props) {
                             <span className={`dot ${cfg.dot}`} />
                             <span style={{ flex: 1, fontWeight: 500, fontSize: 13 }}>{m.name}</span>
                             <select value={assigned} onChange={(e) => setMemberAssignment("Professoras", m.id, e.target.value)} style={{ fontSize: 11, padding: "3px 6px", width: "auto" }}>
-                              <option value="">— Coordenação —</option>
+                              <option value="">{defaultTeacherClass(m) ? `— Padrão (${defaultTeacherClass(m)}) —` : `— ${NO_CLASS} —`}</option>
+                              <option value={COORD}>{COORD}</option>
                               {CIA_CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
                             </select>
                             <button onClick={() => removeFromRoster(team, m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", fontSize: 18, lineHeight: 1 }}>×</button>
@@ -975,7 +996,7 @@ function TeamLeaderView(props) {
                       })}
                     </div>
                   )}
-                  {[...CIA_CLASS_OPTIONS, "Sem atribuição"].map((cls) => {
+                  {[...CIA_CLASS_OPTIONS, NO_CLASS].map((cls) => {
                     const teachers = grouped[cls] || [];
                     if (teachers.length === 0) return null;
                     const clsColor = CIA_CLASS_COLORS[cls];
@@ -997,12 +1018,28 @@ function TeamLeaderView(props) {
                                 <span className={`dot ${cfg.dot}`} />
                                 <span style={{ flex: 1, fontWeight: 500, fontSize: 13 }}>{m.name}</span>
                                 <select value={assigned} onChange={(e) => setMemberAssignment("Professoras", m.id, e.target.value)} style={{ fontSize: 11, padding: "3px 6px", width: "auto" }}>
-                                  <option value="">— Padrão ({permClass || "—"}) —</option>
+                                  <option value="">{permClass ? `— Padrão (${permClass}) —` : `— ${NO_CLASS} —`}</option>
+                                  <option value={COORD}>{COORD}</option>
                                   {CIA_CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
                                 </select>
                                 <button title="Editar classe permanente" onClick={() => setEditingTeacher(isEditingThis ? null : m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: isEditingThis ? clsColor : "#9ca3af", fontSize: 14, lineHeight: 1, padding: "0 2px" }}>✏</button>
                                 <button onClick={() => removeFromRoster(team, m.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", fontSize: 18, lineHeight: 1 }}>×</button>
                               </div>
+                              {cls !== NO_CLASS && (
+                                <div role="group" aria-label={`Função de ${m.name} na sala`} style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "0 14px 8px 32px" }}>
+                                  {CLASS_FUNCS.map((f) => {
+                                    const mine = funcsOf(m.id);
+                                    const on = mine.includes(f);
+                                    return (
+                                      <button key={f} type="button" aria-pressed={on} className="btn btn-xs"
+                                        onClick={() => setMemberFunctions("Professoras", m.id, on ? mine.filter((x) => x !== f) : CLASS_FUNCS.filter((x) => x === f || mine.includes(x)))}
+                                        style={{ minHeight: 32, padding: "4px 12px", fontWeight: 600, borderRadius: 99, border: `1px solid ${on ? clsColor : "var(--border)"}`, background: on ? clsColor : "var(--card)", color: on ? "#fff" : "var(--text-secondary)" }}>
+                                        {f}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
                               {isEditingThis && (
                                 <div style={{ padding: "8px 14px 10px", background: "#f0f9ff", borderTop: "1px solid #bae6fd", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                                   <span style={{ fontSize: 11, color: "#0369a1", fontWeight: 600 }}>Classe permanente (Igreja):</span>

@@ -29,7 +29,7 @@ describe("Professoras leader registers their team", () => {
     expect(screen.getAllByRole("button", { name: "Equipe" })).toHaveLength(1); // one Equipe tab, not two
     fireEvent.click(screen.getByRole("button", { name: "Equipe" })); // the CIA leader opens on "CIA — Classes"
     fireEvent.click(screen.getByRole("button", { name: /Inscrever membros da equipe \(1\)/ }));
-    fireEvent.click(screen.getByLabelText(/Paula Professora/));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Paula Professora/ }));
     fireEvent.click(screen.getByRole("button", { name: "Inscrever 1" }));
     expect(addReg).toHaveBeenCalledTimes(1);
     expect(addReg.mock.calls[0][0]).toMatchObject({ memberId: "p1", team: "Professoras", familyId: null });
