@@ -15,6 +15,8 @@ import { isCiaCategory } from "@/lib/acessibilidade";
 import { isHubChurch as hubChurch } from "@/lib/hubGroup";
 import { memberChurchFor } from "@/lib/memberChurch";
 import NoGroupConfirm, { NoGroupTag } from "@/components/directory/NoGroupConfirm";
+import { useT } from "@/i18n/strings";
+import { MARITAL_STATUSES, MEMBERSHIP_STATUSES, isValidBirthDate } from "@/lib/memberAlerts";
 
 // Church-locked member editor: the church field is not editable; it follows the group (memberChurchFor).
 export default function MemberEditModal({
@@ -36,6 +38,7 @@ export default function MemberEditModal({
   logAudit,
 }) {
   const [askNoGroup, setAskNoGroup] = useState(false);
+  const ta = useT().memberAlerts;
   if (!editingMember) return null;
 
   // Hub churches (Newark, Philadelphia, New York, Toms River) should have every member in a group. It is not
@@ -52,6 +55,7 @@ export default function MemberEditModal({
     const ln = editingMember.lastName.trim();
     const fullName = (fn + " " + ln).trim();
     if (!fullName) { notify("Nome é obrigatório."); return; }
+    if (editingMember.birthDate && !isValidBirthDate(editingMember.birthDate)) { notify(ta.birthFuture); return; }
     if (isMinor && !editingMember.emergencyContact?.trim()) { notify("Contato de emergência é obrigatório para menores."); return; }
     if (editingMember.familyId === "__new__" && !newFamilyName.trim()) { notify("Nome da família é obrigatório."); return; }
     if (isHubChurch && !editingMember.gaId && !withoutGroup) { setAskNoGroup(true); return; }
@@ -79,6 +83,9 @@ export default function MemberEditModal({
         instruments: editingMember.instruments || [],
         emergency_contact: editingMember.emergencyContact || null,
         emergency_phone: editingMember.emergencyPhone || null,
+        birth_date: editingMember.birthDate || null,
+        marital_status: editingMember.maritalStatus || null,
+        membership_status: editingMember.membershipStatus || null,
       };
       let memberId = editingMember.id;
       if (editingMember.id) {
@@ -161,6 +168,26 @@ export default function MemberEditModal({
               {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </div>
+        </div>
+        <div className="fr">
+          <div>
+            <label htmlFor="member-birth-date">{ta.field.birthDate}</label>
+            <input id="member-birth-date" type="date" value={editingMember.birthDate || ""} onChange={(e) => setEditingMember({ ...editingMember, birthDate: e.target.value })} />
+          </div>
+          <div>
+            <label htmlFor="member-marital">{ta.field.maritalStatus}</label>
+            <select id="member-marital" value={editingMember.maritalStatus || ""} onChange={(e) => setEditingMember({ ...editingMember, maritalStatus: e.target.value })}>
+              <option value="">{ta.notSet}</option>
+              {MARITAL_STATUSES.map((v) => <option key={v} value={v}>{ta.maritalLabels[v]}</option>)}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label htmlFor="member-status">{ta.field.membershipStatus}</label>
+          <select id="member-status" value={editingMember.membershipStatus || ""} onChange={(e) => setEditingMember({ ...editingMember, membershipStatus: e.target.value })}>
+            <option value="">{ta.notSet}</option>
+            {MEMBERSHIP_STATUSES.map((v) => <option key={v} value={v}>{ta.statusLabels[v]}</option>)}
+          </select>
         </div>
         <div>
           <label>Igreja</label>
