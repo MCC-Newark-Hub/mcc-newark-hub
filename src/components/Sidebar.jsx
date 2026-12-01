@@ -22,12 +22,13 @@ export default function Sidebar({ navItems, activeId, onSelect }) {
 
   return (
     <>
-      {/* Desktop sidebar */}
+      {/* Sidebar: full on desktop, an icon rail on tablet (index.css) */}
       <div className="sidebar sidebar-desktop">
         {navItems.map((n) => (
           <div
             key={n.id}
             className={`si ${activeId === n.id ? "active" : ""}`}
+            title={typeof n.label === "string" ? n.label : undefined}
             onClick={() => onSelect(n.id)}
           >
             {n.icon}

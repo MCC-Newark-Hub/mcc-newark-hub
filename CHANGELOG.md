@@ -13,6 +13,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Three screen tiers: phone, tablet, desktop** (responsive review, step 1):
+  - **Tablet (768–1199px)** no longer gets the full desktop chrome. The sidebar becomes an 84px icon rail (icon over a short label; the full name shows on hover), and the topbar keeps only the essentials, with language, theme, "Ver como", help and sign-out behind "•••". Before, on an iPad the topbar controls overlapped ("Ver co…") and the content had about 600px.
+  - **One breakpoint source:** new `useBreakpoint()` hook (`"phone" | "tablet" | "desktop"`) replaces `useWideScreen`. CSS phone rules now use `max-width:767px`, so 768px is tablet in both CSS and JS (it used to be phone in CSS and wide in JS).
 - **Less red** (visual refresh, step 6): red now only means an error or a loss of data.
   - **"Excluir TODOS"** in Membros and Grupos de Assistência moved into a "Mais" menu, as "Excluir todos (N)" / "Delete all (N)". The confirmation step is unchanged.
   - **Notices by meaning:** the public form's payment policy is now an info (blue) box; the "unpaid registrations go to the waitlist after N days" notices are warnings (amber); "Inscrições encerradas" is a neutral state chip; the "evento lotado" notice in the registration form is amber; the person-being-replaced card is neutral.

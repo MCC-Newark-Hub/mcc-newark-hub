@@ -303,14 +303,24 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
   .stat-grid-4{grid-template-columns:repeat(2,1fr);}
   .two-col{grid-template-columns:1fr;}
 }
-@media(max-width:768px){
-  .topbar{padding:0 14px;height:52px;}
+/* Tablet and phone (< 1200px): the secondary topbar controls go behind "•••" so they never overlap. */
+@media(max-width:1199px){
   .user-name{display:none;}
-  .topbar-sub{display:none;}
   .topbar-desktop-controls{display:none;}
   .topbar-more-btn{display:flex;}
   .topbar-pending-full{display:none;}
   .topbar-pending-dot{display:block;}
+}
+/* Tablet (768–1199px): the sidebar becomes a 84px rail, icon over a short label. */
+@media(min-width:768px) and (max-width:1199px){
+  .sidebar{width:84px;}
+  .si{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px;text-align:center;border-left-width:3px;}
+  .si > span{font-size:11px !important;line-height:1.2;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .main-scroll{padding:20px;}
+}
+@media(max-width:767px){
+  .topbar{padding:0 14px;height:52px;}
+  .topbar-sub{display:none;}
   .role-bar{display:flex;align-items:center;gap:8px;position:relative;z-index:49;background:var(--topbar-bg);border-top:1px solid rgba(255,255,255,.12);padding:4px 14px 6px;box-shadow:0 2px 8px rgba(0,0,0,.2);}
   .role-bar-label{flex:none;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:rgba(255,255,255,.7);}
   .role-bar-links{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;}
@@ -351,7 +361,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 /* ── PHONES: no zoom-on-focus, nothing too small to tap ──
    !important is deliberate: hundreds of inline style={{fontSize:11…}} on inputs would otherwise win,
    and any input under 16px makes iOS Safari zoom the whole page on focus. */
-@media(max-width:768px){
+@media(max-width:767px){
   input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px !important;min-height:44px;}
   input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;}
   .bn-sheet-bg{z-index:1100;}
@@ -527,7 +537,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 .see-as-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9000;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);background:#03223f;color:#fff;padding:8px 10px 8px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:13px;}
 .see-as-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .see-as-bar .btn{background:#fff;color:#03223f;border-color:#fff;flex:none;}
-@media (max-width:768px){ .see-as-bar{bottom:calc(72px + env(safe-area-inset-bottom));} }
+@media (max-width:767px){ .see-as-bar{bottom:calc(72px + env(safe-area-inset-bottom));} }
 
 
 /* ── REGISTRATION PACE (Resumo) ── */
@@ -565,7 +575,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 .table th.sticky-actions{background:var(--table-header-bg);z-index:3;}
 .table tr:hover td.sticky-actions{background:var(--table-hover-bg);}
 /* Phones: a pinned actions column takes half the screen and hides the names under it, so it scrolls with the row */
-@media(max-width:768px){.table .sticky-actions{position:static;box-shadow:none;}}
+@media(max-width:767px){.table .sticky-actions{position:static;box-shadow:none;}}
 .view-toggle-btn:active{transform:scale(.97);}
 .view-toggle-btn:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;}
 .info-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
@@ -582,7 +592,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 .info-card-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
 .info-card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--border-light);padding-top:10px;}
 .info-card-actions .reg-actions{flex-wrap:wrap;}
-@media(max-width:768px){
+@media(max-width:767px){
   .info-cards{grid-template-columns:1fr;}
   .info-card-actions .btn,.info-card-actions .view-toggle-btn{min-height:44px;}
   .more-menu-item{min-height:44px;}
@@ -590,7 +600,7 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 @media(prefers-reduced-motion:reduce){ .view-toggle-btn{transition:none;} .view-toggle-btn:active{transform:none;} }
 
 /* ── PHONES: remaining touch targets and two-column screens ── */
-@media(max-width:768px){
+@media(max-width:767px){
   .view-toggle-btn,.pt-btn,.tab{min-height:44px;}
   /* Configurações › Listas: the 190px type list sat beside the editor and cut it off; stack them */
   .listas-layout{flex-direction:column;min-height:0 !important;}

@@ -281,15 +281,19 @@ It erases feedback that users rely on.
 
 ## 6. Layout and responsive behavior
 
-### 6.1 Breakpoints (existing, keep them)
+### 6.1 Breakpoints: three tiers
 
-| Width | Behavior |
-|---|---|
-| > 900px | Full desktop: sidebar 220px, multi-column stat grids |
-| ≤ 900px | Grids reflow (`index.css` `@media(max-width:900px)`) |
-| ≤ 768px | Sidebar becomes `.bottom-nav`, modals become bottom sheets, topbar collapses behind "•••", `DoorCalendar` switches to list at 700px |
-| ≤ 480px | Tighter buttons and padding |
-| ≥ 640px | A few up-sizing rules |
+| Tier | Width | Navigation | Topbar |
+|---|---|---|---|
+| Phone | < 768px | `.bottom-nav` (4 items + "Mais") | Compact, secondary controls behind "•••" |
+| Tablet | 768–1199px | Sidebar as an 84px icon rail (icon over a short label, full label in `title`) | Compact, secondary controls behind "•••" |
+| Desktop | ≥ 1200px | Full 220px sidebar | Every control inline |
+
+- CSS: `@media(max-width:767px)` for phone, `@media(max-width:1199px)` for "not desktop",
+  `@media(min-width:768px) and (max-width:1199px)` for tablet only. Never 768 as a max-width.
+- JS: `useBreakpoint()` from `src/hooks/useBreakpoint.js` returns `"phone" | "tablet" | "desktop"`
+  (and `breakpointFor(width)` for one-off reads). Do not read `innerWidth` against a literal.
+- Other existing rules: grids reflow at 900px; tighter buttons at 480px; a few rules at 640px.
 
 Make responsive changes **structural** (reflow, collapse, reorder), not just smaller.
 The bottom nav, the bottom-sheet modal and the calendar-to-list switch are the model.

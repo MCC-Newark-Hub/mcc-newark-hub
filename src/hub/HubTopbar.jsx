@@ -101,7 +101,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <div style={{ flex: 1 }} />
 
       {/* Desktop: every control inline. Mobile: collapsed behind "•••" (CSS toggles which shows — no inline
-          display here, it would beat the media-query rule in index.css that hides this under 768px). */}
+          display here, it would beat the media-query rule in index.css that hides this under 1200px). */}
       <div className="topbar-desktop-controls">
         {helpButton}
         {langButtons}
@@ -122,7 +122,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <div className="topbar-desktop-controls">{logoutButton}</div>
 
       <div className="topbar-more" style={{ position: "relative" }}>
-        {/* display comes from the .topbar-more-btn CSS rule (none on desktop, flex under 768px) —
+        {/* display comes from the .topbar-more-btn CSS rule (none on desktop, flex under 1200px) —
             iconBtnStyle's own `display` is dropped here so it can't out-specificity that rule. */}
         <button className="topbar-more-btn" style={{ ...iconBtnStyle, display: undefined }} onClick={() => setMoreOpen((v) => !v)} title="Mais opções">
           <MoreHorizontal size={18} />
