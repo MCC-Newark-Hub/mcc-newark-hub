@@ -29,6 +29,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
   - English mode: the admin menu (Summary, Treasury, Kitchen, Badges), the close/pause registration buttons, banners and confirmation, the Secretaria menu (Members, Families, Groups, Members with functions, Requests) and its "contact the Admin" notice, and the team leaders' tabs (Team, Teachers, Reports, Planning, Translation, Praise, "+ Over capacity") were still in Portuguese.
 
 ### Changed
+- **Dark mode button hidden** until dark mode works (UI review, theme 3). With it on, the page background stayed cream and many titles and numbers were dark text on navy cards, so they couldn't be read (Visão Geral, Culto Profético, Frequência, Configurações). The choice wasn't saved either. Turn it back on with `DARK_MODE_READY` in `src/hub/HubTopbar.jsx` once the screens use the color tokens.
+
+### Changed
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
 ### Fixed
