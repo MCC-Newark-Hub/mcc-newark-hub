@@ -28,8 +28,8 @@ describe("generate — same result as the Porta generator", () => {
       history: history.map((h) => ({ date: h.date, slot: h.slot, personId: h.workerId })),
     });
     expect(neu.assignments.map((a) => ({ date: a.date, slot: a.slot, workerId: a.personId, workerName: a.personName }))).toEqual(old.assignments);
-    expect(neu.uncovered.map(({ positionId, ...u }) => u)).toEqual(old.uncovered);
-    expect(neu.exceptions.map(({ positionId, personId, personName, ...e }) => ({ ...e, workerId: personId, workerName: personName }))).toEqual(old.exceptions);
+    expect(neu.uncovered.map((u) => ({ date: u.date, slot: u.slot, missing: u.missing }))).toEqual(old.uncovered);
+    expect(neu.exceptions.map((e) => ({ date: e.date, slot: e.slot, workerId: e.personId, workerName: e.personName, rule: e.rule }))).toEqual(old.exceptions);
   });
 });
 

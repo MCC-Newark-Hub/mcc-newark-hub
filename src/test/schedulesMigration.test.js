@@ -1,9 +1,9 @@
 // src/test/schedulesMigration.test.js
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 
-const sql = readFileSync(resolve(process.cwd(), "migrations/062_schedules_engine.sql"), "utf8");
+// Vitest runs from the repo root, like the other tests that read project files.
+const sql = readFileSync("migrations/062_schedules_engine.sql", "utf8");
 const TABLES = ["schedule_types", "schedule_positions", "schedule_people", "schedule_months", "schedule_assignments"];
 
 describe("migration 062 — schedules engine", () => {
