@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, lazy, Suspense } from "react";
 import { Routes, Route, useNavigate, useLocation, useParams, Navigate } from "react-router-dom";
 import "./index.css";
 import { LangContext, STRINGS, fill } from "@/i18n/strings";
@@ -56,6 +56,9 @@ import TrumpetsSharedView from "@/views/TrumpetsSharedView";
 import TrumpetsSelfAddView from "@/views/TrumpetsSelfAddView";
 import TrumpetsReasonsView from "@/views/TrumpetsReasonsView";
 import PrayerPublicView from "@/views/PrayerPublicView";
+
+// Dev-only style sampler: the import only exists in dev builds (see src/dev/UiSampler.jsx).
+const UiSampler = import.meta.env.DEV ? lazy(() => import("@/dev/UiSampler")) : null;
 
 export default function App() {
   const navigate = useNavigate();
@@ -347,6 +350,9 @@ export default function App() {
               </Route>
 
               {/* Fallback */}
+              {UiSampler && (
+                <Route path="/dev/ui" element={<Suspense fallback={null}><UiSampler lang={lang} setLang={setLang} /></Suspense>} />
+              )}
               <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
 
