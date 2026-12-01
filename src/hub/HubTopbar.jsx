@@ -12,6 +12,8 @@ import { STRINGS } from "@/i18n/strings";
 // own title/subtitle/pending-badge/help-doc through `topbarContent`, set via
 // `useTopbarContent()` (src/context/TopbarContext.js) — this component never
 // reads per-view state directly, so it stays the same for every route.
+const DARK_MODE_READY = false;
+
 export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTheme, sectionLabel, topbarContent }) {
   const navigate = useNavigate();
   const t = STRINGS[lang] || STRINGS.pt;
@@ -35,7 +37,9 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       ))}
     </div>
   );
-  const themeButton = (
+  // Dark mode is hidden until it works: the page background stayed cream and many titles and numbers
+  // were dark text on navy cards (invisible). Flip this back once the screens use the color tokens.
+  const themeButton = DARK_MODE_READY && (
     <button className="theme-btn" onClick={toggleTheme} title={theme === "light" ? "Modo escuro" : "Modo claro"}>
       {theme === "light" ? <Moon size={14} /> : <Sun size={14} />}
     </button>
