@@ -1447,10 +1447,10 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
         {title && <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>{title}</h2>}
       </div>
 
-      {TABS.length > 1 && <div role="tablist" style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "8px 0 16px" }}>
+      {TABS.length > 1 && <div role="tablist" className="tab-bar" style={{ margin: "8px 0 16px" }}>
         {TABS.map((tb) => (
-          <button key={tb.id} className={`btn btn-sm ${tab === tb.id ? "btn-primary" : "btn-ghost"}`} onClick={() => switchTab(tb.id)}>
-            {tb.label}{tb.count != null && <span style={{ opacity: .65, fontWeight: 400, marginLeft: 4 }}>({tb.count})</span>}
+          <button key={tb.id} type="button" role="tab" aria-selected={tab === tb.id} className={`tab${tab === tb.id ? " active" : ""}`} onClick={() => switchTab(tb.id)}>
+            {tb.label}{tb.count != null && <span className="badge badge-neutral">{tb.count}</span>}
           </button>
         ))}
       </div>}

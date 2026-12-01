@@ -168,7 +168,8 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderLeft: `4px solid ${event?.id === e.id ? "#1a3a6b" : "transparent"}`,
+            borderColor: event?.id === e.id ? "var(--primary)" : undefined,
+            boxShadow: event?.id === e.id ? "inset 0 0 0 1px var(--primary)" : undefined,
             flexWrap: "wrap",
             gap: 10,
           }}

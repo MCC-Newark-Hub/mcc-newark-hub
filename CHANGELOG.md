@@ -13,6 +13,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Cards, tabs, segmented controls and the Home screen** (visual refresh, step 4):
+  - **Cards:** flat, with a border and no shadow. Corners are 12px, and padding is 16px on phones. Shadows stay only on things that float (menus, modals, toasts).
+  - **Side stripes removed.** The colored stripe on the left of the Resumo totals card and of the selected event is gone. The selected event now gets a wine outline, and the waitlist summary gets the warning tint.
+  - **Tabs** (`.tab`): quiet when idle. The active tab gets a soft wine tint with wine text, like the sidebar, instead of a solid red block. They are 44px tall on touch screens. Diretório's Membros / Famílias / Grupos switcher was made of red buttons; it now uses these tabs, with the count in a small pill.
+  - **Segmented controls** (`.pt`, `ViewToggle`): one look, a grey track with the chosen option on white in wine. Long options wrap instead of being cut off.
+  - **New token `--primary-text`:** a lighter wine in dark mode, so active labels stay readable.
+  - **Home screen:** on phones the big tiles become compact rows (icon, title, description, chevron). The desktop keeps the grid with smaller tiles. Hover is CSS-only on real pointers, so it no longer sticks after a tap.
+  - The hex-color budget drops to 1,396.
 - **Status pills and attribute tags** (visual refresh, step 3):
   - **Status vs. attribute.** A status (Pago, Pendente, Isento, Em Espera, Excedente, Cancelado, Atrasado) is a rounded pill with a colored dot. It is tinted by meaning: ok, warn, danger, info or neutral. An attribute (category, role, translation language, instrument) is a neutral square-cornered `.tag`. Before, "Adulto" was a blue pill and roles came in purple, green or yellow, so it all looked the same.
   - **Emojis out of the pills:** "✓ Pago", "⏰ Atrasado" and "⚡Excedente" lose their emoji.

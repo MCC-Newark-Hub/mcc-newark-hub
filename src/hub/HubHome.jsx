@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Calendar, BookOpen, Settings, Clock, GraduationCap, Music, HeartHandshake } from "lucide-react";
+import { Calendar, BookOpen, Settings, Clock, GraduationCap, Music, HeartHandshake, ChevronRight } from "lucide-react";
 import { canSeeSection } from "@/lib/sectionAccess";
 
 const SECTIONS = [
@@ -81,12 +81,12 @@ export default function HubHome({ user, lang }) {
           <h1 style={{ fontFamily: "'Lora',Georgia,serif", color: "var(--text)", fontSize: 26, fontWeight: 700, marginBottom: 6 }}>
             {pt ? "Bem-vindo, " : "Welcome, "}{user?.name?.split(" ")[0] || ""}
           </h1>
-          <p style={{ color: "var(--muted)", fontSize: 14 }}>
+          <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>
             {pt ? "Escolha um módulo para continuar." : "Choose a module to continue."}
           </p>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 }}>
+        <div className="hub-tiles">
           {visible.map((s) => {
             const Icon = s.icon;
             const label = pt ? s.pt.label : s.en.label;
@@ -94,46 +94,20 @@ export default function HubHome({ user, lang }) {
             return (
               <button
                 key={s.id}
+                type="button"
+                className="hub-tile"
                 onClick={() => s.live && navigate(s.path)}
                 disabled={!s.live}
-                style={{
-                  background: "var(--card)",
-                  border: "1px solid var(--border)",
-                  borderRadius: 14,
-                  padding: "28px 20px",
-                  cursor: s.live ? "pointer" : "default",
-                  textAlign: "center",
-                  transition: "box-shadow .15s, border-color .15s, transform .12s",
-                  opacity: s.live ? 1 : 0.5,
-                  position: "relative",
-                  overflow: "hidden",
-                }}
-                onMouseEnter={(e) => {
-                  if (!s.live) return;
-                  e.currentTarget.style.boxShadow = "var(--shadow-md)";
-                  e.currentTarget.style.borderColor = s.color;
-                  e.currentTarget.style.transform = "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = "";
-                  e.currentTarget.style.borderColor = "var(--border)";
-                  e.currentTarget.style.transform = "";
-                }}
+                style={{ "--tile-color": s.color }}
               >
-                <div style={{ width: 48, height: 48, borderRadius: 12, background: s.color + "18", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 14px" }}>
-                  <Icon size={24} color={s.color} />
-                </div>
-                <div style={{ fontFamily: "'Lora',Georgia,serif", fontWeight: 700, fontSize: 16, color: "var(--text)", marginBottom: 6 }}>
-                  {label}
-                </div>
-                <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.5 }}>
-                  {desc}
-                </div>
-                {!s.live && (
-                  <span style={{ position: "absolute", top: 10, right: 10, fontSize: 10, fontWeight: 700, color: "#6b7280", background: "var(--bg2)", borderRadius: 99, padding: "2px 8px" }}>
-                    {pt ? "Em breve" : "Soon"}
-                  </span>
-                )}
+                <span className="hub-tile-icon" style={{ background: s.color + "18" }}>
+                  <Icon size={24} color={s.color} aria-hidden="true" />
+                </span>
+                <span className="hub-tile-label">{label}</span>
+                <span className="hub-tile-desc">{desc}</span>
+                {s.live
+                  ? <ChevronRight className="hub-tile-chevron" size={18} aria-hidden="true" />
+                  : <span className="badge badge-neutral hub-tile-soon">{pt ? "Em breve" : "Soon"}</span>}
               </button>
             );
           })}

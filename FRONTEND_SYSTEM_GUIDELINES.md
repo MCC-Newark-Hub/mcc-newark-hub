@@ -326,14 +326,15 @@ and `/portaria`:
 
 | Need | Use | Don't |
 |---|---|---|
-| Panel / grouped content | `.card` | `const card = { background:…, borderRadius:12, … }` (as in `DoorTab.jsx`) |
+| Panel / grouped content | `.card` (flat: border, no shadow, `--r-lg`; shadows only on things that float). No colored side stripe | `const card = { background:…, borderRadius:12, … }` (as in `DoorTab.jsx`), `borderLeft: 4px solid …` |
 | Tabular data | `.table` inside `overflow-x:auto` | Inline `th`/`td` style objects |
 | Actions | `.btn` + a level: `.btn-primary` (the one main action on a screen), `.btn-secondary` (bordered; `-ghost` is the same), `.btn-tertiary` (text only: "Mais", "Cancelar"). `.btn-danger` is an outline; `.btn-danger-solid` only for the final "yes" in a confirmation. `.btn-ok`/`-warn` only when the color is the meaning (mark paid). Sizes `-sm` (32px) / `-xs` (28px), both with a 44px tap area on touch. `.is-loading` + `disabled` while saving. Lucide icon first, then the label | `<button style={{…}}>`, emoji in buttons, a red solid button next to ordinary actions |
 | Status (Pago, Pendente, Cancelado…) | `.badge` + a tone (`-ok`/`-warn`/`-danger`/`-info`/`-neutral`) + `.has-dot`; `StatusBadge` for registrations | Hand-coded `#ecfdf5`/`#065f46`, emoji (✓ ⏰ ⚡) inside the pill |
 | Attribute (category, role, language, group) | `.tag` (neutral, square corners); roles via `ROLE_BADGE[role] \|\| "tag"` | A colored pill: color is for status, not for what someone is |
 | Feedback | `notify()` toast (via `useAppDataContext().notify`) | Sticky local banners for transient messages |
 | Dialog | `.modal-bg` > `.modal` | Custom fixed overlays |
-| Section switcher | `.tab` | Custom pill buttons |
+| Section switcher (views of one page) | `.tab` (+ `role="tab"`, `aria-selected`; count in `.badge-neutral`) | Custom pill buttons, `btn-primary`/`btn-ghost` pairs used as tabs |
+| Pick one of a few options (filters, Tabela/Cards) | `.pt` > `.pt-btn`, or `ViewToggle` | Hand-made toggles |
 
 The codebase has **~3,000 inline `style={{…}}` objects**, and only 23 files use the shared
 `.card`/`.table` classes. Don't rewrite old screens just to fix this. Leave each screen
