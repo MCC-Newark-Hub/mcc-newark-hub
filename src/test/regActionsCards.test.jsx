@@ -20,7 +20,7 @@ describe("registration actions", () => {
   it("shows Pago and Presente as named buttons and the rest in Mais", () => {
     const onPaid = vi.fn(), onPresence = vi.fn(), onDelete = vi.fn(), onEdit = vi.fn();
     render(<RegActions reg={pending} onPaid={onPaid} onPresence={onPresence} onDelete={onDelete} onEdit={onEdit} onPrintBadge={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "✓ Pago" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pago" }));
     expect(onPaid).toHaveBeenCalledWith(pending);
     fireEvent.click(screen.getByRole("button", { name: "Presente" }));
     expect(onPresence).toHaveBeenCalledWith("r1", "present");
@@ -37,13 +37,13 @@ describe("registration actions", () => {
   it("no Pago for paid, exempt or cancelled; Presente toggles back", () => {
     const onPresence = vi.fn();
     const { rerender } = render(<RegActions reg={{ ...pending, paid: true, presence: "present" }} onPaid={vi.fn()} onPresence={onPresence} />);
-    expect(screen.queryByRole("button", { name: "✓ Pago" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pago" })).toBeNull();
     const btn = screen.getByRole("button", { name: /Presente/ });
     expect(btn.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(btn);
     expect(onPresence).toHaveBeenCalledWith("r1", "unknown");
     rerender(<RegActions reg={{ ...pending, cancelled: true }} onPaid={vi.fn()} onPresence={onPresence} />);
-    expect(screen.queryByRole("button", { name: "✓ Pago" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pago" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Presente/ })).toBeNull();
   });
 
@@ -73,7 +73,7 @@ describe("registration actions", () => {
 
   it("can't mark paid when the profile may not", () => {
     render(<RegActions reg={pending} canPay={false} onPaid={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "✓ Pago" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pago" })).toBeNull();
   });
 });
 
@@ -107,7 +107,7 @@ describe("Secretaria leader's church list", () => {
   it("can mark payment and attendance when given the handlers", () => {
     const updateReg = vi.fn(), updatePresence = vi.fn();
     render(<ChurchWidePanel {...props} updateReg={updateReg} updatePresence={updatePresence} />);
-    fireEvent.click(screen.getByRole("button", { name: "✓ Pago" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pago" }));
     expect(updateReg).toHaveBeenCalledWith("r1", { paid: true });
     fireEvent.click(screen.getByRole("button", { name: "Presente" }));
     expect(updatePresence).toHaveBeenCalledWith("r1", "present", "manual");
@@ -115,6 +115,6 @@ describe("Secretaria leader's church list", () => {
 
   it("stays read-only without them", () => {
     render(<ChurchWidePanel {...props} />);
-    expect(screen.queryByRole("button", { name: "✓ Pago" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pago" })).toBeNull();
   });
 });

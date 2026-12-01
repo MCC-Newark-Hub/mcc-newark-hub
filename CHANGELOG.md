@@ -13,6 +13,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Icons instead of emoji, part 2** (visual refresh, step 5):
+  - **What changed:** about 130 more emoji become Lucide icons or are dropped, in 36 files. That covers:
+    - button labels kept in `strings.js` (Aprovar, Negar, Pago, Imprimir, the check-in confirm button, the approval types): the emoji leave the string and an icon goes next to the button where it helps;
+    - the count chips on Equipes and Resumo ("5✓ 2⏳ 3○" now use check, hourglass and circle icons);
+    - the pause controls and banners, the deadline banner, the "Ocultar / Relatórios"-style toggles, group headers by family / church / GA, the reactivation and extension symbols, the step dots on the public form;
+    - "✓ Pago" / "✓ Ativo" become plain "Pago" / "Ativo", since the badge color already says it.
+  - **Accessibility:** buttons that ended up icon-only get a spoken name (Close, Edit, Delete, Remove), and the presence toggles in Equipes say the member's name and whether they are marked.
+  - **Left as is:** print and CSV output (☐ checkboxes, ✓ in printed tables), arrows (→ ←) used as typography, and the big-screen "😃".
 - **Icons instead of emoji, part 1** (visual refresh, step 5):
   - **What changed:** 109 emoji written directly in screen markup are now Lucide icons, in 30 files. That covers:
     - search fields (🔍), close buttons (✕), delete buttons (🗑);

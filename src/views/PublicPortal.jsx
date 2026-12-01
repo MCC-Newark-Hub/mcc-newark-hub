@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import HealthPicker from "@/components/HealthPicker";
 import { emptyHealth, healthNote, healthProblem, pruneHealth } from "@/lib/healthNotes";
-import { AlertTriangle, ArrowLeft, Banknote, CheckCircle2, ClipboardList, Hand, Hourglass, PartyPopper, Pause, Search, Share2, TriangleAlert } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Banknote, Check, CheckCircle2, ClipboardList, Hand, Hourglass, IdCard, Lock, PartyPopper, Pause, Phone, Search, Share2, TriangleAlert } from "lucide-react";
 import { STRINGS, fill } from "@/i18n/strings";
 import { CATEGORIES, ROLE_BADGE, OBREIRO_ROLES, fmt, teamForRole } from "@/constants";
 import BadgePrint from "@/components/BadgePrint";
@@ -201,7 +201,7 @@ function PublicConfirmationInline({ regs, email, event, lang, t, onReset, onHome
             <div style={{ border: "2px solid #f59e0b", borderRadius: 14, overflow: "hidden", marginBottom: 16 }}>
               <div style={{ background: "#f59e0b", padding: "14px 18px" }}>
                 <div style={{ color: "#fff", fontWeight: 800, fontSize: 15 }}>
-                  {pt ? "⏳ Você está na lista de espera" : "⏳ You're on the waitlist"}
+                  <Hourglass size={14} aria-hidden="true" /> {pt ? "Você está na lista de espera" : "You're on the waitlist"}
                 </div>
               </div>
               <div style={{ padding: "14px 18px", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -693,7 +693,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
             {stepLabels.map((label, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <div style={{ width: 28, height: 28, borderRadius: "50%", background: step > i + 1 ? "#f8f7f3" : step === i + 1 ? "#f8f7f3" : "rgba(255,255,255,.25)", color: step > i + 1 ? "#8B0000" : step === i + 1 ? "#8B0000" : "rgba(255,255,255,.6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
-                  {step > i + 1 ? "✓" : i + 1}
+                  {step > i + 1 ? <Check size={14} aria-hidden="true" /> : i + 1}
                 </div>
                 {i < stepLabels.length - 1 && <div style={{ width: 24, height: 2, background: step > i + 1 ? "#f8f7f3" : "rgba(255,255,255,.25)" }} />}
               </div>
@@ -745,7 +745,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               {(registrationLocked || pausedWaitlist) && (
                 <div style={{ background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 14, padding: "20px 18px", marginBottom: 24 }}>
                   <div style={{ textAlign: "center", marginBottom: 14 }}>
-                    <div style={{ fontSize: 40, marginBottom: 8 }}>{pausedWaitlist ? "⏸" : "🔒"}</div>
+                    <div style={{ marginBottom: 8, lineHeight: 0, color: pausedWaitlist ? "var(--warn)" : "var(--danger)" }} aria-hidden="true">{pausedWaitlist ? <Pause size={40} strokeWidth={1.5} /> : <Lock size={40} strokeWidth={1.5} />}</div>
                     <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, fontWeight: 700, color: "#78350f", marginBottom: 6 }}>
                       {pausedWaitlist
                         ? (lang === "en" ? "Registrations Paused" : "Inscrições Pausadas")
@@ -1267,7 +1267,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
 
               <div style={{ background: "#f8f9fb", border: "1px solid var(--border)", borderRadius: 10, padding: "14px 16px", marginBottom: 16 }}>
                 <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10 }}>
-                  {lang === "en" ? "🪪 Badge Name" : "🪪 Nome no Crachá"}
+                  <IdCard size={14} aria-hidden="true" /> {lang === "en" ? "Badge Name" : "Nome no Crachá"}
                 </div>
                 <p style={{ fontSize: 12, color: "#6b7280", marginBottom: 12, marginTop: 0 }}>
                   {lang === "en"
@@ -1298,7 +1298,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 20 }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
-                    {lang === "en" ? "📞 Phone and e-mail" : "📞 Telefone e e-mail"}
+                    <Phone size={14} aria-hidden="true" /> {lang === "en" ? "Phone and e-mail" : "Telefone e e-mail"}
                   </div>
                   <p style={{ fontSize: 12, color: "#6b7280", marginTop: 0, marginBottom: 10 }}>
                     {contactPeople.length > 1
@@ -1398,7 +1398,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               {effectivelyFull && (
                 <div style={{ background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>
                   <div style={{ fontWeight: 700, fontSize: 14, color: "#92400e", marginBottom: 6 }}>
-                    ⏳ {lang === "en" ? "This event is at full capacity" : "Este evento está com capacidade esgotada"}
+                    <Hourglass size={14} aria-hidden="true" /> {lang === "en" ? "This event is at full capacity" : "Este evento está com capacidade esgotada"}
                   </div>
                   <p style={{ margin: 0, fontSize: 13, color: "#78350f", lineHeight: 1.6 }}>
                     {lang === "en"

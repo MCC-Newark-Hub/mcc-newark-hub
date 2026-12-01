@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { DollarSign, Pencil, Plus, Printer, Trash2, Utensils } from "lucide-react";
+import { DollarSign, Pencil, Plus, Printer, Sparkles, Trash2, Utensils } from "lucide-react";
 import { sb } from "@/lib/supabase";
 
 const UNIT_OPTS = ["bandeja", "fardo", "panela", "saco", "caixa", "garrafa", "pacote", "kg", "L", "un."];
@@ -148,7 +148,7 @@ export default function KitchenPlanningTab({ regs, event, events, notify, logAud
         </p>
         <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
           <button className="btn btn-primary" disabled={seeding} onClick={seedDefaults}>
-            {seeding ? "Criando…" : "✨ Usar itens padrão"}
+            {seeding ? "Criando…" : <><Sparkles size={14} aria-hidden="true" /> Usar itens padrão</>}
           </button>
           {pastEvents.length > 0 && (
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -175,7 +175,7 @@ export default function KitchenPlanningTab({ regs, event, events, notify, logAud
     <div>
       {/* Sub-tab bar */}
       <div style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: "2px solid var(--border)", paddingBottom: 0 }}>
-        {[{ id: "plano", label: "Planejamento" }, { id: "compras", label: "🛒 Lista de Compras" }].map(({ id, label }) => (
+        {[{ id: "plano", label: "Planejamento" }, { id: "compras", label: "Lista de Compras" }].map(({ id, label }) => (
           <button key={id} onClick={() => setView(id)} style={{
             background: "none", border: "none", cursor: "pointer", padding: "6px 14px", fontSize: 13,
             fontWeight: view === id ? 700 : 400,

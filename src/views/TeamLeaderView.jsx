@@ -21,7 +21,7 @@ import KitchenTab from "./admin/KitchenTab";
 import KitchenPlanningTab from "./admin/KitchenPlanningTab";
 import ReportsTab from "./admin/ReportsTab";
 import { SEMINARY_TEACHER_ROLE, saveMemberRoles } from "@/lib/memberRoles";
-import { Accessibility, Pencil } from "lucide-react";
+import { Accessibility, Check, Circle, Clock, Hourglass, Pencil, RotateCcw, TriangleAlert } from "lucide-react";
 
 // Professoras roster (CIA leader): the Coordenação group and the group for members still waiting for a class.
 const COORD = "Coordenação";
@@ -156,7 +156,7 @@ function TeamLeaderView(props) {
         }
       });
     }
-    if (!silent) notify("✓ Added!");
+    if (!silent) notify("Added!");
   };
   const removeFromRoster = (team, mid, silent) => {
     const roster = rosters.find((r) => r.eventId === event?.id && r.team === team);
@@ -277,12 +277,12 @@ function TeamLeaderView(props) {
           {(isCozinhaLeader || isCIALeader || isTranslationLeader || isPraiseLeader) && (
             <div style={{ display: "flex", gap: 4, marginBottom: 20, borderBottom: "2px solid var(--border)", paddingBottom: 0 }}>
               {(isCIALeader
-                ? [{ id: "cia", label: "📚 CIA — Classes" }, { id: "equipe", label: "Equipe" }, { id: "professores", label: "Professores" }, { id: "relatorios", label: "📋 Relatórios" }]
+                ? [{ id: "cia", label: "CIA — Classes" }, { id: "equipe", label: "Equipe" }, { id: "professores", label: "Professores" }, { id: "relatorios", label: "📋 Relatórios" }]
                 : isCozinhaLeader
-                  ? [{ id: "equipe", label: "Equipe" }, { id: "planejamento", label: "🍽️ Planejamento" }]
+                  ? [{ id: "equipe", label: "Equipe" }, { id: "planejamento", label: "Planejamento" }]
                   : isTranslationLeader
-                    ? [{ id: "traducao", label: "🌐 Tradução" }, { id: "equipe", label: "Equipe" }]
-                    : [{ id: "louvor", label: "🎵 Louvor" }, { id: "equipe", label: "Equipe" }]
+                    ? [{ id: "traducao", label: "Tradução" }, { id: "equipe", label: "Equipe" }]
+                    : [{ id: "louvor", label: "Louvor" }, { id: "equipe", label: "Equipe" }]
               ).map(({ id, label }) => {
                 const activeTab = isCIALeader ? ciaTab : isCozinhaLeader ? kitchenView : isTranslationLeader ? translationTab : praiseTab;
                 const setTab = isCIALeader ? setCiaTab : isCozinhaLeader ? setKitchenView : isTranslationLeader ? setTranslationTab : setPraiseTab;
@@ -441,7 +441,7 @@ function TeamLeaderView(props) {
                             <span className="badge badge-green" style={{ fontSize: 10 }}>{rows.filter((r) => r.presence === "present").length} presentes</span>
                           )}
                           {accCount > 0 && (
-                            <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 10, background: ACC_COLOR + "22", color: ACC_COLOR, border: `1px solid ${ACC_COLOR}55`, fontWeight: 700 }}>♾ {accCount}</span>
+                            <span style={{ fontSize: 10, padding: "2px 7px", borderRadius: 10, background: ACC_COLOR + "22", color: ACC_COLOR, border: `1px solid ${ACC_COLOR}55`, fontWeight: 700 }}><Accessibility size={11} aria-hidden="true" /> {accCount}</span>
                           )}
                           {teachers.length > 0 && (
                             <span style={{ display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
@@ -480,9 +480,9 @@ function TeamLeaderView(props) {
                                   return (
                                     <tr key={r.id}>
                                       <td style={{ textAlign: "center" }}>
-                                        <button onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
+                                        <button aria-pressed={present} aria-label={r.memberName} onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
                                           style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
-                                          {present ? "✓" : "○"}
+                                          {present ? <Check size={14} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
                                         </button>
                                       </td>
                                       <td style={{ fontWeight: 500 }}>
@@ -495,7 +495,7 @@ function TeamLeaderView(props) {
                                           title={r.acessibilidade ? "Remover tag Acessibilidade" : "Marcar como Acessibilidade"}
                                           onClick={() => updateReg(r.id, { acessibilidade: !r.acessibilidade }, null, { silent: true })}
                                           style={{ background: "none", border: "none", cursor: "pointer", fontSize: 16, lineHeight: 1, color: r.acessibilidade ? ACC_COLOR : "#d1d5db" }}>
-                                          ♾
+                                          <Accessibility size={14} aria-hidden="true" />
                                         </button>
                                       </td>
                                       <td>
@@ -573,9 +573,9 @@ function TeamLeaderView(props) {
                                   return (
                                     <tr key={r.id}>
                                       <td style={{ textAlign: "center" }}>
-                                        <button onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
+                                        <button aria-pressed={present} aria-label={r.memberName} onClick={() => updatePresence(r.id, present ? "unknown" : "present")}
                                           style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, lineHeight: 1, color: present ? "#16a34a" : "#d1d5db" }}>
-                                          {present ? "✓" : "○"}
+                                          {present ? <Check size={14} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
                                         </button>
                                       </td>
                                       <td style={{ fontWeight: 500 }}>{r.memberName}</td>
@@ -1151,13 +1151,13 @@ function TeamLeaderView(props) {
                     <h3 style={{ fontWeight: 700, fontSize: 15 }}>{team}</h3>
                     <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
                       {counts.confirmed > 0 && (
-                        <span className="badge badge-green">{counts.confirmed}✓</span>
+                        <span className="badge badge-green">{counts.confirmed}<Check size={12} aria-hidden="true" /></span>
                       )}
                       {counts.pending > 0 && (
-                        <span className="badge badge-yellow">{counts.pending}⏳</span>
+                        <span className="badge badge-yellow">{counts.pending}<Hourglass size={12} aria-hidden="true" /></span>
                       )}
                       {counts.not_registered > 0 && (
-                        <span className="badge badge-gray">{counts.not_registered}○</span>
+                        <span className="badge badge-gray">{counts.not_registered}<Circle size={12} aria-hidden="true" /></span>
                       )}
                       <button
                         className="btn btn-ghost btn-sm"
@@ -1338,7 +1338,7 @@ function TeamLeaderView(props) {
                       color: "#92400e",
                     }}
                   >
-                    ⚠️{" "}
+                    <TriangleAlert size={14} aria-hidden="true" />{" "}
                     <strong>
                       {notReg.length} {t.notRegisteredWarn}:
                     </strong>{" "}
@@ -1385,7 +1385,7 @@ function TeamLeaderView(props) {
       {requestTarget && (
         <Modal onClose={() => { setRequestTarget(null); setRequestNote(""); }} maxWidth={380}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>{requestTarget.type === "reactivation" ? "♻️" : "⏰"}</div>
+            <div style={{ marginBottom: 10, lineHeight: 0, color: "var(--text-secondary)" }} aria-hidden="true">{requestTarget.type === "reactivation" ? <RotateCcw size={32} strokeWidth={1.5} /> : <Clock size={32} strokeWidth={1.5} />}</div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 17, marginBottom: 10 }}>
               {requestTarget.type === "reactivation" ? t.requestReactivation : t.requestExtension}
             </h3>

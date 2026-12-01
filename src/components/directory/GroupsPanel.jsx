@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { mapGA } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
@@ -218,7 +218,7 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
                     <td>
                       <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                         <button className="btn btn-ghost btn-xs" style={{ fontSize: 11 }} onClick={() => setManagingGA(g)}>
-                          👥 {(members || []).filter((m) => m.gaId === g.id).length}
+                          <Users size={14} aria-hidden="true" /> {(members || []).filter((m) => m.gaId === g.id).length}
                         </button>
                         <button className="btn btn-ghost btn-xs" onClick={() => openEdit(g, { name: g.name, church: g.church || "", leaderId: g.leaderId || "", description: g.description || "" })}><Pencil size={12} /></button>
                         <button className="btn btn-danger btn-xs" onClick={() => setDeleting({ ids: [g.id], label: g.name })}><Trash2 size={12} /></button>

@@ -8,9 +8,9 @@ const typeLabel = (a, t) =>
   : a.type === "late_registration" ? t.lateRegistrationReq
   : a.type === "reactivation" ? t.reactivationReq
   : a.type === "deadline_extension" ? t.deadlineExtensionReq
-  : a.type === "replacement" ? "🔄 Substituição"
-  : a.type === "replacement_request" ? "🔄 Solicitação de Substituição"
-  : a.type === "cia_excedente" ? "📚 CIA — Participante Excedente"
+  : a.type === "replacement" ? "Substituição"
+  : a.type === "replacement_request" ? "Solicitação de Substituição"
+  : a.type === "cia_excedente" ? "CIA — Participante Excedente"
   : t.exemptionReq;
 
 const historyTypeLabel = (a, t) =>
@@ -18,8 +18,8 @@ const historyTypeLabel = (a, t) =>
   : a.type === "late_registration" ? t.lateRegistrationReq
   : a.type === "reactivation" ? t.reactivationReq
   : a.type === "deadline_extension" ? t.deadlineExtensionReq
-  : a.type === "replacement" || a.type === "replacement_request" ? "🔄 Substituição"
-  : a.type === "cia_excedente" ? "📚 CIA — Excedente"
+  : a.type === "replacement" || a.type === "replacement_request" ? "Substituição"
+  : a.type === "cia_excedente" ? "CIA — Excedente"
   : t.exempt;
 
 // Replacement-type approvals just need "Ciente" — exclude from bulk selection
@@ -110,7 +110,7 @@ export default function ApprovalsPanel({ approvals, resolveApproval, event, acti
               </div>
               <div style={{ marginTop: 10 }}>
                 <button className="btn btn-ghost btn-sm" style={{ color: "#1e40af", borderColor: "#93c5fd" }} onClick={() => resolveApproval(a.id, true, "")}>
-                  ✓ Ciente
+                  <Check size={14} aria-hidden="true" /> Ciente
                 </button>
               </div>
             </div>

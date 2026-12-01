@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Tag, Trash2 } from "lucide-react";
+import { Handshake, Search, Tag, Trash2, Users } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { sb } from "@/lib/supabase";
 import Modal from "@/components/Modal";
@@ -87,9 +87,9 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
             <option value={GA_NONE}>{t.dirGaNone}</option>
           </select>
         )}
-        <button className={`btn btn-sm ${groupBy === "family" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "family"} onClick={() => setGroupBy((p) => (p === "family" ? "" : "family"))}>👪 {t.dirGroupByFamily}</button>
+        <button className={`btn btn-sm ${groupBy === "family" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "family"} onClick={() => setGroupBy((p) => (p === "family" ? "" : "family"))}><Users size={14} aria-hidden="true" /> {t.dirGroupByFamily}</button>
         {gaTools && (
-          <button className={`btn btn-sm ${groupBy === "ga" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "ga"} onClick={() => setGroupBy((p) => (p === "ga" ? "" : "ga"))}>🤝 {t.dirGroupByGa}</button>
+          <button className={`btn btn-sm ${groupBy === "ga" ? "btn-primary" : "btn-ghost"}`} aria-pressed={groupBy === "ga"} onClick={() => setGroupBy((p) => (p === "ga" ? "" : "ga"))}><Handshake size={14} aria-hidden="true" /> {t.dirGroupByGa}</button>
         )}
         <button className="btn btn-primary" onClick={openNew}>+ {t.dirNewMember}</button>
       </div>
@@ -110,7 +110,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
                 ? groupByGa(shown, gas, t.dirGaNone).flatMap((g) => [
                     <tr key={`gg-${g.gaId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                       <td colSpan={5} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                        🤝 {g.gaName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                        <Handshake size={14} aria-hidden="true" /> {g.gaName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                       </td>
                     </tr>,
                     ...g.members.map(row),
@@ -120,7 +120,7 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
                 : groupByFamily(shown, families).flatMap((g) => [
                     <tr key={`fg-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                       <td colSpan={5} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                        👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                        <Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                       </td>
                     </tr>,
                     ...g.members.map(row),

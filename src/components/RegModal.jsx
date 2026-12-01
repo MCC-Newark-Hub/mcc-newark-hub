@@ -13,7 +13,7 @@ import SearchSelect from "./SearchSelect";
 import StaffContactFields from "./StaffContactFields";
 import { useStaffContacts, NEW_PERSON } from "@/hooks/useStaffContacts";
 import { musicRow } from "@/lib/musicianFields";
-import { Check, ClipboardList, FileText, Lock, Zap } from "lucide-react";
+import { Check, ClipboardList, FileText, Lock, TriangleAlert, X, Zap } from "lucide-react";
 
 // Accent-insensitive search: "joao" matches "João"
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -298,8 +298,8 @@ function RegModal({
           }}
         >
           <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20 }}>{t.addNew}</h3>
-          <button className="btn btn-ghost btn-sm" onClick={onClose}>
-            ✕
+          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t.close}>
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
         {isFull && (
@@ -315,7 +315,7 @@ function RegModal({
               fontWeight: 600,
             }}
           >
-            ⚡ {t.eventFull}
+            <Zap size={14} aria-hidden="true" /> {t.eventFull}
           </div>
         )}
         <div className="pt" style={{ marginBottom: 14 }}>
@@ -425,7 +425,7 @@ function RegModal({
                     <span
                       style={{ marginLeft: 8, fontSize: 11, color: "#2d8a4e", fontWeight: 600 }}
                     >
-                      ✓ {t.autoExempt}
+                      <Check size={14} aria-hidden="true" /> {t.autoExempt}
                     </span>
                   )}
                 </div>
@@ -499,7 +499,7 @@ function RegModal({
                       color: "#92400e",
                     }}
                   >
-                    ⚠️ {t.exemptNote}
+                    <TriangleAlert size={14} aria-hidden="true" /> {t.exemptNote}
                   </div>
                 )}
                 <StaffContactFields contact={contact} t={t} showNames={false} />

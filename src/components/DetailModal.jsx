@@ -4,7 +4,7 @@ import PaidOnlyHint from "@/components/PaidOnlyHint";
 import { useT } from "@/i18n/strings";
 import { TEAMS, ROLE_GROUPS, deadlineStatus } from "@/constants";
 import StaffContactEditor from "@/components/StaffContactEditor";
-import { Check } from "lucide-react";
+import { Check, Clock, RotateCcw, Tag, X } from "lucide-react";
 
 function DetailModal({
   reg, onClose, onUpdate, canEditPayment, lang, dbTeams, regs, event, members, gas,
@@ -36,8 +36,8 @@ function DetailModal({
           }}
         >
           <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20 }}>{t.registrations}</h3>
-          <button className="btn btn-ghost btn-sm" onClick={onClose}>
-            ✕
+          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t.close}>
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
         <div
@@ -185,7 +185,7 @@ function DetailModal({
                 onChange={(e) => setF({ ...f, badgePrinted: e.target.checked })}
               />
               <label htmlFor="dbp" style={{ fontWeight: 600 }}>
-                🏷 {lang === "en" ? "Badge printed" : "Crachá impresso"}
+                <Tag size={14} aria-hidden="true" /> {lang === "en" ? "Badge printed" : "Crachá impresso"}
               </label>
             </div>
           )}
@@ -255,22 +255,22 @@ function DetailModal({
                 {showReactivation && (
                   canDirectGrant ? (
                     <button className="btn btn-ok" onClick={() => { onReactivate(customDate || null); onClose(); }}>
-                      ♻️ {t.reactivate}
+                      <RotateCcw size={14} aria-hidden="true" /> {t.reactivate}
                     </button>
                   ) : (
                     <button className="btn btn-ghost" onClick={() => { onRequestReactivation(); onClose(); }}>
-                      ♻️ {t.requestReactivation}
+                      <RotateCcw size={14} aria-hidden="true" /> {t.requestReactivation}
                     </button>
                   )
                 )}
                 {showExtension && (
                   canDirectGrant ? (
                     <button className="btn btn-primary" onClick={() => { onExtend(customDate || null); onClose(); }}>
-                      ⏰ {t.extendDeadline}
+                      <Clock size={14} aria-hidden="true" /> {t.extendDeadline}
                     </button>
                   ) : (
                     <button className="btn btn-ghost" onClick={() => { onRequestExtension(); onClose(); }}>
-                      ⏰ {t.requestExtension}
+                      <Clock size={14} aria-hidden="true" /> {t.requestExtension}
                     </button>
                   )
                 )}

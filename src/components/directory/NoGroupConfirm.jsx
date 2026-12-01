@@ -28,7 +28,7 @@ export function NoGroupTag({ style }) {
   const t = useT();
   return (
     <span className="badge badge-yellow" title={t.dirNoGroupTagHint} style={{ fontSize: 10, marginLeft: 6, verticalAlign: "middle", ...style }}>
-      ⚠ {t.dirNoGroupTag}
+      <TriangleAlert size={14} aria-hidden="true" /> {t.dirNoGroupTag}
     </span>
   );
 }

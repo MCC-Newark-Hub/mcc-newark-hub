@@ -3,7 +3,7 @@ import { useT } from "@/i18n/strings";
 import { fmt, ROLE_BADGE, CATEGORIES, deadlineStatus } from "@/constants";
 import { buildTeamReport } from "@/lib/teamReport";
 import { staffGetContacts } from "@/lib/contactApi";
-import { Accessibility, Tag, Zap } from "lucide-react";
+import { Accessibility, Check, Circle, Hourglass, Tag, Zap } from "lucide-react";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const byName = (a, b) => norm(a.memberName).localeCompare(norm(b.memberName));
@@ -363,12 +363,12 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
         return `<div class="stat-card" style="border-top:3px solid ${color}">
           <div style="font-size:22px;font-weight:700;color:${color}">${count}</div>
           <div style="font-size:11px;color:#6b7280">${label}</div>
-          <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${conf}✓</div>
+          <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${conf}<Check size={12} aria-hidden="true" /></div>
         </div>`;
       }).join("") + `<div class="stat-card" style="border-top:3px solid #1a3a6b">
         <div style="font-size:22px;font-weight:700;color:#1a3a6b">${ciaFiltered.length}</div>
         <div style="font-size:11px;color:#6b7280">Total</div>
-        <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${ciaFiltered.filter((r) => r.paid || r.exempt).length}✓</div>
+        <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${ciaFiltered.filter((r) => r.paid || r.exempt).length}<Check size={12} aria-hidden="true" /></div>
       </div>`;
 
       const classBlocks = classesToPrint.map(({ cat, label, color }) => {
@@ -741,7 +741,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                       </td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                       <td style={{ fontWeight: 600 }}>{fmt(r.fee)}</td>
-                      <td>{r.paid ? <span className="badge badge-green">Pago ✓</span> : <span className="badge badge-yellow">Pendente</span>}</td>
+                      <td>{r.paid ? <span className="badge badge-green">Pago</span> : <span className="badge badge-yellow">Pendente</span>}</td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.registeredAt}</td>
                     </tr>
                   ))}
@@ -883,9 +883,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <td style={{ fontSize: 12, textAlign: "center" }}>{r.gender || "—"}</td>
                     <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                     <td style={{ fontSize: 12 }}>{r.team}</td>
-                    {showFinancials && <td>{r.exempt ? t.exempt : r.paid ? `✓ ${t.paid}` : "⏳"}</td>}
+                    {showFinancials && <td>{r.exempt ? t.exempt : r.paid ? t.paid : <Hourglass size={14} aria-label={t.pending} />}</td>}
                     <td style={{ fontSize: 14, textAlign: "center" }}>
-                      {r.badgePrinted ? "✓" : "○"}
+                      {r.badgePrinted ? <Check size={14} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
                     </td>
                     <td style={{ fontSize: 18 }}>☐</td>
                   </tr>
@@ -1109,7 +1109,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                                   </span>
                                 )}
                               </td>
-                              <td style={{ textAlign: "center" }}>{r.checkedIn ? "✓" : "—"}</td>
+                              <td style={{ textAlign: "center" }}>{r.checkedIn ? <Check size={14} aria-hidden="true" /> : "—"}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1157,7 +1157,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                 </div>
                 {r.excedente && (
                   <div style={{ fontSize: 9, color: "#c4390a", fontWeight: 700, marginBottom: 2 }}>
-                    ⚡ EXCEDENTE
+                    <Zap size={14} aria-hidden="true" /> EXCEDENTE
                   </div>
                 )}
                 <div
@@ -1247,14 +1247,14 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <div key={cat} className="card" style={{ textAlign: "center", borderTop: `3px solid ${color}`, padding: "10px 14px", flex: "1 1 80px", cursor: "pointer" }} onClick={() => setCiaClassFilter(ciaClassFilter === cat ? "all" : cat)}>
                     <div style={{ fontSize: 22, fontWeight: 700, color }}>{count}</div>
                     <div style={{ fontSize: 11, color: "#6b7280" }}>{label}</div>
-                    <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{conf}✓</div>
+                    <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{conf}<Check size={12} aria-hidden="true" /></div>
                   </div>
                 );
               })}
               <div className="card" style={{ textAlign: "center", borderTop: "3px solid #1a3a6b", padding: "10px 14px", flex: "1 1 80px" }}>
                 <div style={{ fontSize: 22, fontWeight: 700, color: "#1a3a6b" }}>{ciaFiltered.length}</div>
                 <div style={{ fontSize: 11, color: "#6b7280" }}>Total</div>
-                <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{ciaFiltered.filter((r) => r.paid || r.exempt).length}✓</div>
+                <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{ciaFiltered.filter((r) => r.paid || r.exempt).length}<Check size={12} aria-hidden="true" /></div>
               </div>
             </div>
 
@@ -1267,7 +1267,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <div style={{ padding: "10px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ fontWeight: 700, fontSize: 14, color }}>{label}</span>
                     <div style={{ display: "flex", gap: 6 }}>
-                      <span className="badge badge-green">{rows.filter((r) => r.paid || r.exempt).length}✓</span>
+                      <span className="badge badge-green">{rows.filter((r) => r.paid || r.exempt).length}<Check size={12} aria-hidden="true" /></span>
                       <span className="badge badge-blue">{rows.length}</span>
                     </div>
                   </div>
@@ -1296,7 +1296,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                               {ciaCols.status && (
                                 <td>
                                   <span className={`badge ${r.paid || r.exempt ? "badge-green" : "badge-yellow"}`} style={{ fontSize: 10 }}>
-                                    {r.exempt ? "Isento" : r.paid ? "✓ Pago" : "Pendente"}
+                                    {r.exempt ? "Isento" : r.paid ? "Pago" : "Pendente"}
                                   </span>
                                 </td>
                               )}

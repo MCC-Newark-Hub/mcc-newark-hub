@@ -1,5 +1,5 @@
 import { useState, useRef, Fragment } from "react";
-import { BarChart2, Calendar, Check, ChevronDown, ChevronUp, Church, ClipboardList, Clock, Copy, CreditCard, DollarSign, Download, FolderOpen, IdCard, KeyRound, LayoutDashboard, Lock, Pencil, Plus, Search, Trash2, Users, UtensilsCrossed, X } from "lucide-react";
+import { Banknote, BarChart2, Calendar, Check, ChevronDown, ChevronUp, Church, Circle, ClipboardList, Clock, Copy, CreditCard, DollarSign, Download, FolderOpen, IdCard, KeyRound, LayoutDashboard, Lock, MapPin, Pause, Pencil, Plus, Search, Tag, Ticket, Trash2, Users, UtensilsCrossed, X } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { CATEGORIES, TEAMS, ROLE_BADGE, ROLE_GROUPS, fmt, classifyVoice, normalizeNote, isValidNote } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -190,24 +190,24 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
           <PauseControl event={event} onToggle={toggleRegistrationPaused} lang={lang} />
           {!event?.registrations_locked && (
             <button className="btn btn-sm btn-danger" onClick={() => setConfirmClose(true)}>
-              🔒 Encerrar Inscrições
+              <Lock size={14} aria-hidden="true" /> Encerrar Inscrições
             </button>
           )}
           {event?.registrations_locked && (
             <span style={{ fontSize: 13, fontWeight: 700, color: "#dc2626", padding: "6px 12px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8 }}>
-              🔒 Inscrições Encerradas
+              <Lock size={14} aria-hidden="true" /> Inscrições Encerradas
             </span>
           )}
         </div>
       </div>
       {event?.registrations_locked && (
         <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#dc2626", fontWeight: 600 }}>
-          🔒 Inscrições encerradas — pendentes movidos para lista de espera, pagos promovidos para a lista principal.
+          <Lock size={14} aria-hidden="true" /> Inscrições encerradas — pendentes movidos para lista de espera, pagos promovidos para a lista principal.
         </div>
       )}
       {!event?.registrations_locked && event?.registration_paused && (
         <div style={{ background: "#fef3c7", border: "1px solid #f59e0b", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#92400e", fontWeight: 600 }}>
-          {event?.registration_pause_mode === "waitlist" ? "⏸ Inscrições pausadas — novas inscrições vão para a lista de espera e passam para a lista principal ao retomar, enquanto houver vagas." : "⏸ Inscrições pausadas — ninguém consegue se inscrever, nem na lista de espera."}
+          <Pause size={14} aria-hidden="true" /> {event?.registration_pause_mode === "waitlist" ? "Inscrições pausadas — novas inscrições vão para a lista de espera e passam para a lista principal ao retomar, enquanto houver vagas." : "Inscrições pausadas — ninguém consegue se inscrever, nem na lista de espera."}
           {setLeadersRegisterWhenPaused && (
             <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, marginBottom: 0, fontSize: 13, fontWeight: 500, textTransform: "none", letterSpacing: "normal", color: "#92400e", cursor: "pointer" }}>
               <input type="checkbox" style={{ width: "auto", margin: 0, flex: "none" }} checked={leadersMayRegisterWhenPaused(event)} onChange={(e) => setLeadersRegisterWhenPaused(e.target.checked)} />
@@ -238,9 +238,9 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
       <div className="stat-grid-4" style={{ marginBottom: 18 }}>
         {[
           { label: t.registered, value: er.length, sub: `${t.cia}:${er.filter((r) => ["0-3","Criança","Intermediário"].includes(r.category)).length} · ${t.ya}:${er.filter((r) => ["Adolescente","Jovem","Adulto"].includes(r.category)).length}`, color: "#1a3a6b", icon: <Users size={22} /> },
-          { label: t.collected, value: fmt(coll), sub: `${paid.length} ${t.payers}`, color: "#2d8a4e", icon: "💵" },
+          { label: t.collected, value: fmt(coll), sub: `${paid.length} ${t.payers}`, color: "#2d8a4e", icon: <Banknote size={22} /> },
           { label: t.pendingAmt, value: fmt(pendA), sub: `${pend.length} ${t.people}`, color: "#d4820a", icon: <Clock size={22} /> },
-          { label: t.waitlist, value: wlRegs.length, sub: `${exRegs.length} ${t.overCapacity}`, color: "#92400e", icon: "🎫", onClick: () => navToRegs?.("waitlist") },
+          { label: t.waitlist, value: wlRegs.length, sub: `${exRegs.length} ${t.overCapacity}`, color: "#92400e", icon: <Ticket size={22} />, onClick: () => navToRegs?.("waitlist") },
         ].map((s) => (
           <div className="stat-card" key={s.label} style={{ borderTop: `3px solid ${s.color}`, cursor: s.onClick ? "pointer" : "default" }} onClick={s.onClick}>
             <div style={{ fontSize: 22, marginBottom: 4 }}>{s.icon}</div>
@@ -269,7 +269,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
                 {subRows.map((sr) => (
                   <div key={x.c + ":" + sr.ch} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0 5px 22px", borderBottom: "1px solid var(--border)", background: "var(--bg2)" }}>
                     <span style={{ fontSize: 12, color: "var(--muted)" }}>{sr.ch}</span>
-                    <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}✓</span><span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
+                    <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green" style={{ fontSize: 11 }}>{sr.paid}<Check size={12} aria-hidden="true" /></span><span className="badge badge-blue" style={{ fontSize: 11 }}>{sr.total}</span></div>
                   </div>
                 ))}
               </Fragment>
@@ -288,7 +288,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
                     <span style={{ display: "inline-block", width: 14, color: "#9ca3af" }}>{isOpen ? "▾" : "▸"}</span>
                     {x.ch}
                   </span>
-                  <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green">{x.paid}✓</span><span className="badge badge-blue">{x.total}</span></div>
+                  <div style={{ display: "flex", gap: 6 }}><span className="badge badge-green">{x.paid}<Check size={12} aria-hidden="true" /></span><span className="badge badge-blue">{x.total}</span></div>
                 </div>
                 {subRows.map((sr) => (
                   <div key={x.ch + ":" + sr.c} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0 5px 22px", borderBottom: "1px solid var(--border)", background: "var(--bg2)" }}>
@@ -341,9 +341,9 @@ export function AdminGA({ gas, setGas, members, churches, regs, event, notify })
                   <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>{t.leader}: {lead?.name || t.noLeader} · {gam.length} {t.members}</div>
                 </div>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  {counts.confirmed > 0 && <span className="badge badge-green">{counts.confirmed}✓</span>}
+                  {counts.confirmed > 0 && <span className="badge badge-green">{counts.confirmed}<Check size={12} aria-hidden="true" /></span>}
                   {counts.pending > 0 && <span className="badge badge-yellow">{counts.pending} <Clock size={10} /></span>}
-                  {counts.not_registered > 0 && <span className="badge badge-gray">{counts.not_registered}○</span>}
+                  {counts.not_registered > 0 && <span className="badge badge-gray">{counts.not_registered}<Circle size={12} aria-hidden="true" /></span>}
                   <span style={{ color: "#6b7280" }}>{isOpen ? "▲" : "▼"}</span>
                 </div>
               </div>
@@ -1688,7 +1688,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                         <td data-label="Pastor" style={{ fontSize: 12 }}>{(members || []).find((m) => m.id === c.pastor_id)?.name || "—"}</td>
                         <td className="ts-actions-cell">
                           <div style={{ display: "flex", gap: 6 }}>
-                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || c.display)}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-xs" title="Ver no Maps" aria-label="Ver no Maps">🗺</a>
+                            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || c.display)}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-xs" title="Ver no Maps" aria-label="Ver no Maps"><MapPin size={12} aria-hidden="true" /></a>
                             <button className="btn btn-ghost btn-xs" onClick={() => openEdit(c, { display: c.display, city: c.city || "", stateCode: c.state_code || "", stateName: c.state_name || "", countryCode: c.country_code || c.code || "EUA", country: c.country || "", address: c.address || "", churchName: c.church_name || "", pastorId: c.pastor_id || null, isHub: c.is_hub || false, churchType: c.church_type || "Igreja", propertyOwnership: c.property_ownership || "" })} aria-label="Editar"><Pencil size={12} /></button>
                             {c.id && <button className="btn btn-danger btn-xs" onClick={() => setDeleting({ ids: [c.id], label: c.display })} aria-label="Excluir"><Trash2 size={12} /></button>}
                           </div>
@@ -1764,7 +1764,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
           <InfoCard
             key={m.id}
             title={<>{(m.firstName && m.lastName) ? `${m.firstName} ${m.lastName}` : m.name}{m.isGuest && <span className="badge badge-gray" style={{ fontSize: 10, marginLeft: 6 }}>Visitante</span>}{missingHubGroup(m, churches) && <NoGroupTag />}</>}
-            code={m.badgeName && m.badgeName !== m.name ? `🏷 ${m.badgeName}` : null}
+            code={m.badgeName && m.badgeName !== m.name ? <><Tag size={12} aria-hidden="true" /> {m.badgeName}</> : null}
             meta={<>
               <span>{m.church || "—"}</span>
               <span>Grupo: {m.gaName || "—"}</span>
@@ -2174,7 +2174,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   <section key={`cg-${g.familyId ?? "none"}`}>
                     {g.familyName && (
                       <h3 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 8px" }}>
-                        {groupBy === "family" ? "👪" : groupBy === "church" ? "⛪" : "👥"} {g.familyName}
+                        {groupBy === "church" ? <Church size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />} {g.familyName}
                         <span style={{ opacity: .65, fontWeight: 400, marginLeft: 6 }}>{g.members.length} membro{g.members.length !== 1 ? "s" : ""}</span>
                       </h3>
                     )}
@@ -2198,7 +2198,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                   <tbody>
                     {groups
                       ? groups.flatMap((g) => {
-                          const icon = groupBy === "family" ? "👪" : groupBy === "church" ? "⛪" : "👥";
+                          const icon = groupBy === "church" ? <Church size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />;
                           const visitors = g.members.filter((m) => m.isGuest).length;
                           return [
                             <tr key={`g-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>

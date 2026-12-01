@@ -22,7 +22,7 @@ import ExemptConfirm from "@/components/ExemptConfirm";
 import InfoCard from "@/components/InfoCard";
 import ViewToggle from "@/components/ViewToggle";
 import { useViewMode } from "@/hooks/useViewMode";
-import { Ban, Contact, IdCard, Lock, RefreshCw, Search, Tag, Trash2, X } from "lucide-react";
+import { Ban, Clock, Contact, IdCard, Lock, RefreshCw, Search, Tag, Ticket, Trash2, X } from "lucide-react";
 
 const norm = (s) => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -198,7 +198,7 @@ export default function RegistrationsTab(props) {
                 sendToWaitlist(eligible);
                 setBulkSel([]);
               }}>
-                🎫 Lista de espera ({bulkSel.length})
+                <Ticket size={14} aria-hidden="true" /> Lista de espera ({bulkSel.length})
               </button>
               {bulkExtendable.length > 0 && (
                 <button className="btn btn-ghost btn-sm" onClick={() => {
@@ -206,14 +206,14 @@ export default function RegistrationsTab(props) {
                   notify && notify(t.extendBulkDone.replace("{n}", bulkExtendable.length).replace("{date}", date.split("-").reverse().join("/")));
                   setBulkSel([]);
                 }}>
-                  ⏰ {t.actExtend} ({bulkExtendable.length})
+                  <Clock size={14} aria-hidden="true" /> {t.actExtend} ({bulkExtendable.length})
                 </button>
               )}
               <button className="btn btn-warn btn-sm" onClick={() => setConfirmBulkCancel(true)}>
-                🚫 Cancelar {bulkSel.length} selecionado(s)
+                <Ban size={14} aria-hidden="true" /> Cancelar {bulkSel.length} selecionado(s)
               </button>
               <button className="btn btn-danger btn-sm" onClick={() => setConfirmDelete({ bulk: true, ids: bulkSel })}>
-                🗑 Excluir {bulkSel.length} selecionado(s)
+                <Trash2 size={14} aria-hidden="true" /> Excluir {bulkSel.length} selecionado(s)
               </button>
             </>
           )}
@@ -289,7 +289,7 @@ export default function RegistrationsTab(props) {
           {filtered.map((r) => (
             <InfoCard
               key={r.id}
-              title={<>{r.memberName}{r.badgeName && r.badgeName !== r.memberName && <span style={{ fontWeight: 400, fontSize: 12, color: "var(--text-secondary)" }}> · 🏷 {r.badgeName}</span>}</>}
+              title={<>{r.memberName}{r.badgeName && r.badgeName !== r.memberName && <span style={{ fontWeight: 400, fontSize: 12, color: "var(--text-secondary)" }}> · <Tag size={12} aria-hidden="true" /> {r.badgeName}</span>}</>}
               code={<>{r.regNumber}{positionOf[r.id] != null && <span> · #{positionOf[r.id]}</span>}</>}
               aside={<StatusBadge r={r} event={event} allRegs={all} />}
               meta={<>
@@ -478,7 +478,7 @@ export default function RegistrationsTab(props) {
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
                 <div style={{ color: "var(--muted)", fontFamily: "monospace", fontSize: 11 }}>{replaceTarget.regNumber}</div>
                 <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                 </div>
               </div>
               {!replaceCandidate ? (
@@ -518,7 +518,7 @@ export default function RegistrationsTab(props) {
                     <div style={{ fontWeight: 700, fontSize: 15, color: "#166534" }}>{replaceCandidate.name}</div>
                     {replaceCandidate.church && <div style={{ color: "var(--muted)" }}>{replaceCandidate.church}</div>}
                     <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                     </div>
                   </div>
                   <div className="fr">

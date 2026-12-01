@@ -3,7 +3,7 @@ import { useT } from "@/i18n/strings";
 import MoreMenu from "@/components/MoreMenu";
 import { usePaymentAccess } from "@/context/PaymentAccessContext";
 
-// The actions of one registration, with names: the frequent ones as buttons ("✓ Pago",
+// The actions of one registration, with names: the frequent ones as buttons ("Pago",
 // "Presente"), the rest in "⋯ Mais". Used by the tables and the cards of Inscrições.
 // Each handler is optional; an action without its handler is not offered.
 export default function RegActions({

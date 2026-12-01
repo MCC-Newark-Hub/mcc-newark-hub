@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { CHURCH_LIST } from "@/constants";
-import { Church } from "lucide-react";
+import { Church, TriangleAlert } from "lucide-react";
 
 const norm = (s) => (s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 
@@ -156,7 +156,7 @@ export default function ChurchSearch({ value, onChange, placeholder, churches })
           <div style={{ fontSize: 11, marginTop: 3, color: customText.trim() ? "var(--muted)" : "var(--danger)" }}>
             {customText.trim()
               ? "Este nome aparecerá no crachá."
-              : "⚠ Informe o nome da igreja para continuar."}
+              : <><TriangleAlert size={12} aria-hidden="true" /> Informe o nome da igreja para continuar.</>}
           </div>
         </div>
       )}

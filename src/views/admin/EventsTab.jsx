@@ -8,7 +8,7 @@ import { fetchEventTeams, importTeamsFromEvent } from "@/lib/rosterImport";
 import { cleanPrefix } from "@/lib/regNumber";
 import { nextEventId } from "@/lib/eventId";
 import { eventRequiresContact } from "@/lib/contact";
-import { Trash2 } from "lucide-react";
+import { Calendar, Link, MapPin, Pencil, Trash2, TriangleAlert } from "lucide-react";
 
 export default function EventsTab({ events, setEvents, event, setEvent, lang, notify, rosters, setRosters, logAudit }) {
   const t = useT();
@@ -178,7 +178,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
           <div>
             <div style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</div>
             <div style={{ fontSize: 13, color: "#6b7280", marginTop: 2 }}>
-              📅 {e.date} · 📍 {e.location} · {t.prefix}: {e.prefix} · {t.capacity}:{" "}
+              <Calendar size={14} aria-hidden="true" /> {e.date} · <MapPin size={14} aria-hidden="true" /> {e.location} · {t.prefix}: {e.prefix} · {t.capacity}:{" "}
               {e.capacity ?? "-"}
             </div>
             <div style={{ display: "flex", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
@@ -191,7 +191,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button className="btn btn-ghost btn-sm" onClick={() => setEvent(e)}>
-              {event?.id === e.id ? "✓ Ativo" : t.select}
+              {event?.id === e.id ? "Ativo" : t.select}
             </button>
             <button
               className="btn btn-ghost btn-sm"
@@ -199,20 +199,22 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                 setEditEvt({ ...e });
                 setShowNew(true);
               }}
+              aria-label={t.edit}
             >
-              ✏️
+              <Pencil size={14} aria-hidden="true" />
             </button>
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => openQrModal(e.id)}
             >
-              🔗 QR Auto-Check-in
+              <Link size={14} aria-hidden="true" /> QR Auto-Check-in
             </button>
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => requestDelete(e)}
+              aria-label={t.dirDelete}
             >
-              🗑️
+              <Trash2 size={14} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -273,7 +275,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                 ) : (
                   <div style={{ background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 8, padding: "12px 14px" }}>
                     <p style={{ fontSize: 12, color: "#991b1b", marginBottom: 10, lineHeight: 1.5 }}>
-                      ⚠️ Isso excluirá permanentemente o evento e <strong>todas as {confirmDelete.regCount} inscrições</strong> vinculadas,
+                      <TriangleAlert size={14} aria-hidden="true" /> Isso excluirá permanentemente o evento e <strong>todas as {confirmDelete.regCount} inscrições</strong> vinculadas,
                       incluindo pagamentos registrados. Não pode ser desfeito.
                     </p>
                     <label style={{ fontSize: 12, color: "#991b1b" }}>

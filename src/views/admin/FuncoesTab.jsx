@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Church, List, Pencil, Search, X } from "lucide-react";
+import { BookOpen, Church, List, Music, Pencil, Search, Volume2, X } from "lucide-react";
 import { musicPicks } from "@/lib/musicianFields";
 import { FUNC_GROUPS, saveMemberPicks, saveMemberRoles } from "@/lib/memberRoles";
 import { useT } from "@/i18n/strings";
@@ -108,19 +108,19 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
   const toChurchCards = (mems) =>
     [...new Set(mems.map((m) => m.church || "Outra / Não Listada"))]
       .sort((a, b) => a.localeCompare(b, "pt"))
-      .map((ch) => ({ key: ch, label: ch, icon: "⛪", members: mems.filter((m) => (m.church || "Outra / Não Listada") === ch) }));
+      .map((ch) => ({ key: ch, label: ch, icon: <Church size={14} aria-hidden="true" />, members: mems.filter((m) => (m.church || "Outra / Não Listada") === ch) }));
 
   const cardGroups = (() => {
     if (viewMode !== "card") return null;
     if (groupByChurch) return toChurchCards(filtered);
     if (activeGroup === "louvor" || activeGroup === "som") {
       return (group?.roles || [])
-        .map((role) => ({ key: role, label: role, icon: activeGroup === "louvor" ? "🎵" : "🔊", members: filtered.filter((m) => (m.roles || []).includes(role)) }))
+        .map((role) => ({ key: role, label: role, icon: activeGroup === "louvor" ? <Music size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />, members: filtered.filter((m) => (m.roles || []).includes(role)) }))
         .filter((g) => g.members.length > 0);
     }
     if (activeGroup === "cias") {
       return (group?.roles || [])
-        .map((role) => ({ key: role, label: role.replace("Professor(a) de ", "").replace("Professor(a) - ", ""), icon: "📚", members: filtered.filter((m) => (m.roles || []).includes(role)) }))
+        .map((role) => ({ key: role, label: role.replace("Professor(a) de ", "").replace("Professor(a) - ", ""), icon: <BookOpen size={14} aria-hidden="true" />, members: filtered.filter((m) => (m.roles || []).includes(role)) }))
         .filter((g) => g.members.length > 0);
     }
     return toChurchCards(filtered);
@@ -191,15 +191,15 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
         )}
         {churchLock && (
           <span style={{ fontSize: 12, padding: "4px 10px", borderRadius: 12, background: "var(--bg2)", border: "1px solid var(--border)", color: "var(--muted)" }}>
-            ⛪ {churchLock}
+            <Church size={14} aria-hidden="true" /> {churchLock}
           </span>
         )}
         <button className={`btn btn-sm ${groupByChurch ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByChurch((p) => !p)}>
-          ⛪ Por Igreja
+          <Church size={14} aria-hidden="true" /> Por Igreja
         </button>
         {activeGroup === "cias" && viewMode !== "card" && (
           <button className={`btn btn-sm ${groupByClass ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByClass((p) => !p)}>
-            📚 Por Classe
+            <BookOpen size={14} aria-hidden="true" /> Por Classe
           </button>
         )}
         <span style={{ fontSize: 13, color: "var(--muted)", marginLeft: "auto" }}>
@@ -212,7 +212,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
         {!group?.gaLeaders && (
           <button className={`btn btn-sm ${showAdd ? "btn-danger" : "btn-ghost"}`}
             onClick={() => { setShowAdd((p) => !p); setAddSearch(""); setAddRole(""); }}>
-            {showAdd ? "✕ Cancelar" : "+ Adicionar"}
+            {showAdd ? "Cancelar" : "+ Adicionar"}
           </button>
         )}
       </div>
@@ -349,7 +349,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
                   return (
                     <div key={role}>
                       <div style={{ padding: "4px 16px", background: "#f8f9fb", borderBottom: "1px solid var(--border)", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: ".4px" }}>
-                        📚 {label}
+                        <BookOpen size={14} aria-hidden="true" /> {label}
                       </div>
                       {mems.map(renderRow)}
                     </div>

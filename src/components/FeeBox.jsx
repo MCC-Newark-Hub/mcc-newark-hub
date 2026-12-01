@@ -1,5 +1,6 @@
 import { useT } from "@/i18n/strings";
 import { fmt } from "@/constants";
+import { Check } from "lucide-react";
 
 export default function FeeBox({ fee, paid, isExempt }) {
   const t = useT();
@@ -10,7 +11,7 @@ export default function FeeBox({ fee, paid, isExempt }) {
     <div style={{ background: bg, borderRadius: 8, padding: "10px 14px" }}>
       <span style={{ fontSize: 13, fontWeight: 600, color }}>
         {t.fee}: {label}
-        {paid ? " · ✓" : ""}
+        {paid && <> · <Check size={12} aria-hidden="true" /></>}
       </span>
     </div>
   );

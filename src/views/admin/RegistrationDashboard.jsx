@@ -1,5 +1,5 @@
 import { useState, Fragment } from "react";
-import { MonitorPlay } from "lucide-react";
+import { Check, MonitorPlay } from "lucide-react";
 import { CATEGORIES } from "@/constants";
 import { useT } from "@/i18n/strings";
 import { SEMINARY_TEACHER_ROLE } from "@/lib/memberRoles";
@@ -313,7 +313,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
                   </span>
                   <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
                     <span className="badge badge-green" style={{ fontSize: 10 }}>
-                      {x.confirmed}✓
+                      {x.confirmed}<Check size={12} aria-hidden="true" />
                     </span>
                     {x.pending > 0 && (
                       <span className="badge badge-yellow" style={{ fontSize: 10 }}>
@@ -439,7 +439,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
                     {h.label}
                   </span>
                   <div style={{ display: "flex", gap: 5 }}>
-                    <span className="badge badge-green">{h.confirmed}✓</span>
+                    <span className="badge badge-green">{h.confirmed}<Check size={12} aria-hidden="true" /></span>
                     {h.pending > 0 && (
                       <span className="badge badge-yellow">{h.pending}</span>
                     )}
@@ -462,7 +462,7 @@ export default function RegistrationDashboard({ regs, wlRegs, event, members, ch
                       <span style={{ color: "var(--muted)" }}>{c.ch}</span>
                       <div style={{ display: "flex", gap: 4 }}>
                         <span className="badge badge-green" style={{ fontSize: 10 }}>
-                          {c.confirmed}✓
+                          {c.confirmed}<Check size={12} aria-hidden="true" />
                         </span>
                         {c.pending > 0 && (
                           <span className="badge badge-yellow" style={{ fontSize: 10 }}>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ArrowLeft, XCircle, CheckCircle2, AlertTriangle, UserPlus } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Printer, Search, UserPlus, XCircle } from "lucide-react";
 import { fmt, CATEGORIES, ROLE_BADGE, OBREIRO_ROLES, teamForRole, remainingDeadlineDays } from "@/constants";
 import ChurchSearch from "@/components/ChurchSearch";
 import SearchSelect from "@/components/SearchSelect";
@@ -63,7 +63,7 @@ function RegCard({ reg, onCancel, lang }) {
           <div>
             <div style={{ fontSize: 10, color: "#9ca3af", marginBottom: 1, textTransform: "uppercase", letterSpacing: ".5px" }}>{lang === "en" ? "Fee" : "Taxa"}</div>
             <div style={{ fontSize: 13, fontWeight: 600, color: reg.paid ? "#065f46" : "#b45309" }}>
-              {reg.paid ? `✓ ${lang === "en" ? "Paid" : "Pago"} (${fmt(reg.fee)})` : fmt(reg.fee)}
+              {reg.paid ? `${lang === "en" ? "Paid" : "Pago"} (${fmt(reg.fee)})` : fmt(reg.fee)}
             </div>
           </div>
         )}
@@ -506,7 +506,7 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
                       style={{ width: "100%", marginTop: 8, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
                       onClick={() => setShowBadges(true)}
                     >
-                      🖨️ {activeRelated.length > 0
+                      <Printer size={14} aria-hidden="true" /> {activeRelated.length > 0
                         ? (lang === "en" ? "Reprint badge(s)" : "Reimprimir crachá(s)")
                         : (lang === "en" ? "Reprint badge" : "Reimprimir crachá")}
                     </button>

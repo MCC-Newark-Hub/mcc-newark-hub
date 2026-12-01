@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Ban, BarChart2, BookOpen, ClipboardList, HeartHandshake, Home, IdCard, RefreshCw, Search, Tag, Trash2, Users, X } from "lucide-react";
+import { Ban, BarChart2, BookOpen, ClipboardList, HeartHandshake, Home, Hourglass, IdCard, Lock, RefreshCw, Search, Tag, Trash2, Users, X } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { ROLE_BADGE, fmt, deadlineStatus } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -253,7 +253,7 @@ function ClerkView(props) {
         <div className="page-pad">
           {pendingApprovalList.length > 0 && (
             <div onClick={() => { switchSec("regs"); setTab("approvals"); }} style={{ background: "#fffbeb", border: "1.5px solid #f59e0b", borderRadius: 10, padding: "10px 16px", marginBottom: 14, cursor: "pointer", fontSize: 14, fontWeight: 600, color: "#92400e" }}>
-              ⏳ Você tem {pendingApprovalList.length} solicitaç{pendingApprovalList.length === 1 ? "ão pendente" : "ões pendentes"}.
+              <Hourglass size={14} aria-hidden="true" /> Você tem {pendingApprovalList.length} solicitaç{pendingApprovalList.length === 1 ? "ão pendente" : "ões pendentes"}.
             </div>
           )}
 
@@ -297,7 +297,7 @@ function ClerkView(props) {
                   </div>
                   {bulkSel.length > 0 && (
                     <button className="btn btn-warn btn-sm" onClick={() => setConfirmBulkCancel(true)}>
-                      🚫 {t.bulkCancelBtn} {bulkSel.length}
+                      <Ban size={14} aria-hidden="true" /> {t.bulkCancelBtn} {bulkSel.length}
                     </button>
                   )}
                   <button
@@ -310,7 +310,7 @@ function ClerkView(props) {
                   </button>
                   {restriction && (
                     <span style={{ fontSize: 12, color: "#dc2626", fontWeight: 600 }}>
-                      🔒 {restrictionLabel(restriction, lang)} — contate o Administrador
+                      <Lock size={14} aria-hidden="true" /> {restrictionLabel(restriction, lang)} — contate o Administrador
                     </span>
                   )}
                 </div>
@@ -452,7 +452,7 @@ function ClerkView(props) {
                   <span className="si-icon"><Search size={16} /></span>
                   <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar membro..." />
                 </div>
-                <button className={`btn btn-sm ${groupByFam ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByFam((p) => !p)}>👪 Agrupar por Família</button>
+                <button className={`btn btn-sm ${groupByFam ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByFam((p) => !p)}><Users size={14} aria-hidden="true" /> Agrupar por Família</button>
                 <button className="btn btn-primary" onClick={openNewMember}>+ Novo Membro</button>
               </div>
 
@@ -488,7 +488,7 @@ function ClerkView(props) {
                         return groupByFamily(memberList, families).flatMap((g) => [
                           <tr key={`fg-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                             <td colSpan={5} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                              👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                              <Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                             </td>
                           </tr>,
                           ...g.members.map(renderMemberRow),
@@ -578,7 +578,7 @@ function ClerkView(props) {
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
                 <div style={{ color: "var(--muted)", fontFamily: "monospace", fontSize: 11 }}>{replaceTarget.regNumber}</div>
                 <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                 </div>
               </div>
               {!replaceCandidate ? (
@@ -618,7 +618,7 @@ function ClerkView(props) {
                     <div style={{ fontWeight: 700, fontSize: 15, color: "#166534" }}>{replaceCandidate.name}</div>
                     {replaceCandidate.church && <div style={{ color: "var(--muted)" }}>{replaceCandidate.church}</div>}
                     <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                     </div>
                   </div>
                   <p style={{ fontSize: 12, color: "#6b7280", marginBottom: 12, fontStyle: "italic" }}>

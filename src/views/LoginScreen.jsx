@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardList, HelpCircle, Lock, PartyPopper, Search } from "lucide-react";
+import { ClipboardList, Clock, HelpCircle, Lock, PartyPopper, Search } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import ICMLogo from "@/components/ICMLogo";
 import PinLogin from "@/components/PinLogin";
@@ -93,7 +93,7 @@ function LoginScreen({ login, lang, setLang, event, activeCount, waitlistedCount
                   : (pt ? "Prazo para inscrições e pagamento" : "Registration & payment deadline");
                 return (
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#92400e", background: "#fef3c7", borderRadius: 99, padding: "4px 12px", fontSize: 13, fontWeight: 700, marginTop: 10 }}>
-                    ⏰ {label}: {formatDeadlineDate(event.registration_deadline)}
+                    <Clock size={14} aria-hidden="true" /> {label}: {formatDeadlineDate(event.registration_deadline)}
                   </div>
                 );
               })()}

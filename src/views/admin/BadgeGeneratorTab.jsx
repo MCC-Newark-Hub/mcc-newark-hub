@@ -2,6 +2,7 @@ import { useState } from "react";
 import logoSrc from "@/assets/images/logo/icm-logo.png";
 import { useAppDataContext } from "@/context/AppDataContext";
 import { liveBadgeRegs } from "@/lib/badgeData";
+import { ChartColumn, Printer } from "lucide-react";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -307,14 +308,14 @@ export default function BadgeGeneratorTab({ regs, event, rosters, notify }) {
         <span style={{ fontSize: 13, color: "var(--muted)" }}>{selected.length} selecionado(s) de {filtered.length} exibido(s)</span>
         <div style={{ display: "flex", gap: 8 }}>
           <button className="btn btn-ghost btn-sm" onClick={exportCSV}>
-            📊 Exportar CSV{selected.length > 0 ? ` (${selected.length})` : ""}
+            <ChartColumn size={14} aria-hidden="true" /> Exportar CSV{selected.length > 0 ? ` (${selected.length})` : ""}
           </button>
           <button
             className="btn btn-primary btn-sm"
             disabled={selected.length === 0 || generating}
             onClick={generate}
           >
-            🖨️ {generating ? "Gerando…" : `Gerar Crachás (${selected.length})`}
+            <Printer size={14} aria-hidden="true" /> {generating ? "Gerando…" : `Gerar Crachás (${selected.length})`}
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeftRight, CalendarDays, Check, Hourglass, Users, X } from "lucide-react";
+import { ArrowLeftRight, Banknote, CalendarDays, ChartColumn, Check, Circle, ClipboardList, Clock, Hourglass, RotateCcw, TriangleAlert, Users, X } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { deadlineStatus } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -143,21 +143,21 @@ function GALeaderView(props) {
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowReports((v) => !v)}>
-                {showReports ? "Ocultar Relatórios" : "📊 Relatórios"}
+                {showReports ? "Ocultar Relatórios" : <><ChartColumn size={14} aria-hidden="true" /> Relatórios</>}
               </button>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowFamilies((v) => !v)}>
-                {showFamilies ? "Ocultar Famílias" : `👪 Famílias (${myGaFamilies.length})`}
+                {showFamilies ? "Ocultar Famílias" : <><Users size={14} aria-hidden="true" /> {`Famílias (${myGaFamilies.length})`}</>}
               </button>
               <button className={`btn btn-sm ${groupByFam ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByFam((v) => !v)}>
                 Agrupar por Família
               </button>
               {myChurchGAs.length > 1 && (
                 <button className="btn btn-ghost btn-sm" onClick={() => setShowTransfer((v) => !v)}>
-                  {showTransfer ? "Ocultar Transferência" : "🔀 Transferir Membro"}
+                  {showTransfer ? "Ocultar Transferência" : <><ArrowLeftRight size={14} aria-hidden="true" /> Transferir Membro</>}
                 </button>
               )}
               <button className={`btn btn-sm ${showFuncoes ? "btn-primary" : "btn-ghost"}`} onClick={() => setShowFuncoes((v) => !v)}>
-                {showFuncoes ? "Ocultar Funções" : "📋 Membros com Funções"}
+                {showFuncoes ? "Ocultar Funções" : <><ClipboardList size={14} aria-hidden="true" /> Membros com Funções</>}
               </button>
               <button className="btn btn-primary btn-sm" onClick={() => { setEditingMember(newMemberForm()); setNewFamilyName(""); }}>
                 + Novo Membro
@@ -331,7 +331,7 @@ function GALeaderView(props) {
                       ? "—"
                       : s === "pending"
                         ? t.payAtDesk
-                        : `✓ ${t.confirmed}`}
+                        : `${t.confirmed}`}
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>{memberActions(m, reg, cancelledReg, overdueStatus)}</td>
                 </tr>
@@ -354,9 +354,9 @@ function GALeaderView(props) {
                     <p style={{ fontSize: 12, color: "#6b7280" }}>{ga.church}</p>
                   </div>
                   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                    <span className="badge badge-green">{conf.length}✓</span>
-                    <span className="badge badge-yellow">{pendG.length}⏳</span>
-                    <span className="badge badge-gray">{notR.length}○</span>
+                    <span className="badge badge-green">{conf.length}<Check size={12} aria-hidden="true" /></span>
+                    <span className="badge badge-yellow">{pendG.length}<Hourglass size={12} aria-hidden="true" /></span>
+                    <span className="badge badge-gray">{notR.length}<Circle size={12} aria-hidden="true" /></span>
                     <button className="btn btn-ghost btn-xs" onClick={() => setManagingGA(ga)}><Users size={14} aria-hidden="true" /> Gerenciar Membros</button>
                     <ViewToggle mode={viewMode} onChange={setViewMode} />
                   </div>
@@ -389,7 +389,7 @@ function GALeaderView(props) {
                           ? groupByFamily(gam, families).flatMap((g) => [
                               <tr key={`fg-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                                 <td colSpan={6} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                                  👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                                  <Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                                 </td>
                               </tr>,
                               ...g.members.map(renderMemberRow),
@@ -411,7 +411,7 @@ function GALeaderView(props) {
                       color: "#92400e",
                     }}
                   >
-                    ⚠️{" "}
+                    <TriangleAlert size={14} aria-hidden="true" />{" "}
                     <strong>
                       {notR.length} {t.notRegisteredWarn}:
                     </strong>{" "}
@@ -429,7 +429,7 @@ function GALeaderView(props) {
                       color: "#1e40af",
                     }}
                   >
-                    💵{" "}
+                    <Banknote size={14} aria-hidden="true" />{" "}
                     <strong>
                       {pendG.length} {t.pendPayWarn}
                     </strong>{" "}
@@ -528,7 +528,7 @@ function GALeaderView(props) {
       {requestTarget && (
         <Modal onClose={() => { setRequestTarget(null); setRequestNote(""); }} maxWidth={380}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>{requestTarget.type === "reactivation" ? "♻️" : "⏰"}</div>
+            <div style={{ marginBottom: 10, lineHeight: 0, color: "var(--text-secondary)" }} aria-hidden="true">{requestTarget.type === "reactivation" ? <RotateCcw size={32} strokeWidth={1.5} /> : <Clock size={32} strokeWidth={1.5} />}</div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 17, marginBottom: 10 }}>
               {requestTarget.type === "reactivation" ? t.requestReactivation : t.requestExtension}
             </h3>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Search, X } from "lucide-react";
+import { Church, Pencil, Search, X } from "lucide-react";
 import { ROLE_GROUPS } from "@/constants";
 import { musicPicks } from "@/lib/musicianFields";
 import { FUNC_GROUPS as SHARED_FUNC_GROUPS, saveMemberPicks } from "@/lib/memberRoles";
@@ -88,7 +88,7 @@ export default function MemberFunctionsView({ members, setMembers, gas, notify, 
         </div>
         {churchLock ? (
           <span style={{ fontSize: 13, color: "var(--muted)", padding: "4px 10px", background: "var(--bg2)", borderRadius: 6, border: "1px solid var(--border)" }}>
-            ⛪ {churchLock}
+            <Church size={14} aria-hidden="true" /> {churchLock}
           </span>
         ) : churchOptions && (
           <select
@@ -209,7 +209,7 @@ export default function MemberFunctionsView({ members, setMembers, gas, notify, 
                         else { setMinistryAddGroup(group.id); setMinistryAddSearch(""); setMinistryAddRole(group.roles.length === 1 ? group.roles[0] : ""); }
                       }}
                     >
-                      {ministryAddGroup === group.id ? "✕" : "+ Adicionar"}
+                      {ministryAddGroup === group.id ? t.cancel : "+ Adicionar"}
                     </button>
                   )}
                 </div>

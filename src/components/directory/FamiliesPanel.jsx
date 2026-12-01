@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronUp, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import { ChevronUp, Church, Pencil, Plus, Search, Trash2, Users, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { mapFamily } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
@@ -251,7 +251,7 @@ export default function FamiliesPanel({ members, families, setFamilies, gas, sho
               {groupedList ? groupedList.flatMap((grp) => [
                 <tr key={`grp-${grp.key}`} style={{ background: "var(--bg2)" }}>
                   <td colSpan={colCount} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                    {groupBy === "church" ? "🏛" : "👥"} {grp.key} <span style={{ opacity: .65, fontWeight: 400 }}>({grp.items.length})</span>
+                    {groupBy === "church" ? <Church size={14} aria-hidden="true" /> : <Users size={14} aria-hidden="true" />} {grp.key} <span style={{ opacity: .65, fontWeight: 400 }}>({grp.items.length})</span>
                   </td>
                 </tr>,
                 ...grp.items.map(renderRow),
