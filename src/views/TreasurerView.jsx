@@ -52,7 +52,7 @@ function BalanceTab({ eventRegs, expenses, extras }) {
   return (
     <div>
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, marginBottom: 18 }}>Balanço Financeiro</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12, marginBottom: 28 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 28 }}>
         {cards.map(({ label, value, color, sub }) => (
           <div key={label} className="card" style={{ padding: "14px 16px", borderTop: `3px solid ${color}` }}>
             <div style={{ fontSize: 22, fontWeight: 800, color }}>{value}</div>

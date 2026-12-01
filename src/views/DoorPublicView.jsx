@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import ICMLogo from "@/components/ICMLogo";
 import DoorCalendar from "@/components/DoorCalendar";
 import { STRINGS } from "@/i18n/strings";
-import { monthKey, isMonthKey, shiftMonth } from "@/lib/doorSchedule";
+import { monthKey, isMonthKey, shiftMonth, monthTitle } from "@/lib/doorSchedule";
 import { fetchMonth, DOOR_PUBLIC_PATH } from "@/lib/doorData";
 
 // /portaria/<YYYY-MM>: read-only month calendar of the door schedule, open only once published.
@@ -26,7 +26,7 @@ export default function DoorPublicView({ lang = "pt", setLang }) {
   }, [month]);
 
   const go = (delta) => navigate(`${DOOR_PUBLIC_PATH}/${shiftMonth(month, delta)}`);
-  const title = new Date(`${month}-01T12:00:00`).toLocaleDateString(lang === "en" ? "en-US" : "pt-BR", { month: "long", year: "numeric" });
+  const title = monthTitle(month, lang);
   const status = state.month === month ? state.status : "loading";
   const message = { loading: "…", error: tt.doorLoadFailed, unpublished: tt.doorNotPublished }[status];
 
@@ -45,7 +45,7 @@ export default function DoorPublicView({ lang = "pt", setLang }) {
 
         <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <button className="btn btn-ghost btn-sm" onClick={() => go(-1)} aria-label={tt.doorPrev}><ChevronLeft size={16} /></button>
-          <strong style={{ minWidth: 170, textAlign: "center", textTransform: "capitalize", fontSize: 18 }}>{title}</strong>
+          <strong style={{ minWidth: 170, textAlign: "center", fontSize: 18 }}>{title}</strong>
           <button className="btn btn-ghost btn-sm" onClick={() => go(1)} aria-label={tt.doorNext}><ChevronRight size={16} /></button>
         </div>
 

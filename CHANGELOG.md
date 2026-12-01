@@ -13,6 +13,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Responsive finish** (responsive review, step 6):
+  - Tesouraria's six number cards fill one row on desktop and pair up on phones (`auto-fit, minmax(150px,1fr)`), instead of leaving one card alone on the last row.
+  - Famílias: "Excluir TODAS (N)" moved into the "Mais" menu as "Excluir todas (N)" / "Delete all (N)", like Membros and Grupos de Assistência.
 - **Long tab rows become one scrolling line** (responsive review, step 5): below 1200px, `.tab-bar` keeps its tabs on one line that scrolls sideways, with a fade at the edge, instead of wrapping into 3–6 rows (Relatórios has 13 tabs, Funções 11). The new `useActiveIntoView` hook scrolls the strip (not the page) so the selected tab stays in view. Applied to Relatórios, Inscrições (admin and Secretaria), the Diretório tabs and Funções. Desktop keeps the wrapping rows. New render test for Relatórios.
 - **Tables that fit the screen** (responsive review, step 4):
   - **Column priority.** Wide tables drop their least important columns first instead of letting the sticky "Ações" column cover the middle ones (Igreja showed as one letter on a laptop and was hidden on an iPad). New classes in `index.css`: `.col-name` (name never under 160px), `.col-tab` (hidden on tablet), `.col-opt` (shown from 1600px), `.col-low` (shown from 1800px), `.col-wide` (hidden on phones). Every column is still in the row's detail view.
@@ -89,6 +92,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
 ### Fixed
+- Month titles on the door schedule read "Dezembro de 2026" instead of "Dezembro De 2026" (new `monthTitle` in `src/lib/doorSchedule.js`, which capitalizes only the first letter).
 - "Novo GA" button showed two plus signs ("+ + Novo GA").
 - Editar Membro (Secretaria, líder de GA, CMS): saving a member no longer moves them to the editor's own church. The church now follows the member's group, or stays the member's own; only a new member without a group takes the editor's church. A secretary based in New York who sees every church had moved a Newark 2 member to New York this way (`src/lib/memberChurch.js`).
 

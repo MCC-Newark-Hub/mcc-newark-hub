@@ -5,6 +5,8 @@ import { mapFamily } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import BulkBar from "@/components/BulkBar";
+import MoreMenu from "@/components/MoreMenu";
+import { useT } from "@/i18n/strings";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
@@ -17,6 +19,7 @@ function familyGas(family, members, gas) {
 
 // canDelete=false (GA leader in the Diretório) keeps create and edit but hides every delete.
 export default function FamiliesPanel({ members, families, setFamilies, gas, showGroup, showChurch, notify, logAudit, canDelete = true }) {
+  const t = useT();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("name");   // "name" | "group" | "church"
   const [groupBy, setGroupBy] = useState("none"); // "none" | "group" | "church"
@@ -169,10 +172,11 @@ export default function FamiliesPanel({ members, families, setFamilies, gas, sho
         <div style={{ display: "flex", gap: 10, marginLeft: "auto", alignItems: "center" }}>
           <button className="btn btn-primary btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => openNew({ name: "", selectedMembers: [] })}><Plus size={14} /> Nova Família</button>
           {canDelete && (families || []).length > 0 && (
-            <button className="btn btn-danger btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }}
-              onClick={() => setDeleting({ ids: (families || []).map((f) => f.id).filter(Boolean), label: "" })}>
-              <Trash2 size={13} /> Excluir TODAS ({(families || []).length})
-            </button>
+            <MoreMenu label={t.actMore} ariaLabel={t.actMoreLabel} items={[{
+              key: "delete-all", danger: true, icon: <Trash2 size={14} />,
+              label: t.dirDeleteAllFamilies.replace("{n}", (families || []).length),
+              onClick: () => setDeleting({ ids: (families || []).map((f) => f.id).filter(Boolean), label: "" }),
+            }]} />
           )}
         </div>
       </div>
