@@ -194,14 +194,14 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
             </button>
           )}
           {event?.registrations_locked && (
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#dc2626", padding: "6px 12px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: "var(--neutral-fg)", padding: "6px 12px", background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 8 }}>
               <Lock size={14} aria-hidden="true" /> Inscrições Encerradas
             </span>
           )}
         </div>
       </div>
       {event?.registrations_locked && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "#dc2626", fontWeight: 600 }}>
+        <div style={{ background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13, color: "var(--neutral-fg)", fontWeight: 600 }}>
           <Lock size={14} aria-hidden="true" /> Inscrições encerradas — pendentes movidos para lista de espera, pagos promovidos para a lista principal.
         </div>
       )}
@@ -217,8 +217,8 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
         </div>
       )}
       {confirmClose && (
-        <div style={{ background: "#fef2f2", border: "2px solid #dc2626", borderRadius: 10, padding: "16px", marginBottom: 14 }}>
-          <div style={{ fontWeight: 700, fontSize: 15, color: "#dc2626", marginBottom: 8 }}><Lock size={14} aria-hidden="true" /> Confirmar Encerramento de Inscrições</div>
+        <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 10, padding: "16px", marginBottom: 14 }}>
+          <div style={{ fontWeight: 700, fontSize: 15, color: "var(--danger-fg)", marginBottom: 8 }}><Lock size={14} aria-hidden="true" /> Confirmar Encerramento de Inscrições</div>
           <div style={{ fontSize: 13, color: "#374151", marginBottom: 12 }}>
             Esta ação irá:<br />
             • Mover <strong>todos os pendentes</strong> para a lista de espera<br />
@@ -1344,6 +1344,7 @@ function makeTh(sk, sd, toggle) {
 // ── Directory ─────────────────────────────────────────────────────────────────
 
 export function AdminDirectory({ churches, setChurches, members, setMembers, families, setFamilies, gas, setGas, rosters, setRosters, dbTeams, setDbTeams, dbInstruments, setDbInstruments, dbVoiceTypes, setDbVoiceTypes, dbCategories, dbFunctions, dbImmigrationStatuses, events, regs, setRegs, notify, logAudit , tabs: onlyTabs, title = "Diretório" }) {
+  const t = useT();
   const ALL_TABS = [
     { id: "churches",    label: "Igrejas",               count: churches?.length },
     { id: "church_groups", label: "Polos e Áreas" },
@@ -2161,10 +2162,11 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
               }}><Download size={13} /> Exportar CSV ({list.length})</button>
               <ViewToggle mode={memberView} onChange={setMemberView} />
               {(members || []).length > 0 && (
-                <button className="btn btn-danger btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }}
-                  onClick={() => setDeleting({ ids: (members || []).map((m) => m.id).filter(Boolean), label: "" })}>
-                  <Trash2 size={13} /> Excluir TODOS ({(members || []).length})
-                </button>
+                <MoreMenu label={t.actMore} ariaLabel={t.actMoreLabel} items={[{
+                  key: "delete-all", danger: true, icon: <Trash2 size={14} />,
+                  label: t.dirDeleteAll.replace("{n}", (members || []).length),
+                  onClick: () => setDeleting({ ids: (members || []).map((m) => m.id).filter(Boolean), label: "" }),
+                }]} />
               )}
             </div>
             {memberView === "cards" ? (

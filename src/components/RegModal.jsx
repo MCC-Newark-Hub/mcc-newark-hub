@@ -305,13 +305,13 @@ function RegModal({
         {isFull && (
           <div
             style={{
-              background: "#fff0e6",
-              border: "1.5px solid #ff6b35",
+              background: "var(--warn-bg)",
+              border: "1px solid var(--warn-border)",
               borderRadius: 8,
               padding: "10px 14px",
               marginBottom: 12,
               fontSize: 13,
-              color: "#c4390a",
+              color: "var(--warn-fg)",
               fontWeight: 600,
             }}
           >

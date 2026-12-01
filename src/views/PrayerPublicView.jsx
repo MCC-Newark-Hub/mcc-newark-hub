@@ -363,7 +363,7 @@ function PrayerBoard({ lang, setLang }) {
                       type="button"
                       onClick={(e) => { e.stopPropagation(); removeMine(s); }}
                       aria-label={tt.prayerRemoveMySlot}
-                      style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", padding: 0, display: "flex", marginLeft: "auto" }}
+                      style={{ background: "none", border: "none", cursor: "pointer", color: "var(--danger)", padding: 0, display: "flex", marginLeft: "auto" }}
                     >
                       <X size={16} />
                     </button>
@@ -410,7 +410,7 @@ function PrayerBoard({ lang, setLang }) {
     body = <p style={{ textAlign: "center", color: "#6b7280", fontSize: 14, padding: "30px 0" }}>{tt.prayerLoading}</p>;
   } else if (loadError && !period) {
     body = (
-      <p style={{ textAlign: "center", color: "#991b1b", fontSize: 14, padding: "30px 0" }}>
+      <p style={{ textAlign: "center", color: "var(--danger-fg)", fontSize: 14, padding: "30px 0" }}>
         {tt.prayerCouldNotLoadThe}
       </p>
     );
@@ -528,7 +528,7 @@ function PrayerBoard({ lang, setLang }) {
             />
             )}
           </div>
-          {formError && <div role="alert" style={{ color: "#991b1b", fontSize: 13, fontWeight: 600, marginTop: 10 }}>{formError}</div>}
+          {formError && <div role="alert" style={{ color: "var(--danger-fg)", fontSize: 13, fontWeight: 600, marginTop: 10 }}>{formError}</div>}
         </div>
 
         <div style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap", marginBottom: 14 }}>
@@ -549,7 +549,7 @@ function PrayerBoard({ lang, setLang }) {
         </div>
 
         {loadError && (
-          <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 14 }}>
+          <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-fg)", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 14 }}>
             {tt.prayerCouldNotRefreshThe}
           </div>
         )}
@@ -594,9 +594,9 @@ function PrayerBoard({ lang, setLang }) {
             width: "calc(100% - 32px)", maxWidth: 520, boxSizing: "border-box",
             borderRadius: 10, padding: "12px 16px", fontSize: 14, fontWeight: 600,
             boxShadow: "0 8px 30px rgba(0,0,0,.25)",
-            background: notice.type === "ok" ? "#f0fdf4" : "#fef2f2",
-            border: `1px solid ${notice.type === "ok" ? "#86efac" : "#fca5a5"}`,
-            color: notice.type === "ok" ? "#166534" : "#991b1b",
+            background: notice.type === "ok" ? "#f0fdf4" : "var(--danger-bg)",
+            border: `1px solid ${notice.type === "ok" ? "#86efac" : "var(--danger-border)"}`,
+            color: notice.type === "ok" ? "#166534" : "var(--danger-fg)",
             display: "flex", alignItems: "flex-start", gap: 10,
           }}
         >

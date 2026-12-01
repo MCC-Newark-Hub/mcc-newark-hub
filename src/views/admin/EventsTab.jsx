@@ -273,12 +273,12 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                     Sou administrador e quero excluir mesmo assim
                   </button>
                 ) : (
-                  <div style={{ background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 8, padding: "12px 14px" }}>
-                    <p style={{ fontSize: 12, color: "#991b1b", marginBottom: 10, lineHeight: 1.5 }}>
+                  <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 8, padding: "12px 14px" }}>
+                    <p style={{ fontSize: 12, color: "var(--danger-fg)", marginBottom: 10, lineHeight: 1.5 }}>
                       <TriangleAlert size={14} aria-hidden="true" /> Isso excluirá permanentemente o evento e <strong>todas as {confirmDelete.regCount} inscrições</strong> vinculadas,
                       incluindo pagamentos registrados. Não pode ser desfeito.
                     </p>
-                    <label style={{ fontSize: 12, color: "#991b1b" }}>
+                    <label style={{ fontSize: 12, color: "var(--danger-fg)" }}>
                       Digite <strong>{confirmDelete.name}</strong> para confirmar:
                     </label>
                     <input

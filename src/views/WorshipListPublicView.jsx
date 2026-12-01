@@ -295,7 +295,7 @@ export function ServiceListForm({ tt, lang, today, songs, songsById, onSongCreat
   };
 
   const setField = (k) => (e) => setHeader((h) => ({ ...h, [k]: e.target.value }));
-  const noticeColors = { ok: ["#dcfce7", "#166534"], error: ["#fee2e2", "#991b1b"], info: ["#e0e7ff", "#3730a3"] };
+  const noticeColors = { ok: ["#dcfce7", "#166534"], error: ["#fee2e2", "var(--danger-fg)"], info: ["#e0e7ff", "#3730a3"] };
 
   return (
     <div style={{ display: "grid", gap: 14 }}>

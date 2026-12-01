@@ -123,7 +123,7 @@ export default function ChurchGroupsPanel({ churches, notify, logAudit }) {
         </button>
       </div>
 
-      {loadError && <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 14 }}>{loadError}</div>}
+      {loadError && <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-fg)", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 14 }}>{loadError}</div>}
       {!loaded && <p style={{ color: "var(--muted)", fontSize: 14 }}>Carregando…</p>}
       {loaded && !loadError && groups.length === 0 && <p style={{ color: "var(--muted)", fontSize: 14 }}>Nenhum grupo criado ainda.</p>}
 
@@ -136,7 +136,7 @@ export default function ChurchGroupsPanel({ churches, notify, logAudit }) {
                 <span style={{ fontWeight: 700, fontSize: 15, flex: 1 }}>{g.name}</span>
                 <span className="badge badge-green">{kindLabel(g.kind)}</span>
                 <button className="btn btn-ghost btn-xs" onClick={() => openEdit(g)} aria-label="Editar"><Pencil size={12} /></button>
-                <button className="btn btn-ghost btn-xs" style={{ color: "#dc2626" }} onClick={() => setDeleting(g)} aria-label="Excluir"><Trash2 size={12} /></button>
+                <button className="btn btn-danger btn-xs" onClick={() => setDeleting(g)} aria-label="Excluir"><Trash2 size={12} /></button>
               </div>
               <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 6 }}>{list.length} {list.length === 1 ? "igreja" : "igrejas"}</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
@@ -167,7 +167,7 @@ export default function ChurchGroupsPanel({ churches, notify, logAudit }) {
             </div>
             <label>Igrejas do grupo</label>
             <MultiCheckList items={items} selected={form.churchIds} onChange={(churchIds) => setForm({ ...form, churchIds })} placeholder="Buscar igreja…" />
-            {formError && <div style={{ color: "#991b1b", fontSize: 13, marginTop: 10 }}>{formError}</div>}
+            {formError && <div style={{ color: "var(--danger-fg)", fontSize: 13, marginTop: 10 }}>{formError}</div>}
             <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
               <button type="button" className="btn btn-ghost" style={{ flex: 1 }} disabled={saving} onClick={() => setForm(null)}>Cancelar</button>
               <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={saving}>{saving ? "Salvando…" : "Salvar"}</button>
@@ -185,7 +185,7 @@ export default function ChurchGroupsPanel({ churches, notify, logAudit }) {
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setDeleting(null)}>Cancelar</button>
-              <button className="btn btn-primary" style={{ flex: 1, background: "#dc2626" }} onClick={remove}>Excluir</button>
+              <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={remove}>Excluir</button>
             </div>
           </div>
         </div>

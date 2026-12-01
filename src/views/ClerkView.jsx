@@ -574,7 +574,7 @@ function ClerkView(props) {
                 <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}><RefreshCw size={14} aria-hidden="true" /> Solicitar Substituição</h3>
                 <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
               </div>
-              <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
+              <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
                 <div style={{ color: "var(--muted)", fontFamily: "monospace", fontSize: 11 }}>{replaceTarget.regNumber}</div>
                 <div style={{ color: "var(--muted)", marginTop: 4 }}>

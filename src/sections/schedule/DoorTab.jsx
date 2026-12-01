@@ -206,7 +206,7 @@ export default function DoorTab({ lang }) {
 
   return (
     <div>
-      {loadError && <div role="alert" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 8, fontSize: 13, background: "#fef2f2", color: "#991b1b" }}>{tt.doorLoadFailed}</div>}
+      {loadError && <div role="alert" style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 8, fontSize: 13, background: "var(--danger-bg)", color: "var(--danger-fg)" }}>{tt.doorLoadFailed}</div>}
 
       {/* Availability matrix */}
       <section style={card}>

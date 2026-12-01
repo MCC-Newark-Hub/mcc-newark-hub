@@ -220,7 +220,7 @@ export default function RegistrationsTab(props) {
           <button className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
           <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={t.contactsCsvTitle}><Contact size={14} aria-hidden="true" /> {exportingContacts ? "…" : t.contactsCsv}</button>
           {event?.registrations_locked && (
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#dc2626", padding: "6px 10px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 6 }}><Lock size={14} aria-hidden="true" /> Encerrado</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--neutral-fg)", padding: "6px 10px", background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 6 }}><Lock size={14} aria-hidden="true" /> Encerrado</span>
           )}
           <button className="btn btn-primary" onClick={() => setShowReg(true)}>{t.addNew}</button>
         </div>
@@ -474,7 +474,7 @@ export default function RegistrationsTab(props) {
                 <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}><RefreshCw size={14} aria-hidden="true" /> Substituir Inscrito</h3>
                 <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
               </div>
-              <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
+              <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
                 <div style={{ color: "var(--muted)", fontFamily: "monospace", fontSize: 11 }}>{replaceTarget.regNumber}</div>
                 <div style={{ color: "var(--muted)", marginTop: 4 }}>

@@ -48,6 +48,7 @@
   --ok-bg:#ecfdf5; --ok-fg:#065f46; --danger-bg:#fef2f2; --danger-fg:#991b1b;
   --warn-bg:#fffbeb; --warn-fg:#92400e; --neutral-bg:#f3f4f6; --neutral-fg:#4b5563;
   --info-bg:#eff6ff; --info-fg:#1e40af;
+  --ok-border:#86efac; --warn-border:#fcd34d; --danger-border:#fca5a5; --info-border:#bfdbfe;
   /* Wine as text on light surfaces; a lighter wine in dark mode so it stays readable */
   --primary-text:var(--icm-crimson-deep);
 
@@ -81,6 +82,7 @@
   --ok-bg:rgba(45,138,78,.16); --ok-fg:#86efac; --danger-bg:rgba(192,57,43,.18); --danger-fg:#fca5a5;
   --warn-bg:rgba(180,83,9,.18); --warn-fg:#fcd34d; --neutral-bg:rgba(255,255,255,.06); --neutral-fg:#b8ccd9;
   --info-bg:rgba(59,130,246,.16); --info-fg:#93c5fd;
+  --ok-border:rgba(134,239,172,.35); --warn-border:rgba(252,211,77,.35); --danger-border:rgba(252,165,165,.35); --info-border:rgba(147,197,253,.35);
   --primary-text:#f19ca3;
   --bg:var(--icm-navy-deep);
   --bg2:#021c33;

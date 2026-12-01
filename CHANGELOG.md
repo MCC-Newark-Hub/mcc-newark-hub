@@ -13,6 +13,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Less red** (visual refresh, step 6): red now only means an error or a loss of data.
+  - **"Excluir TODOS"** in Membros and Grupos de Assistência moved into a "Mais" menu, as "Excluir todos (N)" / "Delete all (N)". The confirmation step is unchanged.
+  - **Notices by meaning:** the public form's payment policy is now an info (blue) box; the "unpaid registrations go to the waitlist after N days" notices are warnings (amber); "Inscrições encerradas" is a neutral state chip; the "evento lotado" notice in the registration form is amber; the person-being-replaced card is neutral.
+  - **Hand-made red buttons** (Oração, Polos e Áreas, Listas, registration lookup) now use `btn-danger` (outline) or `btn-danger-solid` (inside confirmations).
+  - **Error boxes** use the `--danger-*` tokens, so they follow dark mode. New border tokens: `--ok-border`, `--warn-border`, `--danger-border`, `--info-border`.
+  - Raw hex colors in JSX: 1396 → 1303 (`HEX_BUDGET` lowered).
 - **Icons instead of emoji, part 2** (visual refresh, step 5):
   - **What changed:** about 130 more emoji become Lucide icons or are dropped, in 36 files. That covers:
     - button labels kept in `strings.js` (Aprovar, Negar, Pago, Imprimir, the check-in confirm button, the approval types): the emoji leave the string and an icon goes next to the button where it helps;

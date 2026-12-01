@@ -5,6 +5,7 @@ import { mapGA } from "@/hooks/useAppData";
 import SearchSelect from "@/components/SearchSelect";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import BulkBar from "@/components/BulkBar";
+import MoreMenu from "@/components/MoreMenu";
 import { useT } from "@/i18n/strings";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -235,10 +236,11 @@ export default function GroupsPanel({ members, setMembers, gas, setGas, churches
       <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
         <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => openNew({ name: "", church: lockChurch ? (defaultChurch || "") : "", leaderId: "", description: "" })}><Plus size={14} /> Novo Grupo</button>
         {(gas || []).length > 0 && (
-          <button className="btn btn-danger btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }}
-            onClick={() => setDeleting({ ids: (gas || []).map((g) => g.id).filter(Boolean), label: "" })}>
-            <Trash2 size={13} /> Excluir TODOS ({(gas || []).length})
-          </button>
+          <MoreMenu label={t.actMore} ariaLabel={t.actMoreLabel} items={[{
+            key: "delete-all", danger: true, icon: <Trash2 size={14} />,
+            label: t.dirDeleteAll.replace("{n}", (gas || []).length),
+            onClick: () => setDeleting({ ids: (gas || []).map((g) => g.id).filter(Boolean), label: "" }),
+          }]} />
         )}
       </div>
     </div>

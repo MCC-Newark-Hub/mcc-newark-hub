@@ -349,7 +349,7 @@ export default function SetlistTab({ lang }) {
                     <ArrowDown size={14} />
                   </button>
                   <button onClick={() => removeEntry(e.id)}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", padding: 4 }}>
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "var(--danger)", padding: 4 }}>
                     <Trash2 size={14} />
                   </button>
                 </span>

@@ -63,9 +63,9 @@ function TermsContent({ termLang, deadlineDays }) {
       <div style={s}>
         <h4 style={h}>{pt ? "3. Cancelamento" : "3. Cancellation"}</h4>
         {deadlineDays && (
-          <div style={{ background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 8, padding: "10px 12px", marginBottom: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
+          <div style={{ background: "var(--warn-bg)", border: "1px solid var(--warn-border)", color: "var(--warn-fg)", borderRadius: 8, padding: "10px 12px", marginBottom: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
             <span style={{ flexShrink: 0 }} aria-hidden="true"><TriangleAlert size={16} /></span>
-            <p style={{ ...p, margin: 0, color: "#991b1b" }}>
+            <p style={{ ...p, margin: 0, color: "var(--warn-fg)" }}>
               {pt
                 ? <><span style={{ fontWeight: 800 }}>Inscrições não pagas serão movidas para a LISTA DE ESPERA após {deadlineDays} dias</span> sem confirmação de pagamento. O retorno à lista principal ocorre somente após o pagamento, se houver vagas.</>
                 : <><span style={{ fontWeight: 800 }}>Unpaid registrations will be moved to the WAITING LIST after {deadlineDays} days</span> without payment confirmation. Return to the main list occurs only after payment, if spots are available.</>}
@@ -270,9 +270,9 @@ function PublicConfirmationInline({ regs, email, event, lang, t, onReset, onHome
 
                 {/* Deadline warning inside payment card */}
                 {deadlineDays && (
-                  <div style={{ marginTop: 12, background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 8, padding: "10px 12px", display: "flex", gap: 8, alignItems: "flex-start" }}>
+                  <div style={{ marginTop: 12, background: "var(--warn-bg)", border: "1px solid var(--warn-border)", color: "var(--warn-fg)", borderRadius: 8, padding: "10px 12px", display: "flex", gap: 8, alignItems: "flex-start" }}>
                     <span style={{ flexShrink: 0 }} aria-hidden="true"><TriangleAlert size={16} /></span>
-                    <p style={{ margin: 0, fontSize: 13, color: "#991b1b", lineHeight: 1.5 }}>
+                    <p style={{ margin: 0, fontSize: 13, color: "var(--warn-fg)", lineHeight: 1.5 }}>
                       {pt
                         ? <><strong>Efetue o pagamento em até {deadlineDays} dias.</strong> Após esse prazo, sua inscrição será movida para a lista de espera e retornará à lista principal somente após o pagamento, se houver vagas.</>
                         : <><strong>Complete payment within {deadlineDays} days.</strong> After this period, your registration will be moved to the waiting list and will only return to the main list after payment, if spots are available.</>}
@@ -828,14 +828,14 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                     </p>
                   </div>
 
-                  <div style={{ background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 12, padding: "16px 18px", marginBottom: 24 }}>
+                  <div style={{ background: "var(--info-bg)", border: "1px solid var(--info-border)", borderRadius: 12, padding: "16px 18px", marginBottom: 24 }}>
                     <ul style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 10 }}>
                       <li style={{ fontSize: 14, color: "#374151", lineHeight: 1.6 }}>
                         {lang === "en"
                           ? "Payment must be made in cash, in person, to authorized staff at the event."
                           : "O pagamento deve ser feito em dinheiro, presencialmente, com a equipe autorizada no evento."}
                       </li>
-                      <li style={{ fontSize: 14, color: "#991b1b", fontWeight: 700, lineHeight: 1.6 }}>
+                      <li style={{ fontSize: 14, color: "var(--info-fg)", fontWeight: 700, lineHeight: 1.6 }}>
                         {lang === "en"
                           ? "We do not accept Zelle, Venmo, PayPal, Cash App, or credit/debit cards."
                           : "Não aceitamos Zelle, Venmo, PayPal, Cash App ou cartões de crédito/débito."}
@@ -1352,7 +1352,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
 
               {/* Cash/in-person payment acknowledgment — shown only when there's a fee */}
               {totalFee > 0 && (
-                <div style={{ background: cashChecked ? "#fef2f2" : "#f0f9ff", border: `1.5px solid ${cashChecked ? "#fca5a5" : "#7dd3fc"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
+                <div style={{ background: cashChecked ? "var(--danger-bg)" : "#f0f9ff", border: `1.5px solid ${cashChecked ? "var(--danger-border)" : "#7dd3fc"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
                   <div className="cb">
                     <input type="checkbox" id="cash-ack" checked={cashAcknowledged} onChange={(e) => { setCashAcknowledged(e.target.checked); setCashChecked(false); }} />
                     <label htmlFor="cash-ack" style={{ fontSize: 13, fontWeight: 600, color: "#0c4a6e" }}>
@@ -1367,7 +1367,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
 
               {/* Deadline acknowledgement — shown only when event has a deadline */}
               {deadlineDays && (
-                <div style={{ background: deadlineError ? "#fef2f2" : "#fff7ed", border: `1.5px solid ${deadlineError ? "#fca5a5" : "#f59e0b"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
+                <div style={{ background: deadlineError ? "var(--danger-bg)" : "#fff7ed", border: `1.5px solid ${deadlineError ? "var(--danger-border)" : "#f59e0b"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
                   <div style={{ display: "flex", gap: 6, alignItems: "flex-start", marginBottom: 8 }}>
                     <span style={{ flexShrink: 0 }} aria-hidden="true"><TriangleAlert size={20} /></span>
                     <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#92400e", lineHeight: 1.5 }}>

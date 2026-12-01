@@ -78,7 +78,7 @@ function RegCard({ reg, onCancel, lang }) {
       {canCancel && (
         <button
           onClick={onCancel}
-          style={{ marginTop: 12, background: "none", border: "1px solid #fca5a5", borderRadius: 6, padding: "5px 12px", fontSize: 12, cursor: "pointer", color: "#dc2626", display: "flex", alignItems: "center", gap: 4 }}
+          style={{ marginTop: 12, background: "none", border: "1px solid var(--danger-border)", borderRadius: 6, padding: "5px 12px", fontSize: 12, cursor: "pointer", color: "#dc2626", display: "flex", alignItems: "center", gap: 4 }}
         >
           <XCircle size={13} /> {lang === "en" ? "Cancel registration" : "Cancelar inscrição"}
         </button>
@@ -407,7 +407,7 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
               </p>
               {nameResults.length > 0 && !found && renderResults(nameResults)}
               {nameQuery.length > 1 && nameResults.length === 0 && !found && (
-                <div style={{ padding: "12px 14px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, fontSize: 13, color: "#991b1b", marginBottom: 12 }}>
+                <div style={{ padding: "12px 14px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 8, fontSize: 13, color: "var(--danger-fg)", marginBottom: 12 }}>
                   {lang === "en" ? "No registrations found for that name." : "Nenhuma inscrição encontrada com esse nome."}
                 </div>
               )}
@@ -415,7 +415,7 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
           )}
 
           {notFound && (
-            <div style={{ padding: "12px 14px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, fontSize: 13, color: "#991b1b", marginBottom: 12 }}>
+            <div style={{ padding: "12px 14px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 8, fontSize: 13, color: "var(--danger-fg)", marginBottom: 12 }}>
               {lang === "en" ? "Registration not found. Check the number and try again." : "Inscrição não encontrada. Verifique o número e tente novamente."}
             </div>
           )}
@@ -454,12 +454,12 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
                 if (remaining === null || remaining <= 0) return null;
                 const urgent = remaining <= 2;
                 return (
-                  <div style={{ background: urgent ? "#fef2f2" : "#fef3c7", border: `1.5px solid ${urgent ? "#fca5a5" : "#f59e0b"}`, borderRadius: 10, padding: "12px 14px", marginBottom: 12 }}>
-                    <div style={{ fontWeight: 700, fontSize: 13, color: urgent ? "#991b1b" : "#92400e", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}>
+                  <div style={{ background: urgent ? "var(--danger-bg)" : "#fef3c7", border: `1.5px solid ${urgent ? "var(--danger-border)" : "#f59e0b"}`, borderRadius: 10, padding: "12px 14px", marginBottom: 12 }}>
+                    <div style={{ fontWeight: 700, fontSize: 13, color: urgent ? "var(--danger-fg)" : "#92400e", marginBottom: 4, display: "flex", alignItems: "center", gap: 6 }}>
                       <AlertTriangle size={14} />
                       {lang === "en" ? `${remaining} day${remaining === 1 ? "" : "s"} left to pay` : `${remaining} dia${remaining === 1 ? "" : "s"} para pagar`}
                     </div>
-                    <p style={{ margin: 0, fontSize: 13, color: urgent ? "#991b1b" : "#78350f", lineHeight: 1.5 }}>
+                    <p style={{ margin: 0, fontSize: 13, color: urgent ? "var(--danger-fg)" : "#78350f", lineHeight: 1.5 }}>
                       {lang === "en"
                         ? `Pay within ${remaining} day${remaining === 1 ? "" : "s"} to keep your spot. After this deadline, your registration will be moved to the waiting list and will only return to the main list after payment, if spots are available.`
                         : `Pague em até ${remaining} dia${remaining === 1 ? "" : "s"} para garantir sua vaga. Após esse prazo, sua inscrição será movida para a lista de espera e retornará à lista principal somente após o pagamento, se houver vagas.`}
@@ -483,7 +483,7 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
                       {!found.cancelled && (
                         <button
                           className="btn btn-ghost"
-                          style={{ width: "100%", marginTop: 4, color: "#991b1b", borderColor: "#fca5a5", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
+                          style={{ width: "100%", marginTop: 4, color: "var(--danger-fg)", borderColor: "var(--danger-border)", fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}
                           onClick={() => setCancelTarget([found.id, ...activeRelated.map((r) => r.id)])}
                         >
                           <XCircle size={14} />
@@ -693,8 +693,8 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
 
               {/* Cancel confirmation */}
               {cancelTarget && (
-                <div style={{ marginTop: 12, padding: "16px", background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 10 }}>
-                  <div style={{ fontWeight: 700, color: "#991b1b", marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
+                <div style={{ marginTop: 12, padding: "16px", background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 10 }}>
+                  <div style={{ fontWeight: 700, color: "var(--danger-fg)", marginBottom: 8, display: "flex", alignItems: "center", gap: 6 }}>
                     <AlertTriangle size={16} />
                     {lang === "en" ? "Confirm cancellation" : "Confirmar cancelamento"}
                   </div>
@@ -712,8 +712,8 @@ export default function RegistrationLookup({ event, regs, members, setMembers, c
                       {lang === "en" ? "Keep it" : "Manter"}
                     </button>
                     <button
-                      className="btn btn-accent"
-                      style={{ flex: 1, background: "#dc2626", borderColor: "#dc2626" }}
+                      className="btn btn-danger-solid"
+                      style={{ flex: 1 }}
                       onClick={() => doCancel(cancelTarget)}
                     >
                       {lang === "en" ? "Yes, cancel" : "Sim, cancelar"}
