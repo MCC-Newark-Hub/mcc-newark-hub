@@ -52,7 +52,7 @@ export default function AssistanceSection({ lang }) {
           );
         })}
       </div>
-      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 24px" }}>
+      <div className="section-page">
         {tab === "census" && <CensusTab lang={lang} />}
         {tab === "trumpets" && <TrumpetsTab lang={lang} />}
       </div>

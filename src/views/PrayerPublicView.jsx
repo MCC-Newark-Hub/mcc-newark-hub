@@ -571,15 +571,15 @@ function PrayerBoard({ lang, setLang }) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "linear-gradient(160deg,#8B0000 0%,#b41926 50%,#03223f 100%)", padding: "56px 16px 110px", position: "relative" }}>
+    <div className="public-page" style={{ paddingBottom: 110 }}>
       {setLang && (
-        <div style={{ position: "absolute", top: 12, right: 12, display: "flex", gap: 4 }}>
+        <div className="public-lang">
           {["pt", "en"].map((l) => (
             <button key={l} className={`lang-btn ${lang === l ? "active" : ""}`} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
           ))}
         </div>
       )}
-      <div style={{ background: "#fff", borderRadius: 20, padding: "28px 20px", maxWidth: 820, margin: "0 auto", boxShadow: "0 24px 64px rgba(3,34,63,.4)" }}>
+      <div className="public-card public-card-md">
         <div style={{ textAlign: "center", marginBottom: 18 }}>
           <ICMLogo height={38} />
         </div>

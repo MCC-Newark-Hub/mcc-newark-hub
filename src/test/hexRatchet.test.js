@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 // Raw hex colors in JSX ignore dark mode (FRONTEND_SYSTEM_GUIDELINES.md § 1, rule 1).
 // This is a ratchet: the count may go down, never up. When a PR removes hex literals,
 // lower HEX_BUDGET to the new count printed by the failing "can be lowered" message.
-const HEX_BUDGET = 1303;
+const HEX_BUDGET = 1296;
 
 const HEX = /#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])/g;
 

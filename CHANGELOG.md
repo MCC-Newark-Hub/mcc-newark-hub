@@ -13,6 +13,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **One width rule for pages** (responsive review, step 2):
+  - Staff pages (`.page-pad`) and the full-screen sections without a sidebar (Escalas, Culto Profético, Assistência, now `.section-page`) share one max width, 1200px. Before, they stopped at 900, 1000 or 1020px, so the same screen looked narrow in one section and wide in another. On phones the sections use 16px gutters instead of 24px.
+  - **Public pages share one frame**, `src/components/PublicShell.jsx` / `.public-page` + `.public-card` in three widths: `sm` 480px (forms), `md` 820px (boards), `lg` 1000px (calendars). Applied to Portaria (narrow while the month is unpublished, wide for the calendar), Orações 24h and Frequência, which now uses the same gradient frame as the other public pages instead of a plain background.
 - **Three screen tiers: phone, tablet, desktop** (responsive review, step 1):
   - **Tablet (768–1199px)** no longer gets the full desktop chrome. The sidebar becomes an 84px icon rail (icon over a short label; the full name shows on hover), and the topbar keeps only the essentials, with language, theme, "Ver como", help and sign-out behind "•••". Before, on an iPad the topbar controls overlapped ("Ver co…") and the content had about 600px.
   - **One breakpoint source:** new `useBreakpoint()` hook (`"phone" | "tablet" | "desktop"`) replaces `useWideScreen`. CSS phone rules now use `max-width:767px`, so 768px is tablet in both CSS and JS (it used to be phone in CSS and wide in JS).
