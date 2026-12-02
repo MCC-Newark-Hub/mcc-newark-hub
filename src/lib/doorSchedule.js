@@ -3,7 +3,7 @@
 import { SCHEDULE_SLOTS, monthServices as servicesIn, weekOf, dayNumber } from "@/lib/scheduleCalendar";
 import { rng } from "@/lib/scheduleEngine";
 
-export { slotsOnDate, monthKey, isMonthKey, shiftMonth, monthGrid, weekOf } from "@/lib/scheduleCalendar";
+export { slotsOnDate, monthKey, isMonthKey, monthTitle, shiftMonth, monthGrid, weekOf } from "@/lib/scheduleCalendar";
 export const DOOR_SLOTS = SCHEDULE_SLOTS;
 export const monthServices = (key) => servicesIn(key);
 

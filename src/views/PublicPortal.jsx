@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import HealthPicker from "@/components/HealthPicker";
 import { emptyHealth, healthNote, healthProblem, pruneHealth } from "@/lib/healthNotes";
-import { Search, ArrowLeft, CheckCircle2, ClipboardList, Share2, AlertTriangle } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Banknote, Check, CheckCircle2, ClipboardList, Hand, Hourglass, IdCard, Lock, PartyPopper, Pause, Phone, Search, Share2, TriangleAlert } from "lucide-react";
 import { STRINGS, fill } from "@/i18n/strings";
 import { CATEGORIES, ROLE_BADGE, OBREIRO_ROLES, fmt, teamForRole } from "@/constants";
 import BadgePrint from "@/components/BadgePrint";
@@ -63,9 +63,9 @@ function TermsContent({ termLang, deadlineDays }) {
       <div style={s}>
         <h4 style={h}>{pt ? "3. Cancelamento" : "3. Cancellation"}</h4>
         {deadlineDays && (
-          <div style={{ background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 8, padding: "10px 12px", marginBottom: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
-            <span style={{ fontSize: 16, flexShrink: 0 }}>⚠️</span>
-            <p style={{ ...p, margin: 0, color: "#991b1b" }}>
+          <div style={{ background: "var(--warn-bg)", border: "1px solid var(--warn-border)", color: "var(--warn-fg)", borderRadius: 8, padding: "10px 12px", marginBottom: 8, display: "flex", gap: 8, alignItems: "flex-start" }}>
+            <span style={{ flexShrink: 0 }} aria-hidden="true"><TriangleAlert size={16} /></span>
+            <p style={{ ...p, margin: 0, color: "var(--warn-fg)" }}>
               {pt
                 ? <><span style={{ fontWeight: 800 }}>Inscrições não pagas serão movidas para a LISTA DE ESPERA após {deadlineDays} dias</span> sem confirmação de pagamento. O retorno à lista principal ocorre somente após o pagamento, se houver vagas.</>
                 : <><span style={{ fontWeight: 800 }}>Unpaid registrations will be moved to the WAITING LIST after {deadlineDays} days</span> without payment confirmation. Return to the main list occurs only after payment, if spots are available.</>}
@@ -156,7 +156,7 @@ function PublicConfirmationInline({ regs, email, event, lang, t, onReset, onHome
           <div style={{ textAlign: "center", marginBottom: 20 }}>
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
               {anyWaitlisted
-                ? <span style={{ fontSize: 52, lineHeight: 1 }}>⏳</span>
+                ? <span style={{ color: "var(--warn)", lineHeight: 0 }} aria-hidden="true"><Hourglass size={52} strokeWidth={1.5} /></span>
                 : <CheckCircle2 size={52} color="#2d8a4e" />}
             </div>
             <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, marginBottom: 4 }}>
@@ -201,7 +201,7 @@ function PublicConfirmationInline({ regs, email, event, lang, t, onReset, onHome
             <div style={{ border: "2px solid #f59e0b", borderRadius: 14, overflow: "hidden", marginBottom: 16 }}>
               <div style={{ background: "#f59e0b", padding: "14px 18px" }}>
                 <div style={{ color: "#fff", fontWeight: 800, fontSize: 15 }}>
-                  {pt ? "⏳ Você está na lista de espera" : "⏳ You're on the waitlist"}
+                  <Hourglass size={14} aria-hidden="true" /> {pt ? "Você está na lista de espera" : "You're on the waitlist"}
                 </div>
               </div>
               <div style={{ padding: "14px 18px", display: "flex", flexDirection: "column", gap: 8 }}>
@@ -270,9 +270,9 @@ function PublicConfirmationInline({ regs, email, event, lang, t, onReset, onHome
 
                 {/* Deadline warning inside payment card */}
                 {deadlineDays && (
-                  <div style={{ marginTop: 12, background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 8, padding: "10px 12px", display: "flex", gap: 8, alignItems: "flex-start" }}>
-                    <span style={{ fontSize: 16, flexShrink: 0, lineHeight: 1.4 }}>⚠️</span>
-                    <p style={{ margin: 0, fontSize: 13, color: "#991b1b", lineHeight: 1.5 }}>
+                  <div style={{ marginTop: 12, background: "var(--warn-bg)", border: "1px solid var(--warn-border)", color: "var(--warn-fg)", borderRadius: 8, padding: "10px 12px", display: "flex", gap: 8, alignItems: "flex-start" }}>
+                    <span style={{ flexShrink: 0 }} aria-hidden="true"><TriangleAlert size={16} /></span>
+                    <p style={{ margin: 0, fontSize: 13, color: "var(--warn-fg)", lineHeight: 1.5 }}>
                       {pt
                         ? <><strong>Efetue o pagamento em até {deadlineDays} dias.</strong> Após esse prazo, sua inscrição será movida para a lista de espera e retornará à lista principal somente após o pagamento, se houver vagas.</>
                         : <><strong>Complete payment within {deadlineDays} days.</strong> After this period, your registration will be moved to the waiting list and will only return to the main list after payment, if spots are available.</>}
@@ -631,7 +631,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
     return (
       <div style={{ minHeight: "100vh", background: "linear-gradient(160deg,#8B0000 0%,#b41926 50%,#03223f 100%)", padding: "24px 16px", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ maxWidth: 480, width: "100%", background: "#fff", borderRadius: 20, padding: "32px 24px", textAlign: "center" }}>
-          <div style={{ fontSize: 40, marginBottom: 12 }}>⏳</div>
+          <div style={{ marginBottom: 12, color: "var(--warn)", lineHeight: 0 }} aria-hidden="true"><Hourglass size={40} strokeWidth={1.5} /></div>
           <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20, marginBottom: 10, color: "#03223f" }}>
             {lang === "en" ? "Sent for pastor approval" : "Enviado para aprovação do pastor"}
           </h2>
@@ -693,7 +693,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
             {stepLabels.map((label, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 4 }}>
                 <div style={{ width: 28, height: 28, borderRadius: "50%", background: step > i + 1 ? "#f8f7f3" : step === i + 1 ? "#f8f7f3" : "rgba(255,255,255,.25)", color: step > i + 1 ? "#8B0000" : step === i + 1 ? "#8B0000" : "rgba(255,255,255,.6)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
-                  {step > i + 1 ? "✓" : i + 1}
+                  {step > i + 1 ? <Check size={14} aria-hidden="true" /> : i + 1}
                 </div>
                 {i < stepLabels.length - 1 && <div style={{ width: 24, height: 2, background: step > i + 1 ? "#f8f7f3" : "rgba(255,255,255,.25)" }} />}
               </div>
@@ -709,7 +709,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
         <div style={{ background: "#fff", borderRadius: 20, padding: "24px 20px" }}>
           {step === 0 && isEventPast && (
             <div style={{ textAlign: "center", padding: "16px 8px" }}>
-              <div style={{ fontSize: 44, marginBottom: 12 }}>🎉</div>
+              <div style={{ marginBottom: 12, color: "var(--ok)", lineHeight: 0 }} aria-hidden="true"><PartyPopper size={44} strokeWidth={1.5} /></div>
               <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20, fontWeight: 700, color: "#03223f", marginBottom: 8 }}>
                 {lang === "en" ? "Event concluded!" : "Evento realizado!"}
               </h3>
@@ -730,7 +730,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               {/* Paused notice — temporary, no form and no waitlist */}
               {pausedFull && (
                 <div style={{ background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 14, padding: "24px 18px", textAlign: "center" }}>
-                  <div style={{ fontSize: 40, marginBottom: 8 }}>⏸</div>
+                  <div style={{ marginBottom: 8, color: "var(--warn)", lineHeight: 0 }} aria-hidden="true"><Pause size={40} strokeWidth={1.5} /></div>
                   <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, fontWeight: 700, color: "#78350f", marginBottom: 6 }}>
                     {lang === "en" ? "Registrations Paused" : "Inscrições Pausadas"}
                   </h3>
@@ -745,7 +745,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               {(registrationLocked || pausedWaitlist) && (
                 <div style={{ background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 14, padding: "20px 18px", marginBottom: 24 }}>
                   <div style={{ textAlign: "center", marginBottom: 14 }}>
-                    <div style={{ fontSize: 40, marginBottom: 8 }}>{pausedWaitlist ? "⏸" : "🔒"}</div>
+                    <div style={{ marginBottom: 8, lineHeight: 0, color: pausedWaitlist ? "var(--warn)" : "var(--danger)" }} aria-hidden="true">{pausedWaitlist ? <Pause size={40} strokeWidth={1.5} /> : <Lock size={40} strokeWidth={1.5} />}</div>
                     <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, fontWeight: 700, color: "#78350f", marginBottom: 6 }}>
                       {pausedWaitlist
                         ? (lang === "en" ? "Registrations Paused" : "Inscrições Pausadas")
@@ -788,7 +788,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               {!isBlocked && eventIsFull && (
                 <div style={{ background: "#fef3c7", border: "2px solid #f59e0b", borderRadius: 14, padding: "20px 18px", marginBottom: 24 }}>
                   <div style={{ textAlign: "center", marginBottom: 14 }}>
-                    <div style={{ fontSize: 40, marginBottom: 8 }}>⏳</div>
+                    <div style={{ marginBottom: 8, color: "var(--warn)", lineHeight: 0 }} aria-hidden="true"><Hourglass size={40} strokeWidth={1.5} /></div>
                     <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, fontWeight: 700, color: "#78350f", marginBottom: 6 }}>
                       {lang === "en" ? "This event is at full capacity" : "Este evento está com capacidade esgotada"}
                     </h3>
@@ -817,7 +817,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               {!isBlocked && (
                 <>
                   <div style={{ textAlign: "center", marginBottom: 24 }}>
-                    <div style={{ fontSize: 48, marginBottom: 12 }}>💵</div>
+                    <div style={{ marginBottom: 12, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><Banknote size={48} strokeWidth={1.5} /></div>
                     <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20, fontWeight: 700, color: "#03223f", marginBottom: 10 }}>
                       {lang === "en" ? "In-Person Payment Only" : "Pagamento Presencial"}
                     </h3>
@@ -828,14 +828,14 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                     </p>
                   </div>
 
-                  <div style={{ background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 12, padding: "16px 18px", marginBottom: 24 }}>
+                  <div style={{ background: "var(--info-bg)", border: "1px solid var(--info-border)", borderRadius: 12, padding: "16px 18px", marginBottom: 24 }}>
                     <ul style={{ margin: 0, paddingLeft: 20, display: "flex", flexDirection: "column", gap: 10 }}>
                       <li style={{ fontSize: 14, color: "#374151", lineHeight: 1.6 }}>
                         {lang === "en"
                           ? "Payment must be made in cash, in person, to authorized staff at the event."
                           : "O pagamento deve ser feito em dinheiro, presencialmente, com a equipe autorizada no evento."}
                       </li>
-                      <li style={{ fontSize: 14, color: "#991b1b", fontWeight: 700, lineHeight: 1.6 }}>
+                      <li style={{ fontSize: 14, color: "var(--info-fg)", fontWeight: 700, lineHeight: 1.6 }}>
                         {lang === "en"
                           ? "We do not accept Zelle, Venmo, PayPal, Cash App, or credit/debit cards."
                           : "Não aceitamos Zelle, Venmo, PayPal, Cash App ou cartões de crédito/débito."}
@@ -901,8 +901,8 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                             <span className="pick-row-name">{m.name}</span>
                             <span className="pick-row-meta">
                               {m.church && <span>{m.church}</span>}
-                              <span className="badge badge-blue">{m.category}</span>
-                              {m.role && <span className={`badge ${ROLE_BADGE[m.role]}`}>{m.role}</span>}
+                              <span className="tag">{m.category}</span>
+                              {m.role && <span className={`badge ${ROLE_BADGE[m.role] || "tag"}`}>{m.role}</span>}
                               {alreadyReg && <span className="badge badge-yellow">{t.alreadyRegisteredBadge}</span>}
                             </span>
                           </button>
@@ -941,7 +941,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                       {similarPrimary.map((m) => (
                         <button type="button" key={m.id} className="pick-row" onClick={() => openSuggestion(m, "primary")}>
                           <span className="pick-row-name">{m.name}</span>
-                          <span className="pick-row-meta">{m.church && <span>{m.church}</span>}<span className="badge badge-blue">{m.category}</span></span>
+                          <span className="pick-row-meta">{m.church && <span>{m.church}</span>}<span className="tag">{m.category}</span></span>
                         </button>
                       ))}
                     </div>
@@ -1098,7 +1098,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px 10px" }}>
                     <span style={{ fontWeight: 600 }}>{primary.name}</span>
                     <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
-                      <span className="badge badge-blue">{primary.category}</span>
+                      <span className="tag">{primary.category}</span>
                       {addingFamily ? <span style={{ fontFamily: "monospace", fontSize: 12, fontWeight: 700, color: "#b41926", whiteSpace: "nowrap" }}>{existingReg.regNumber}</span> : <span style={{ fontSize: 12, fontWeight: 600, color: "#2d8a4e" }}>{["Pastor", "Ungido"].includes(primary.role) ? t.exempt : eventFee(primary.category) === 0 ? t.free : fmt(eventFee(primary.category))}</span>}
                     </div>
                   </div>
@@ -1144,7 +1144,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                         >
                           <span className="pick-row-name">{m.name}</span>
                           <span className="pick-row-meta">
-                            <span className="badge badge-blue">{m.category}</span>
+                            <span className="tag">{m.category}</span>
                             <span>{m.gender}</span>
                             {alreadyReg && <span className="badge badge-yellow">{t.alreadyRegisteredBadge}</span>}
                           </span>
@@ -1160,7 +1160,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
                     {similarFam.map((m) => (
                       <button type="button" key={m.id} className="pick-row" onClick={() => openSuggestion(m, "family")}>
                         <span className="pick-row-name">{m.name}</span>
-                        <span className="pick-row-meta"><span className="badge badge-blue">{m.category}</span><span>{m.gender}</span></span>
+                        <span className="pick-row-meta"><span className="tag">{m.category}</span><span>{m.gender}</span></span>
                       </button>
                     ))}
                   </div>
@@ -1267,7 +1267,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
 
               <div style={{ background: "#f8f9fb", border: "1px solid var(--border)", borderRadius: 10, padding: "14px 16px", marginBottom: 16 }}>
                 <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10 }}>
-                  {lang === "en" ? "🪪 Badge Name" : "🪪 Nome no Crachá"}
+                  <IdCard size={14} aria-hidden="true" /> {lang === "en" ? "Badge Name" : "Nome no Crachá"}
                 </div>
                 <p style={{ fontSize: 12, color: "#6b7280", marginBottom: 12, marginTop: 0 }}>
                   {lang === "en"
@@ -1298,7 +1298,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 20 }}>
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
-                    {lang === "en" ? "📞 Phone and e-mail" : "📞 Telefone e e-mail"}
+                    <Phone size={14} aria-hidden="true" /> {lang === "en" ? "Phone and e-mail" : "Telefone e e-mail"}
                   </div>
                   <p style={{ fontSize: 12, color: "#6b7280", marginTop: 0, marginBottom: 10 }}>
                     {contactPeople.length > 1
@@ -1352,7 +1352,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
 
               {/* Cash/in-person payment acknowledgment — shown only when there's a fee */}
               {totalFee > 0 && (
-                <div style={{ background: cashChecked ? "#fef2f2" : "#f0f9ff", border: `1.5px solid ${cashChecked ? "#fca5a5" : "#7dd3fc"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
+                <div style={{ background: cashChecked ? "var(--danger-bg)" : "#f0f9ff", border: `1.5px solid ${cashChecked ? "var(--danger-border)" : "#7dd3fc"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
                   <div className="cb">
                     <input type="checkbox" id="cash-ack" checked={cashAcknowledged} onChange={(e) => { setCashAcknowledged(e.target.checked); setCashChecked(false); }} />
                     <label htmlFor="cash-ack" style={{ fontSize: 13, fontWeight: 600, color: "#0c4a6e" }}>
@@ -1367,9 +1367,9 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
 
               {/* Deadline acknowledgement — shown only when event has a deadline */}
               {deadlineDays && (
-                <div style={{ background: deadlineError ? "#fef2f2" : "#fff7ed", border: `1.5px solid ${deadlineError ? "#fca5a5" : "#f59e0b"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
+                <div style={{ background: deadlineError ? "var(--danger-bg)" : "#fff7ed", border: `1.5px solid ${deadlineError ? "var(--danger-border)" : "#f59e0b"}`, borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
                   <div style={{ display: "flex", gap: 6, alignItems: "flex-start", marginBottom: 8 }}>
-                    <span style={{ fontSize: 20, flexShrink: 0, lineHeight: 1 }}>⚠️</span>
+                    <span style={{ flexShrink: 0 }} aria-hidden="true"><TriangleAlert size={20} /></span>
                     <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: "#92400e", lineHeight: 1.5 }}>
                       {termLang === "en"
                         ? <>If not paid within <span style={{ color: "#dc2626" }}>{deadlineDays} days</span>, your registration will be moved to the <span style={{ color: "#dc2626" }}>waiting list</span> and will only return to the main list after payment, if spots are available. Payment must be made in person with authorized staff.</>
@@ -1398,7 +1398,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
               {effectivelyFull && (
                 <div style={{ background: "#fef3c7", border: "1.5px solid #f59e0b", borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>
                   <div style={{ fontWeight: 700, fontSize: 14, color: "#92400e", marginBottom: 6 }}>
-                    ⏳ {lang === "en" ? "This event is at full capacity" : "Este evento está com capacidade esgotada"}
+                    <Hourglass size={14} aria-hidden="true" /> {lang === "en" ? "This event is at full capacity" : "Este evento está com capacidade esgotada"}
                   </div>
                   <p style={{ margin: 0, fontSize: 13, color: "#78350f", lineHeight: 1.6 }}>
                     {lang === "en"
@@ -1430,7 +1430,7 @@ function PublicPortal({ event, members: propMembers, setMembers, churches, gas, 
       {correctingSuggestion && (
         <Modal onClose={() => !savingCorrection && setCorrectingSuggestion(null)} maxWidth={380}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 10 }}>👋</div>
+            <div style={{ marginBottom: 10, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><Hand size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 6 }}>{t.isThisYou}</h3>
             <p style={{ fontSize: 12, color: "#6b7280", marginBottom: 14 }}>{t.fixNameHint}</p>
             <input

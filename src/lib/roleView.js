@@ -24,7 +24,7 @@ export const actingName = (user) => (user?.viewedBy ? `${user.viewedBy.name} (co
 
 // Names of the profiles, as the switcher shows them.
 const ROLE_NAMES = {
-  pt: { admin: "Administrador", clerk: "Secretaria", pastor: "Pastores", ga_leader: "Líder de GA", team_leader: "Líder de Equipe", treasurer: "Tesouraria" },
-  en: { admin: "Admin", clerk: "Secretary", pastor: "Pastors", ga_leader: "GA Leader", team_leader: "Team Leader", treasurer: "Treasury" },
+  pt: { admin: "Administrador", clerk: "Secretaria", pastor: "Pastores", ga_leader: "Líder de GA", ga_secretary: "Secretário(a) de GA", team_leader: "Líder de Equipe", treasurer: "Tesouraria" },
+  en: { admin: "Admin", clerk: "Secretary", pastor: "Pastors", ga_leader: "GA Leader", ga_secretary: "GA Secretary", team_leader: "Team Leader", treasurer: "Treasury" },
 };
 export const roleName = (role, lang = "pt") => (ROLE_NAMES[lang] || ROLE_NAMES.pt)[role] || ROLE_NAMES.pt[role] || role;

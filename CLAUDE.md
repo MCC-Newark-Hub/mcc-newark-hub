@@ -54,7 +54,7 @@ Uses React Router v6. `<BrowserRouter>` in `src/main.jsx`; full route tree in `s
 | `/` | HubHome — section picker tile grid |
 | `/events` | EventsSection — routes to staff view by `user.sysRole` |
 | `/cms` | CMSSection — church/member management (Phase 4+) |
-| `/assistance` | AssistanceSection — Assistência/Care: Frequência (service census, staff) and Trombetas e Festas (GA leaders see only this tab and only their GAs' guest list; staff see numbers by igreja → GA → membro); visits and prayer requests to come |
+| `/assistance` | AssistanceSection — Assistência/Care: Frequência (service census, staff) and Trombetas e Festas (GA leaders see only this tab and only their GAs' guest list; staff see numbers by igreja → GA → membro) and Visitas (requests, schedule and records of pastoral / GA visits; admin, pastor, Secretaria, GA leaders and GA secretaries, rules in `src/lib/visits.js`: a visit by the pastor alone is read in full only by the pastor, admins get its metadata); prayer requests to come |
 | `/assistance/trombetas/painel/:year?` (`?igreja=` picks one church) | TrumpetsPanelView — Trombetas e Festas dashboard for the big screen; PIN-gated, admin / pastor (every church, or one) and Secretaria (their churches only, scoped on the server), outside HubShell |
 | `/schedule` | ScheduleSection — door/flower rotations, prayer agenda (Phase 3+) |
 | `/worship` | WorshipSection — Culto Profético: Listas de louvores (lists, catalogue, history) and Grupos (responsible group per weekly service) |
@@ -71,6 +71,7 @@ Who may open each section (Home tiles and the `SectionGate` around every route) 
 | `clerk` | ClerkView — scoped to their church city |
 | `pastor` | PastorView — approvals and oversight |
 | `ga_leader` | GALeaderView — scoped to their assigned GA IDs |
+| `ga_secretary` | none — GA secretaries reach only Assistência › Visitas, for their `ga_ids` |
 | `team_leader` | TeamLeaderView — scoped to their team rosters |
 | `treasurer` | TreasurerView — financial management |
 
@@ -124,7 +125,7 @@ Pastors and Ungidos are automatically marked `exempt: true, fee: 0` at registrat
 
 ### Supabase Tables
 
-`churches`, `members`, `families`, `assistance_groups`, `events`, `registrations`, `rosters`, `teams`, `approvals`, `app_users`, `app_settings`, `audit_log`, `prayer_periods`, `schedule_oracao`, `door_workers`, `door_months`, `door_assignments`, `schedule_types`, `schedule_positions`, `schedule_people`, `schedule_months`, `schedule_assignments`, `church_groups`, `church_group_members`, `service_census`, `service_groups`, `service_group_workers`, `service_group_schedule`, `member_contacts`, `contact_change_requests`, `trumpet_guests`, `trumpet_goals`, `trumpet_editions`, `trumpet_share_links` (the last six are server-only on purpose: RLS on, no browser grants; see migrations 039, 051, 054 and 057)
+`churches`, `members`, `families`, `assistance_groups`, `events`, `registrations`, `rosters`, `teams`, `approvals`, `app_users`, `app_settings`, `audit_log`, `prayer_periods`, `schedule_oracao`, `door_workers`, `door_months`, `door_assignments`, `schedule_types`, `schedule_positions`, `schedule_people`, `schedule_months`, `schedule_assignments`, `church_groups`, `church_group_members`, `service_census`, `service_groups`, `service_group_workers`, `service_group_schedule`, `member_contacts`, `contact_change_requests`, `trumpet_guests`, `trumpet_goals`, `trumpet_editions`, `trumpet_share_links`, `visits` (the last seven are server-only on purpose: RLS on, no browser grants; see migrations 039, 051, 054, 057 and 062)
 
 **Critical — new tables**: RLS must be **explicitly disabled** on every new table or all writes will silently fail with no error. Always add:
 
@@ -139,7 +140,7 @@ Also: always verify UPDATE/DELETE actually changed rows by chaining `.select()` 
 
 ### Serverless Functions
 
-`api/` contains Vercel serverless functions: `login.js`, `me.js`, `user-pin.js`, `see-as.js` (admin "Ver como": admin check + audit log), `send-confirmation.js`, `daily-backup.js`, `auto-cancel-overdue.js`, `trumpet-guests.js` (Trombetas e Festas: lists for GA leaders of their GAs only, including the CSV `import` in one request; numbers, goals and motivos for staff), `app-users.js` (admins create / change user profiles; the browser can only read `app_users`, migration 055). These use server-side env vars (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, plus `PIN_PEPPER` and `SESSION_SECRET` for sign-in) — distinct from the client-side `VITE_SUPABASE_URL` / `VITE_SUPABASE_KEY`. Keep both pairs in sync in `.env`; they point at the same project but are separate variables.
+`api/` contains Vercel serverless functions: `login.js`, `me.js`, `user-pin.js`, `see-as.js` (admin "Ver como": admin check + audit log), `send-confirmation.js`, `daily-backup.js`, `auto-cancel-overdue.js`, `trumpet-guests.js` (Trombetas e Festas: lists for GA leaders of their GAs only, including the CSV `import` in one request; numbers, goals and motivos for staff), `app-users.js` (admins create / change user profiles; the browser can only read `app_users`, migration 055), `visits.js` (Visitas: every answer filtered and redacted by `src/lib/visits.js`; the audit log never gets notes, contacts or the visited person's name). These use server-side env vars (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, plus `PIN_PEPPER` and `SESSION_SECRET` for sign-in) — distinct from the client-side `VITE_SUPABASE_URL` / `VITE_SUPABASE_KEY`. Keep both pairs in sync in `.env`; they point at the same project but are separate variables.
 
 ### Deployment
 

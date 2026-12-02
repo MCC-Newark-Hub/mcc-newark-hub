@@ -43,7 +43,7 @@ export default function ScheduleSection({ lang }) {
       </div>
 
       {/* Content */}
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 24px" }}>
+      <div className="section-page">
         {tab === "portaria" && <DoorTab lang={lang} />}
         {tab === "flores"   && <RotationTab type="flores"   lang={lang} />}
         {tab === "oracao"   && <OracaoTab lang={lang} />}

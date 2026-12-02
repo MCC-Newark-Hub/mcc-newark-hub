@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardList, Lock, Search, HelpCircle } from "lucide-react";
+import { ClipboardList, Clock, HelpCircle, Lock, PartyPopper, Search } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import ICMLogo from "@/components/ICMLogo";
 import PinLogin from "@/components/PinLogin";
@@ -93,7 +93,7 @@ function LoginScreen({ login, lang, setLang, event, activeCount, waitlistedCount
                   : (pt ? "Prazo para inscrições e pagamento" : "Registration & payment deadline");
                 return (
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 6, color: "#92400e", background: "#fef3c7", borderRadius: 99, padding: "4px 12px", fontSize: 13, fontWeight: 700, marginTop: 10 }}>
-                    ⏰ {label}: {formatDeadlineDate(event.registration_deadline)}
+                    <Clock size={14} aria-hidden="true" /> {label}: {formatDeadlineDate(event.registration_deadline)}
                   </div>
                 );
               })()}
@@ -107,7 +107,7 @@ function LoginScreen({ login, lang, setLang, event, activeCount, waitlistedCount
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {isEventPast ? (
               <div style={{ background: "rgba(255,255,255,.12)", border: "1.5px solid rgba(255,255,255,.25)", borderRadius: 14, padding: "22px 20px", textAlign: "center", marginBottom: 4 }}>
-                <div style={{ fontSize: 38, marginBottom: 10 }}>🎉</div>
+                <div style={{ marginBottom: 10, color: "var(--ok)", lineHeight: 0 }} aria-hidden="true"><PartyPopper size={38} strokeWidth={1.5} /></div>
                 <div style={{ color: "#fff", fontFamily: "'Lora',Georgia,serif", fontSize: 19, fontWeight: 700, marginBottom: 8 }}>
                   {lang === "en" ? "Event concluded!" : "Evento realizado!"}
                 </div>

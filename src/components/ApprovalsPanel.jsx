@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { useT } from "@/i18n/strings";
 import { fmt } from "@/constants";
+import { Check, RefreshCw, X } from "lucide-react";
 
 const typeLabel = (a, t) =>
   a.type === "capacity_override" ? t.capacityOverride
   : a.type === "late_registration" ? t.lateRegistrationReq
   : a.type === "reactivation" ? t.reactivationReq
   : a.type === "deadline_extension" ? t.deadlineExtensionReq
-  : a.type === "replacement" ? "🔄 Substituição"
-  : a.type === "replacement_request" ? "🔄 Solicitação de Substituição"
-  : a.type === "cia_excedente" ? "📚 CIA — Participante Excedente"
+  : a.type === "replacement" ? "Substituição"
+  : a.type === "replacement_request" ? "Solicitação de Substituição"
+  : a.type === "cia_excedente" ? "CIA — Participante Excedente"
   : t.exemptionReq;
 
 const historyTypeLabel = (a, t) =>
@@ -17,8 +18,8 @@ const historyTypeLabel = (a, t) =>
   : a.type === "late_registration" ? t.lateRegistrationReq
   : a.type === "reactivation" ? t.reactivationReq
   : a.type === "deadline_extension" ? t.deadlineExtensionReq
-  : a.type === "replacement" || a.type === "replacement_request" ? "🔄 Substituição"
-  : a.type === "cia_excedente" ? "📚 CIA — Excedente"
+  : a.type === "replacement" || a.type === "replacement_request" ? "Substituição"
+  : a.type === "cia_excedente" ? "CIA — Excedente"
   : t.exempt;
 
 // Replacement-type approvals just need "Ciente" — exclude from bulk selection
@@ -88,8 +89,8 @@ export default function ApprovalsPanel({ approvals, resolveApproval, event, acti
             style={{ marginBottom: 8, fontSize: 12 }}
           />
           <div className="fr">
-            <button className="btn btn-ok" onClick={() => handleBulk(true)}>✓ Aprovar {selected.size} selecionado{selected.size !== 1 ? "s" : ""}</button>
-            <button className="btn btn-danger" onClick={() => handleBulk(false)}>✕ Negar {selected.size} selecionado{selected.size !== 1 ? "s" : ""}</button>
+            <button className="btn btn-ok" onClick={() => handleBulk(true)}><Check size={14} aria-hidden="true" /> Aprovar {selected.size} selecionado{selected.size !== 1 ? "s" : ""}</button>
+            <button className="btn btn-danger" onClick={() => handleBulk(false)}><X size={14} aria-hidden="true" /> Negar {selected.size} selecionado{selected.size !== 1 ? "s" : ""}</button>
           </div>
         </div>
       )}
@@ -99,7 +100,7 @@ export default function ApprovalsPanel({ approvals, resolveApproval, event, acti
           return (
             <div key={a.id} style={{ background: "#eff6ff", border: "1px solid #93c5fd", borderRadius: 10, padding: "14px 16px", marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
-                <span style={{ fontWeight: 700, fontSize: 14, color: "#1e40af" }}>🔄 Substituição Realizada</span>
+                <span style={{ fontWeight: 700, fontSize: 14, color: "#1e40af" }}><RefreshCw size={14} aria-hidden="true" /> Substituição Realizada</span>
                 <span style={{ fontSize: 12, color: "#6b7280" }}>{t.requestedBy} {a.requestedBy}</span>
               </div>
               <div style={{ background: "#fff", borderRadius: 8, padding: "10px 14px", fontSize: 13 }}>
@@ -109,7 +110,7 @@ export default function ApprovalsPanel({ approvals, resolveApproval, event, acti
               </div>
               <div style={{ marginTop: 10 }}>
                 <button className="btn btn-ghost btn-sm" style={{ color: "#1e40af", borderColor: "#93c5fd" }} onClick={() => resolveApproval(a.id, true, "")}>
-                  ✓ Ciente
+                  <Check size={14} aria-hidden="true" /> Ciente
                 </button>
               </div>
             </div>

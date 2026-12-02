@@ -12,6 +12,8 @@ import { STRINGS } from "@/i18n/strings";
 // own title/subtitle/pending-badge/help-doc through `topbarContent`, set via
 // `useTopbarContent()` (src/context/TopbarContext.js) — this component never
 // reads per-view state directly, so it stays the same for every route.
+const DARK_MODE_READY = false;
+
 export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTheme, sectionLabel, topbarContent }) {
   const navigate = useNavigate();
   const t = STRINGS[lang] || STRINGS.pt;
@@ -24,7 +26,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
   const heading = title || sectionLabel;
 
   const iconBtnStyle = { background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex", alignItems: "center", color: "rgba(255,255,255,.8)" };
-  const ghostBtnStyle = { color: "rgba(255,255,255,.85)", borderColor: "rgba(255,255,255,.3)" };
+  const ghostBtnStyle = { background: "transparent", color: "rgba(255,255,255,.85)", borderColor: "rgba(255,255,255,.3)" };
 
   const langButtons = (
     <div style={{ display: "flex", gap: 4 }}>
@@ -35,7 +37,9 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       ))}
     </div>
   );
-  const themeButton = (
+  // Dark mode is hidden until it works: the page background stayed cream and many titles and numbers
+  // were dark text on navy cards (invisible). Flip this back once the screens use the color tokens.
+  const themeButton = DARK_MODE_READY && (
     <button className="theme-btn" onClick={toggleTheme} title={theme === "light" ? "Modo escuro" : "Modo claro"}>
       {theme === "light" ? <Moon size={14} /> : <Sun size={14} />}
     </button>
@@ -73,16 +77,19 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <ICMLogo height={26} style={{ filter: "brightness(0) invert(1)", opacity: 0.9, flexShrink: 0 }} />
 
       {heading && (
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, overflow: "hidden" }}>
+        <div className="topbar-heading" style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, overflow: "hidden" }}>
           <span style={{ color: "rgba(255,255,255,.4)", fontSize: 15, flexShrink: 0 }}>/</span>
-          <span style={{ color: "#fff", fontFamily: "'Lora',Georgia,serif", fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {heading}
-          </span>
-          {sub && (
-            <span className="topbar-sub" style={{ color: "rgba(255,255,255,.6)", fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {sub}
+          {/* Phones stack the subtitle (usually the event) under the title instead of hiding it. */}
+          <div className="topbar-titles" style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0, overflow: "hidden" }}>
+            <span style={{ color: "#fff", fontFamily: "'Lora',Georgia,serif", fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+              {heading}
             </span>
-          )}
+            {sub && (
+              <span className="topbar-sub" style={{ color: "rgba(255,255,255,.6)", fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+                {sub}
+              </span>
+            )}
+          </div>
         </div>
       )}
 
@@ -101,7 +108,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <div style={{ flex: 1 }} />
 
       {/* Desktop: every control inline. Mobile: collapsed behind "•••" (CSS toggles which shows — no inline
-          display here, it would beat the media-query rule in index.css that hides this under 768px). */}
+          display here, it would beat the media-query rule in index.css that hides this under 1200px). */}
       <div className="topbar-desktop-controls">
         {helpButton}
         {langButtons}
@@ -122,7 +129,7 @@ export default function HubTopbar({ user, logout, lang, setLang, theme, toggleTh
       <div className="topbar-desktop-controls">{logoutButton}</div>
 
       <div className="topbar-more" style={{ position: "relative" }}>
-        {/* display comes from the .topbar-more-btn CSS rule (none on desktop, flex under 768px) —
+        {/* display comes from the .topbar-more-btn CSS rule (none on desktop, flex under 1200px) —
             iconBtnStyle's own `display` is dropped here so it can't out-specificity that rule. */}
         <button className="topbar-more-btn" style={{ ...iconBtnStyle, display: undefined }} onClick={() => setMoreOpen((v) => !v)} title="Mais opções">
           <MoreHorizontal size={18} />

@@ -1,4 +1,4 @@
--- 062: Schedules engine (Escalas). One configurable engine for every rotation: Porta, Flores, Professoras,
+-- 063: Schedules engine (Escalas). One configurable engine for every rotation: Porta, Flores, Professoras,
 -- Tradução, Som/Projeção, Instrumentistas, and any schedule an admin adds later.
 --   schedule_types        one row per schedule: team in charge (its leaders manage it), mode (availability |
 --                         manual), unit (service | week), services covered, repetition rules.

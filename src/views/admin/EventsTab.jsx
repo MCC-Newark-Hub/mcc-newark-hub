@@ -8,6 +8,7 @@ import { fetchEventTeams, importTeamsFromEvent } from "@/lib/rosterImport";
 import { cleanPrefix } from "@/lib/regNumber";
 import { nextEventId } from "@/lib/eventId";
 import { eventRequiresContact } from "@/lib/contact";
+import { Calendar, Link, MapPin, Pencil, Trash2, TriangleAlert } from "lucide-react";
 
 export default function EventsTab({ events, setEvents, event, setEvent, lang, notify, rosters, setRosters, logAudit }) {
   const t = useT();
@@ -119,14 +120,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.events}</h2>
         <button
           className="btn btn-primary"
@@ -168,7 +162,8 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderLeft: `4px solid ${event?.id === e.id ? "#1a3a6b" : "transparent"}`,
+            borderColor: event?.id === e.id ? "var(--primary)" : undefined,
+            boxShadow: event?.id === e.id ? "inset 0 0 0 1px var(--primary)" : undefined,
             flexWrap: "wrap",
             gap: 10,
           }}
@@ -176,7 +171,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
           <div>
             <div style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</div>
             <div style={{ fontSize: 13, color: "#6b7280", marginTop: 2 }}>
-              📅 {e.date} · 📍 {e.location} · {t.prefix}: {e.prefix} · {t.capacity}:{" "}
+              <Calendar size={14} aria-hidden="true" /> {e.date} · <MapPin size={14} aria-hidden="true" /> {e.location} · {t.prefix}: {e.prefix} · {t.capacity}:{" "}
               {e.capacity ?? "-"}
             </div>
             <div style={{ display: "flex", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
@@ -189,7 +184,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button className="btn btn-ghost btn-sm" onClick={() => setEvent(e)}>
-              {event?.id === e.id ? "✓ Ativo" : t.select}
+              {event?.id === e.id ? "Ativo" : t.select}
             </button>
             <button
               className="btn btn-ghost btn-sm"
@@ -197,20 +192,22 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                 setEditEvt({ ...e });
                 setShowNew(true);
               }}
+              aria-label={t.edit}
             >
-              ✏️
+              <Pencil size={14} aria-hidden="true" />
             </button>
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => openQrModal(e.id)}
             >
-              🔗 QR Auto-Check-in
+              <Link size={14} aria-hidden="true" /> QR Auto-Check-in
             </button>
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => requestDelete(e)}
+              aria-label={t.dirDelete}
             >
-              🗑️
+              <Trash2 size={14} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -219,7 +216,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
       {confirmDelete && (
         <Modal onClose={() => !deleting && setConfirmDelete(null)} maxWidth={360}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>
               Confirmar exclusão
             </h3>
@@ -249,7 +246,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
               </button>
               {!confirmDelete.checking && confirmDelete.regCount === 0 && (
                 <button
-                  className="btn btn-danger"
+                  className="btn btn-danger-solid"
                   style={{ flex: 1 }}
                   onClick={confirmDeleteEvent}
                   disabled={deleting}
@@ -269,12 +266,12 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                     Sou administrador e quero excluir mesmo assim
                   </button>
                 ) : (
-                  <div style={{ background: "#fef2f2", border: "1.5px solid #fca5a5", borderRadius: 8, padding: "12px 14px" }}>
-                    <p style={{ fontSize: 12, color: "#991b1b", marginBottom: 10, lineHeight: 1.5 }}>
-                      ⚠️ Isso excluirá permanentemente o evento e <strong>todas as {confirmDelete.regCount} inscrições</strong> vinculadas,
+                  <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", borderRadius: 8, padding: "12px 14px" }}>
+                    <p style={{ fontSize: 12, color: "var(--danger-fg)", marginBottom: 10, lineHeight: 1.5 }}>
+                      <TriangleAlert size={14} aria-hidden="true" /> Isso excluirá permanentemente o evento e <strong>todas as {confirmDelete.regCount} inscrições</strong> vinculadas,
                       incluindo pagamentos registrados. Não pode ser desfeito.
                     </p>
-                    <label style={{ fontSize: 12, color: "#991b1b" }}>
+                    <label style={{ fontSize: 12, color: "var(--danger-fg)" }}>
                       Digite <strong>{confirmDelete.name}</strong> para confirmar:
                     </label>
                     <input
@@ -284,7 +281,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                       autoFocus
                     />
                     <button
-                      className="btn btn-danger"
+                      className="btn btn-danger-solid"
                       style={{ width: "100%" }}
                       disabled={deleting || forceConfirmText !== confirmDelete.name}
                       onClick={forceDeleteEvent}

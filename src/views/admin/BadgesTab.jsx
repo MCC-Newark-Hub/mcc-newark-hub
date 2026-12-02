@@ -1,5 +1,6 @@
 import { useT } from "@/i18n/strings";
 import { ROLE_BADGE } from "@/constants";
+import { Zap } from "lucide-react";
 
 export default function BadgesTab({ regs, event }) {
   const t = useT();
@@ -38,7 +39,7 @@ export default function BadgesTab({ regs, event }) {
             </div>
             {r.excedente && (
               <div style={{ fontSize: 9, color: "#c4390a", fontWeight: 700, marginBottom: 2 }}>
-                ⚡ EXCEDENTE
+                <Zap size={14} aria-hidden="true" /> EXCEDENTE
               </div>
             )}
             <div
@@ -61,7 +62,7 @@ export default function BadgesTab({ regs, event }) {
                 {r.category}
               </span>
               {r.role && (
-                <span className={`badge ${ROLE_BADGE[r.role]}`} style={{ fontSize: 9 }}>
+                <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`} style={{ fontSize: 9 }}>
                   {r.role}
                 </span>
               )}

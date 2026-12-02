@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { ArrowLeftRight, Banknote, CalendarDays, ChartColumn, Check, Circle, ClipboardList, Clock, Hourglass, RotateCcw, TriangleAlert, Users, X } from "lucide-react";
 import { useT } from "@/i18n/strings";
 import { deadlineStatus } from "@/constants";
 import { sb } from "@/lib/supabase";
@@ -143,23 +143,23 @@ function GALeaderView(props) {
               )}
               <p style={{ color: "#6b7280", fontSize: 13 }}>{t.readOnlyNote}</p>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="page-actions">
               <button className="btn btn-ghost btn-sm" onClick={() => setShowReports((v) => !v)}>
-                {showReports ? "Ocultar Relatórios" : "📊 Relatórios"}
+                {showReports ? "Ocultar Relatórios" : <><ChartColumn size={14} aria-hidden="true" /> Relatórios</>}
               </button>
               <button className="btn btn-ghost btn-sm" onClick={() => setShowFamilies((v) => !v)}>
-                {showFamilies ? "Ocultar Famílias" : `👪 Famílias (${myGaFamilies.length})`}
+                {showFamilies ? "Ocultar Famílias" : <><Users size={14} aria-hidden="true" /> {`Famílias (${myGaFamilies.length})`}</>}
               </button>
               <button className={`btn btn-sm ${groupByFam ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByFam((v) => !v)}>
                 Agrupar por Família
               </button>
               {myChurchGAs.length > 1 && (
                 <button className="btn btn-ghost btn-sm" onClick={() => setShowTransfer((v) => !v)}>
-                  {showTransfer ? "Ocultar Transferência" : "🔀 Transferir Membro"}
+                  {showTransfer ? "Ocultar Transferência" : <><ArrowLeftRight size={14} aria-hidden="true" /> Transferir Membro</>}
                 </button>
               )}
               <button className={`btn btn-sm ${showFuncoes ? "btn-primary" : "btn-ghost"}`} onClick={() => setShowFuncoes((v) => !v)}>
-                {showFuncoes ? "Ocultar Funções" : "📋 Membros com Funções"}
+                {showFuncoes ? "Ocultar Funções" : <><ClipboardList size={14} aria-hidden="true" /> Membros com Funções</>}
               </button>
               <button className="btn btn-primary btn-sm" onClick={() => { setEditingMember(newMemberForm()); setNewFamilyName(""); }}>
                 + Novo Membro
@@ -202,7 +202,7 @@ function GALeaderView(props) {
           {/* ── Transfer member between groups (same church only) ── */}
           {showTransfer && myChurchGAs.length > 1 && (
             <div className="card" style={{ marginBottom: 20, padding: "14px 16px" }}>
-              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}>🔀 Transferir Membro Entre Grupos</div>
+              <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10 }}><ArrowLeftRight size={14} aria-hidden="true" /> Transferir Membro Entre Grupos</div>
               <div className="fr" style={{ marginBottom: 10 }}>
                 <div>
                   <label style={{ fontSize: 12 }}>Membro</label>
@@ -281,8 +281,8 @@ function GALeaderView(props) {
             const conf = gam.filter((m) => getStatus(m.id) === "confirmed");
             const statusBadge = (s) => s === "not_registered"
               ? <span className="badge badge-gray">○ {t.notRegistered}</span>
-              : s === "pending" ? <span className="badge badge-yellow">⏳ {t.pendPayment}</span>
-              : <span className="badge badge-green">✓ {t.confirmed}</span>;
+              : s === "pending" ? <span className="badge badge-yellow"><Hourglass size={14} aria-hidden="true" /> {t.pendPayment}</span>
+              : <span className="badge badge-green"><Check size={14} aria-hidden="true" /> {t.confirmed}</span>;
             const memberActions = (m, reg, cancelledReg, overdueStatus) => (
               <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setEditingMember(memberToForm(m, families)); setNewFamilyName(""); }}>{t.edit}</button>
@@ -307,7 +307,7 @@ function GALeaderView(props) {
                   title={m.name}
                   code={reg?.regNumber}
                   aside={statusBadge(getStatus(m.id))}
-                  badges={<><span className="badge badge-blue">{m.category}</span><RoleBadges member={m} /></>}
+                  badges={<><span className="tag">{m.category}</span><RoleBadges member={m} /></>}
                   actions={memberActions(m, reg, cancelledReg, overdueStatus)}
                 />
               );
@@ -321,7 +321,7 @@ function GALeaderView(props) {
                 <tr key={m.id}>
                   <td style={{ fontWeight: 600 }}>{m.name}</td>
                   <td>
-                    <span className="badge badge-blue">{m.category}</span>
+                    <span className="tag">{m.category}</span>
                   </td>
                   <td>
                     <RoleBadges member={m} />
@@ -330,9 +330,9 @@ function GALeaderView(props) {
                     {s === "not_registered" ? (
                       <span className="badge badge-gray">○</span>
                     ) : s === "pending" ? (
-                      <span className="badge badge-yellow">⏳</span>
+                      <span className="badge badge-yellow"><Hourglass size={14} aria-hidden="true" /></span>
                     ) : (
-                      <span className="badge badge-green">✓</span>
+                      <span className="badge badge-green"><Check size={14} aria-hidden="true" /></span>
                     )}
                   </td>
                   <td style={{ fontSize: 12, color: "#6b7280" }}>
@@ -340,7 +340,7 @@ function GALeaderView(props) {
                       ? "—"
                       : s === "pending"
                         ? t.payAtDesk
-                        : `✓ ${t.confirmed}`}
+                        : `${t.confirmed}`}
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>{memberActions(m, reg, cancelledReg, overdueStatus)}</td>
                 </tr>
@@ -363,10 +363,10 @@ function GALeaderView(props) {
                     <p style={{ fontSize: 12, color: "#6b7280" }}>{ga.church}</p>
                   </div>
                   <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                    <span className="badge badge-green">{conf.length}✓</span>
-                    <span className="badge badge-yellow">{pendG.length}⏳</span>
-                    <span className="badge badge-gray">{notR.length}○</span>
-                    <button className="btn btn-ghost btn-xs" onClick={() => setManagingGA(ga)}>👥 Gerenciar Membros</button>
+                    <span className="badge badge-green">{conf.length}<Check size={12} aria-hidden="true" /></span>
+                    <span className="badge badge-yellow">{pendG.length}<Hourglass size={12} aria-hidden="true" /></span>
+                    <span className="badge badge-gray">{notR.length}<Circle size={12} aria-hidden="true" /></span>
+                    <button className="btn btn-ghost btn-xs" onClick={() => setManagingGA(ga)}><Users size={14} aria-hidden="true" /> Gerenciar Membros</button>
                     <ViewToggle mode={viewMode} onChange={setViewMode} />
                   </div>
                 </div>
@@ -374,7 +374,7 @@ function GALeaderView(props) {
                   <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                     {(groupByFam ? groupByFamily(gam, families) : [{ familyId: "__all__", familyName: null, members: gam }]).map((g) => (
                       <section key={`cf-${g.familyId ?? "none"}`}>
-                        {g.familyName && <h4 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 8px" }}>👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span></h4>}
+                        {g.familyName && <h4 style={{ fontSize: 13, fontWeight: 700, margin: "0 0 8px" }}><Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span></h4>}
                         <div className="info-cards">{g.members.map(renderMemberCard)}</div>
                       </section>
                     ))}
@@ -398,7 +398,7 @@ function GALeaderView(props) {
                           ? groupByFamily(gam, families).flatMap((g) => [
                               <tr key={`fg-${g.familyId ?? "none"}`} style={{ background: "var(--bg2)" }}>
                                 <td colSpan={6} style={{ fontWeight: 700, fontSize: 12, padding: "6px 10px" }}>
-                                  👪 {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
+                                  <Users size={14} aria-hidden="true" /> {g.familyName} <span style={{ opacity: .65, fontWeight: 400 }}>({g.members.length})</span>
                                 </td>
                               </tr>,
                               ...g.members.map(renderMemberRow),
@@ -420,7 +420,7 @@ function GALeaderView(props) {
                       color: "#92400e",
                     }}
                   >
-                    ⚠️{" "}
+                    <TriangleAlert size={14} aria-hidden="true" />{" "}
                     <strong>
                       {notR.length} {t.notRegisteredWarn}:
                     </strong>{" "}
@@ -438,7 +438,7 @@ function GALeaderView(props) {
                       color: "#1e40af",
                     }}
                   >
-                    💵{" "}
+                    <Banknote size={14} aria-hidden="true" />{" "}
                     <strong>
                       {pendG.length} {t.pendPayWarn}
                     </strong>{" "}
@@ -489,7 +489,7 @@ function GALeaderView(props) {
                     const { error } = await sb.from("members").update({ ga_id: null }).eq("id", m.id);
                     if (error) { notify("Erro: " + error.message); return; }
                     setMembers((prev) => prev.map((x) => x.id === m.id ? { ...x, gaId: null } : x));
-                  }}>✕</button>
+                  }} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
                 </div>
               ))}
             </div>
@@ -520,7 +520,7 @@ function GALeaderView(props) {
       {pendingMove && (
         <Modal onClose={() => setPendingMove(null)} maxWidth={380}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>🔀</div>
+            <div style={{ marginBottom: 10, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><ArrowLeftRight size={32} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 17, marginBottom: 10 }}>Mover membro?</h3>
             <p style={{ color: "#6b7280", fontSize: 14, marginBottom: 20 }}>
               <strong>{pendingMove.member.name}</strong> já está em <strong>{pendingMove.fromGA.name}</strong>.
@@ -537,7 +537,7 @@ function GALeaderView(props) {
       {requestTarget && (
         <Modal onClose={() => { setRequestTarget(null); setRequestNote(""); }} maxWidth={380}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>{requestTarget.type === "reactivation" ? "♻️" : "⏰"}</div>
+            <div style={{ marginBottom: 10, lineHeight: 0, color: "var(--text-secondary)" }} aria-hidden="true">{requestTarget.type === "reactivation" ? <RotateCcw size={32} strokeWidth={1.5} /> : <Clock size={32} strokeWidth={1.5} />}</div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 17, marginBottom: 10 }}>
               {requestTarget.type === "reactivation" ? t.requestReactivation : t.requestExtension}
             </h3>

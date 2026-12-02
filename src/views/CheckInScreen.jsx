@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import ICMLogo from '@/components/ICMLogo';
 import { useT } from '@/i18n/strings';
+import { CircleCheck, CircleHelp, Hand, Lock } from "lucide-react";
 
 export default function CheckInScreen({ regNumber, regs, updatePresence, event, lang, setLang }) {
   const t = useT();
@@ -53,7 +54,7 @@ export default function CheckInScreen({ regNumber, regs, updatePresence, event, 
 
         {status === 'locked' && (
           <>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🔒</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Lock size={48} strokeWidth={1.5} /></div>
             <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20, marginBottom: 8 }}>
               {lang === 'en' ? 'Check-in not open yet' : 'Check-in ainda não disponível'}
             </h2>
@@ -67,7 +68,7 @@ export default function CheckInScreen({ regNumber, regs, updatePresence, event, 
 
         {status === 'notfound' && (
           <>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>❓</div>
+            <div style={{ marginBottom: 12, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><CircleHelp size={48} strokeWidth={1.5} /></div>
             <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 20, marginBottom: 8 }}>{t.checkinNotFoundTitle}</h2>
             <p style={{ color: '#6b7280', fontSize: 13 }}>Nº {regNumber}</p>
           </>
@@ -75,12 +76,12 @@ export default function CheckInScreen({ regNumber, regs, updatePresence, event, 
 
         {status === 'found' && reg && (
           <>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>👋</div>
+            <div style={{ marginBottom: 12, color: "var(--text-secondary)", lineHeight: 0 }} aria-hidden="true"><Hand size={48} strokeWidth={1.5} /></div>
             <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 24, marginBottom: 4 }}>{reg.badgeName || reg.memberName}</h2>
             <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 4 }}>{reg.memberName}</p>
             <p style={{ color: '#6b7280', fontSize: 13, marginBottom: 8 }}>{reg.church}</p>
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 24, flexWrap: 'wrap' }}>
-              <span className="badge badge-blue">{reg.category}</span>
+              <span className="tag">{reg.category}</span>
               {reg.role && <span className="badge badge-purple">{reg.role}</span>}
             </div>
             <button
@@ -99,7 +100,7 @@ export default function CheckInScreen({ regNumber, regs, updatePresence, event, 
 
         {status === 'already' && reg && (
           <>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>✅</div>
+            <div style={{ marginBottom: 12, color: "var(--ok)", lineHeight: 0 }} aria-hidden="true"><CircleCheck size={48} strokeWidth={1.5} /></div>
             <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, marginBottom: 8 }}>{t.checkinAlreadyTitle}</h2>
             <p style={{ color: '#6b7280', fontSize: 15 }}>{reg.badgeName || reg.memberName} {t.checkinAlreadySuffix}</p>
           </>
@@ -107,7 +108,7 @@ export default function CheckInScreen({ regNumber, regs, updatePresence, event, 
 
         {status === 'done' && reg && (
           <>
-            <div style={{ fontSize: 64, marginBottom: 12 }}>✅</div>
+            <div style={{ marginBottom: 12, color: "var(--ok)", lineHeight: 0 }} aria-hidden="true"><CircleCheck size={64} strokeWidth={1.5} /></div>
             <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 24, color: '#2d8a4e', marginBottom: 8 }}>{t.checkinDoneWelcomeShort}</h2>
             <p style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{reg.badgeName || reg.memberName}</p>
             <p style={{ color: '#6b7280', fontSize: 13 }}>{t.checkinDoneSuccess}</p>

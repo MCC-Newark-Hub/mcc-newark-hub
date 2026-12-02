@@ -1,3 +1,4 @@
+import { TriangleAlert } from "lucide-react";
 // Public-facing capacity indicator for the home page — distinct from CapBar.jsx
 // (staff dashboards, 3 thresholds, dense styling): this needs the 4 stages the
 // event organizers asked for and the celebratory white-card look already
@@ -37,11 +38,11 @@ export default function RegistrationThermometer({ event, activeCount, waitlisted
         )}
         {isBlocked ? null : isFull ? (
           <span style={{ fontWeight: 700, color: "#c0392b", width: "100%", textAlign: "center" }}>
-            ⚠ {pt ? "Evento lotado" : "Event is full"}
+            <TriangleAlert size={14} aria-hidden="true" /> {pt ? "Evento lotado" : "Event is full"}
           </span>
         ) : stage === "orange" || stage === "red" ? (
           <span style={{ fontWeight: 700, color }}>
-            {pt ? `⚠ Apenas ${spotsLeft} vaga${spotsLeft === 1 ? "" : "s"} restante${spotsLeft === 1 ? "" : "s"}!` : `⚠ Only ${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left!`}
+            <TriangleAlert size={14} aria-hidden="true" /> {pt ? `Apenas ${spotsLeft} vaga${spotsLeft === 1 ? "" : "s"} restante${spotsLeft === 1 ? "" : "s"}!` : `Only ${spotsLeft} spot${spotsLeft === 1 ? "" : "s"} left!`}
           </span>
         ) : stage === "yellow" ? (
           <span style={{ fontWeight: 600, color }}>{pt ? "Garanta sua vaga!" : "Secure your spot!"}</span>

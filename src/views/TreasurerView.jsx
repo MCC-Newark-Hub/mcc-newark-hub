@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { usePaymentAccess } from "@/context/PaymentAccessContext";
-import { TrendingUp, ClipboardList, Receipt, PlusCircle, Plus, Pencil, Trash2, ExternalLink, X } from "lucide-react";
+import { Check, ClipboardList, ExternalLink, Pencil, Plus, PlusCircle, Receipt, Search, Trash2, TrendingUp, X } from "lucide-react";
 import { sb } from "@/lib/supabase";
 import { fmt } from "@/constants";
 import { useT } from "@/i18n/strings";
@@ -52,7 +52,7 @@ function BalanceTab({ eventRegs, expenses, extras }) {
   return (
     <div>
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, marginBottom: 18 }}>Balanço Financeiro</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12, marginBottom: 28 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 28 }}>
         {cards.map(({ label, value, color, sub }) => (
           <div key={label} className="card" style={{ padding: "14px 16px", borderTop: `3px solid ${color}` }}>
             <div style={{ fontSize: 22, fontWeight: 800, color }}>{value}</div>
@@ -115,7 +115,7 @@ function RegsTab({ eventRegs, updateReg, notify, readOnly }) {
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, marginBottom: 14 }}>Inscrições</h2>
       <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
         <div className="sb" style={{ maxWidth: 240 }}>
-          <span className="si-icon">🔍</span>
+          <span className="si-icon"><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nome…" />
           {search && <button onClick={() => setSearch("")} style={{ position: "absolute", right: 8, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}><X size={14} /></button>}
         </div>
@@ -148,13 +148,13 @@ function RegsTab({ eventRegs, updateReg, notify, readOnly }) {
               return (
                 <tr key={r.id}>
                   <td style={{ fontWeight: 600 }}>{r.memberName || r.badgeName}</td>
-                  <td><span className="badge badge-blue">{r.category}</span></td>
+                  <td><span className="tag">{r.category}</span></td>
                   <td style={{ fontSize: 12, color: "var(--muted)" }}>{r.church}</td>
                   <td style={{ textAlign: "right", fontWeight: 600 }}>{r.fee > 0 ? fmt(r.fee) : <span style={{ color: "var(--muted)" }}>—</span>}</td>
                   <td><span className={`badge ${badgeCls}`}>{status}</span></td>
                   <td>
                     {isPending && !readOnly && payment.allowed && (
-                      <button className="btn btn-ok btn-sm" onClick={() => markPaid(r)}>✓ Marcar Pago</button>
+                      <button className="btn btn-ok btn-sm" onClick={() => markPaid(r)}><Check size={14} aria-hidden="true" /> Marcar Pago</button>
                     )}
                   </td>
                 </tr>
@@ -226,7 +226,7 @@ function ExpensesTab({ event, expenses, setExpenses, notify, logAudit, readOnly,
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>Despesas</h2>
         {!readOnly && <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={openNew}><Plus size={14} /> Nova Despesa</button>}
       </div>
@@ -529,7 +529,7 @@ export function TesourariaSection({ event, regs, updateReg, notify, logAudit, re
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+      <div className="page-head" style={{ marginBottom: 16 }}>
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700 }}>
           Tesouraria{readOnly && <span style={{ fontSize: 12, fontWeight: 400, color: "var(--muted)", marginLeft: 8 }}>leitura</span>}
         </h2>

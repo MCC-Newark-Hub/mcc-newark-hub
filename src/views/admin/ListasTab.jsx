@@ -288,14 +288,14 @@ function ItemRow({ item, cfg, isFirst, isLast, onEdit, onDelete, onMove, confirm
       )}
       {confirmDelete ? (
         <>
-          <span style={{ fontSize: 12, color: "#dc2626", marginRight: 2 }}>Remover?</span>
-          <button className="btn btn-xs" style={{ background: "#dc2626", color: "#fff", border: "none", padding: "3px 10px", borderRadius: 4, cursor: "pointer", fontSize: 12 }} onClick={onConfirm}>Sim</button>
+          <span style={{ fontSize: 12, color: "var(--danger-fg)", marginRight: 2 }}>Remover?</span>
+          <button className="btn btn-danger-solid btn-xs" onClick={onConfirm}>Sim</button>
           <button className="btn btn-ghost btn-xs" onClick={onCancelDelete}>Não</button>
         </>
       ) : (
         <>
           <button className="btn btn-ghost btn-xs" onClick={onEdit} title="Editar"><Pencil size={12} /></button>
-          <button className="btn btn-ghost btn-xs" onClick={onDelete} title="Remover" style={{ color: "#dc2626" }}><Trash2 size={12} /></button>
+          <button className="btn btn-danger btn-xs" onClick={onDelete} title="Remover" aria-label="Remover"><Trash2 size={12} /></button>
         </>
       )}
     </div>

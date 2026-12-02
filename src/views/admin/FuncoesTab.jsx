@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
+import { BookOpen, Church, List, Music, Pencil, Search, Volume2, X } from "lucide-react";
 import { musicPicks } from "@/lib/musicianFields";
 import { FUNC_GROUPS, saveMemberPicks, saveMemberRoles } from "@/lib/memberRoles";
+import { useT } from "@/i18n/strings";
+import FilterBar from "@/components/FilterBar";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 export default function FuncoesTab({ members, setMembers, gas, notify, logAudit, churchLock, filterMemberIds }) {
+  const t = useT();
   const [activeGroup, setActiveGroup] = useState("louvor");
+  const groupTabsRef = useActiveIntoView(activeGroup);
   const [groupByChurch, setGroupByChurch] = useState(false);
   const [groupByClass, setGroupByClass] = useState(false);
   const [viewMode, setViewMode] = useState("list"); // "list" | "card"
@@ -106,19 +111,19 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
   const toChurchCards = (mems) =>
     [...new Set(mems.map((m) => m.church || "Outra / Não Listada"))]
       .sort((a, b) => a.localeCompare(b, "pt"))
-      .map((ch) => ({ key: ch, label: ch, icon: "⛪", members: mems.filter((m) => (m.church || "Outra / Não Listada") === ch) }));
+      .map((ch) => ({ key: ch, label: ch, icon: <Church size={14} aria-hidden="true" />, members: mems.filter((m) => (m.church || "Outra / Não Listada") === ch) }));
 
   const cardGroups = (() => {
     if (viewMode !== "card") return null;
     if (groupByChurch) return toChurchCards(filtered);
     if (activeGroup === "louvor" || activeGroup === "som") {
       return (group?.roles || [])
-        .map((role) => ({ key: role, label: role, icon: activeGroup === "louvor" ? "🎵" : "🔊", members: filtered.filter((m) => (m.roles || []).includes(role)) }))
+        .map((role) => ({ key: role, label: role, icon: activeGroup === "louvor" ? <Music size={14} aria-hidden="true" /> : <Volume2 size={14} aria-hidden="true" />, members: filtered.filter((m) => (m.roles || []).includes(role)) }))
         .filter((g) => g.members.length > 0);
     }
     if (activeGroup === "cias") {
       return (group?.roles || [])
-        .map((role) => ({ key: role, label: role.replace("Professor(a) de ", "").replace("Professor(a) - ", ""), icon: "📚", members: filtered.filter((m) => (m.roles || []).includes(role)) }))
+        .map((role) => ({ key: role, label: role.replace("Professor(a) de ", "").replace("Professor(a) - ", ""), icon: <BookOpen size={14} aria-hidden="true" />, members: filtered.filter((m) => (m.roles || []).includes(role)) }))
         .filter((g) => g.members.length > 0);
     }
     return toChurchCards(filtered);
@@ -142,7 +147,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             {m.church}{subRoles.length > 0 && <span style={{ marginLeft: 5 }}>· {subRoles.join(", ")}</span>}
           </div>
         </div>
-        {!group?.gaLeaders && <span style={{ fontSize: 11, color: "#9ca3af" }}>✏</span>}
+        {!group?.gaLeaders && <span style={{ color: "#9ca3af" }} aria-hidden="true"><Pencil size={11} /></span>}
       </div>
     );
   };
@@ -152,12 +157,12 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
       <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22, fontWeight: 700, marginBottom: 18 }}>Funções</h2>
 
       {/* Sub-tabs */}
-      <div style={{ display: "flex", gap: 0, marginBottom: 20, borderBottom: "2px solid var(--border)", flexWrap: "wrap" }}>
+      <div ref={groupTabsRef} className="tab-bar tab-bar-underline" style={{ gap: 0, marginBottom: 20, borderBottom: "2px solid var(--border)" }}>
         {FUNC_GROUPS.map((g) => {
           const active = activeGroup === g.id;
           return (
-            <button key={g.id} onClick={() => switchGroup(g.id)} style={{
-              padding: "8px 16px", fontSize: 13, fontWeight: active ? 700 : 400,
+            <button key={g.id} data-active={active} aria-pressed={active} onClick={() => switchGroup(g.id)} style={{
+              padding: "8px 16px", fontSize: 13, whiteSpace: "nowrap", flex: "none", fontWeight: active ? 700 : 400,
               border: "none", borderBottom: active ? "2px solid var(--icm-crimson)" : "2px solid transparent",
               marginBottom: -2, background: "none", cursor: "pointer",
               color: active ? "var(--icm-crimson)" : "var(--text)",
@@ -170,9 +175,11 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
       </div>
 
       {/* Toolbar */}
-      <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
-        <div className="sb" style={{ maxWidth: 280 }}>
-          <span className="si-icon" style={{ fontSize: 14 }}>🔍</span>
+      <FilterBar
+        activeCount={[!churchLock && filterChurch, groupByChurch, groupByClass].filter(Boolean).length}
+        search={
+        <div className="sb">
+          <span className="si-icon" style={{ fontSize: 14 }}><Search size={16} aria-hidden="true" /></span>
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar…" />
           {search && (
             <button onClick={() => setSearch("")} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--muted)" }}>
@@ -180,6 +187,25 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             </button>
           )}
         </div>
+        }
+        trailing={
+          <>
+        <span className="filter-push" style={{ fontSize: 13, color: "var(--muted)" }}>
+          {filtered.length} {filtered.length === 1 ? "membro" : "membros"}
+        </span>
+        <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: 6, overflow: "hidden" }}>
+          <button onClick={() => setViewMode("list")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "list" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "list" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer" }} title="Lista"><List size={14} aria-hidden="true" /></button>
+          <button onClick={() => setViewMode("card")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "card" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "card" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer", borderLeft: "1px solid var(--border)" }} title="Cards">▦</button>
+        </div>
+        {!group?.gaLeaders && (
+          <button className={`btn btn-sm ${showAdd ? "btn-danger" : "btn-ghost"}`}
+            onClick={() => { setShowAdd((p) => !p); setAddSearch(""); setAddRole(""); }}>
+            {showAdd ? "Cancelar" : "+ Adicionar"}
+          </button>
+        )}
+          </>
+        }
+      >
         {!group?.gaLeaders && !churchLock && (
           <select value={filterChurch} onChange={(e) => setFilterChurch(e.target.value)}
             style={{ fontSize: 13, padding: "5px 8px", borderRadius: 6, border: "1px solid var(--border)", background: "var(--card-bg)", color: filterChurch ? "var(--text)" : "var(--muted)" }}>
@@ -189,31 +215,18 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
         )}
         {churchLock && (
           <span style={{ fontSize: 12, padding: "4px 10px", borderRadius: 12, background: "var(--bg2)", border: "1px solid var(--border)", color: "var(--muted)" }}>
-            ⛪ {churchLock}
+            <Church size={14} aria-hidden="true" /> {churchLock}
           </span>
         )}
         <button className={`btn btn-sm ${groupByChurch ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByChurch((p) => !p)}>
-          ⛪ Por Igreja
+          <Church size={14} aria-hidden="true" /> Por Igreja
         </button>
         {activeGroup === "cias" && viewMode !== "card" && (
           <button className={`btn btn-sm ${groupByClass ? "btn-primary" : "btn-ghost"}`} onClick={() => setGroupByClass((p) => !p)}>
-            📚 Por Classe
+            <BookOpen size={14} aria-hidden="true" /> Por Classe
           </button>
         )}
-        <span style={{ fontSize: 13, color: "var(--muted)", marginLeft: "auto" }}>
-          {filtered.length} {filtered.length === 1 ? "membro" : "membros"}
-        </span>
-        <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: 6, overflow: "hidden" }}>
-          <button onClick={() => setViewMode("list")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "list" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "list" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer" }} title="Lista">☰</button>
-          <button onClick={() => setViewMode("card")} style={{ padding: "4px 10px", fontSize: 12, background: viewMode === "card" ? "var(--icm-crimson)" : "var(--card-bg)", color: viewMode === "card" ? "#fff" : "var(--muted)", border: "none", cursor: "pointer", borderLeft: "1px solid var(--border)" }} title="Cards">▦</button>
-        </div>
-        {!group?.gaLeaders && (
-          <button className={`btn btn-sm ${showAdd ? "btn-danger" : "btn-ghost"}`}
-            onClick={() => { setShowAdd((p) => !p); setAddSearch(""); setAddRole(""); }}>
-            {showAdd ? "✕ Cancelar" : "+ Adicionar"}
-          </button>
-        )}
-      </div>
+      </FilterBar>
 
       {/* Add panel */}
       {showAdd && !group?.gaLeaders && (
@@ -249,7 +262,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
           <div className="modal" style={{ maxWidth: 480 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
               <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, margin: 0 }}>Funções — {roleEditing.name}</h3>
-              <button className="btn btn-ghost btn-sm" onClick={() => setRoleEditing(null)}>✕</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => setRoleEditing(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
             </div>
             <p style={{ fontSize: 12, color: "var(--muted)", marginBottom: 14 }}>{roleEditing.church}</p>
             {group?.roleGroups ? (
@@ -338,7 +351,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             churchGroups.map((cg) => (
               <div key={cg.church}>
                 <div style={{ padding: "7px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 12 }}>⛪ {cg.church}</span>
+                  <span style={{ fontWeight: 700, fontSize: 12 }}><Church size={14} aria-hidden="true" /> {cg.church}</span>
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>{cg.members.length}</span>
                 </div>
                 {classGroups.map(({ role, label }) => {
@@ -347,7 +360,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
                   return (
                     <div key={role}>
                       <div style={{ padding: "4px 16px", background: "#f8f9fb", borderBottom: "1px solid var(--border)", fontSize: 11, fontWeight: 700, color: "var(--muted)", textTransform: "uppercase", letterSpacing: ".4px" }}>
-                        📚 {label}
+                        <BookOpen size={14} aria-hidden="true" /> {label}
                       </div>
                       {mems.map(renderRow)}
                     </div>
@@ -359,7 +372,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             churchGroups.map((cg) => (
               <div key={cg.church}>
                 <div style={{ padding: "7px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 12 }}>⛪ {cg.church}</span>
+                  <span style={{ fontWeight: 700, fontSize: 12 }}><Church size={14} aria-hidden="true" /> {cg.church}</span>
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>{cg.members.length}</span>
                 </div>
                 {cg.members.map(renderRow)}
@@ -369,7 +382,7 @@ export default function FuncoesTab({ members, setMembers, gas, notify, logAudit,
             classGroups.map(({ role, label, members: mems }) => (
               <div key={role}>
                 <div style={{ padding: "7px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontWeight: 700, fontSize: 12 }}>📚 {label}</span>
+                  <span style={{ fontWeight: 700, fontSize: 12 }}><BookOpen size={14} aria-hidden="true" /> {label}</span>
                   <span style={{ fontSize: 12, color: "var(--muted)" }}>{mems.length}</span>
                 </div>
                 {mems.map(renderRow)}

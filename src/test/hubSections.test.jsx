@@ -28,7 +28,7 @@ describe("Diretório section (items moved out of Eventos)", () => {
       fireEvent.click(screen.getAllByText(menu)[0]);
       expect(screen.getByText(`conteúdo-diretorio:${menu}:${tabs}`)).toBeTruthy();
     }
-    fireEvent.click(screen.getAllByText("Inscrições por GA")[0]);
+    fireEvent.click(screen.getAllByText("Grupos de Assistência")[0]);
     expect(screen.getByText("conteúdo-ga")).toBeTruthy();
     fireEvent.click(screen.getAllByText("Funções")[0]);
     expect(screen.getByText("conteúdo-funcoes")).toBeTruthy();
@@ -39,7 +39,7 @@ describe("Diretório section (items moved out of Eventos)", () => {
   it("gives pastors only the Visão Geral — none of the admin tools", () => {
     withUser({ sysRole: "pastor", sysRoles: ["pastor"] }, <CMSSection lang="pt" />);
     expect(screen.getByText("conteúdo-visao-geral")).toBeTruthy();
-    expect(screen.queryByText("Inscrições por GA")).toBeNull();
+    expect(screen.queryByText("Grupos de Assistência")).toBeNull();
     expect(screen.queryByText("Estrutura")).toBeNull();
     expect(screen.queryByText(/Membros/)).toBeNull();
     expect(screen.queryByText(/conteúdo-diretorio/)).toBeNull();
@@ -49,7 +49,7 @@ describe("Diretório section (items moved out of Eventos)", () => {
     for (const user of [clerk, { sysRole: "ga_leader", sysRoles: ["ga_leader"], gaIds: ["g1"] }]) {
       const { unmount } = withUser(user, <CMSSection lang="pt" />);
       expect(screen.getByText("conteúdo-visao-geral")).toBeTruthy();
-      expect(screen.queryByText("Inscrições por GA")).toBeNull();
+      expect(screen.queryByText("Grupos de Assistência")).toBeNull();
       expect(screen.queryByText("Estrutura")).toBeNull();
       expect(screen.queryByText(/conteúdo-diretorio/)).toBeNull();
       unmount();

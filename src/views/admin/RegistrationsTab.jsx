@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { useT } from "@/i18n/strings";
 
 import { ROLE_BADGE, fmt, deadlineStatus, addDays } from "@/constants";
@@ -22,6 +23,7 @@ import ExemptConfirm from "@/components/ExemptConfirm";
 import InfoCard from "@/components/InfoCard";
 import ViewToggle from "@/components/ViewToggle";
 import { useViewMode } from "@/hooks/useViewMode";
+import { Ban, Clock, Contact, IdCard, Lock, RefreshCw, Search, Tag, Ticket, Trash2, X } from "lucide-react";
 
 const norm = (s) => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -97,6 +99,7 @@ export default function RegistrationsTab(props) {
   const restriction = getRegistrationRestriction(event, isFull);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(initialFilter || "all");
+  const filterTabsRef = useActiveIntoView(filter);
   const [showReg, setShowReg] = useState(false);
   const [detail, setDetail] = useState(null);
   const all = regs.filter((r) => r.eventId === event?.id);
@@ -179,16 +182,9 @@ export default function RegistrationsTab(props) {
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.registrations}</h2>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="page-actions">
           {bulkSel.length > 0 && (
             <>
               <button className="btn btn-ghost btn-sm" onClick={() => {
@@ -197,7 +193,7 @@ export default function RegistrationsTab(props) {
                 sendToWaitlist(eligible);
                 setBulkSel([]);
               }}>
-                🎫 Lista de espera ({bulkSel.length})
+                <Ticket size={14} aria-hidden="true" /> Lista de espera ({bulkSel.length})
               </button>
               {bulkExtendable.length > 0 && (
                 <button className="btn btn-ghost btn-sm" onClick={() => {
@@ -205,21 +201,21 @@ export default function RegistrationsTab(props) {
                   notify && notify(t.extendBulkDone.replace("{n}", bulkExtendable.length).replace("{date}", date.split("-").reverse().join("/")));
                   setBulkSel([]);
                 }}>
-                  ⏰ {t.actExtend} ({bulkExtendable.length})
+                  <Clock size={14} aria-hidden="true" /> {t.actExtend} ({bulkExtendable.length})
                 </button>
               )}
               <button className="btn btn-warn btn-sm" onClick={() => setConfirmBulkCancel(true)}>
-                🚫 Cancelar {bulkSel.length} selecionado(s)
+                <Ban size={14} aria-hidden="true" /> Cancelar {bulkSel.length} selecionado(s)
               </button>
               <button className="btn btn-danger btn-sm" onClick={() => setConfirmDelete({ bulk: true, ids: bulkSel })}>
-                🗑 Excluir {bulkSel.length} selecionado(s)
+                <Trash2 size={14} aria-hidden="true" /> Excluir {bulkSel.length} selecionado(s)
               </button>
             </>
           )}
-          <button className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvTitle}>🪪 {t.badgeCsv}</button>
-          <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={t.contactsCsvTitle}>📇 {exportingContacts ? "…" : t.contactsCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={t.contactsCsvTitle}><Contact size={14} aria-hidden="true" /> {exportingContacts ? "…" : t.contactsCsv}</button>
           {event?.registrations_locked && (
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#dc2626", padding: "6px 10px", background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 6 }}>🔒 Encerrado</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: "var(--neutral-fg)", padding: "6px 10px", background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 6 }}><Lock size={14} aria-hidden="true" /> Encerrado</span>
           )}
           <button className="btn btn-primary" onClick={() => setShowReg(true)}>{t.addNew}</button>
         </div>
@@ -227,14 +223,14 @@ export default function RegistrationsTab(props) {
       <ContactChangeRequests memberIds={all.filter((r) => !r.cancelled).map((r) => r.memberId)} notify={notify} />
       <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
         <div className="sb" style={{ flex: 1, minWidth: 160 }}>
-          <span className="si-icon">🔍</span>
+          <span className="si-icon"><Search size={16} aria-hidden="true" /></span>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`${t.searchMember}...`}
           />
         </div>
-        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+        <div ref={filterTabsRef} className="tab-bar">
           {[
             [t.allTab, "all"],
             [t.paidTab, "paid"],
@@ -288,7 +284,7 @@ export default function RegistrationsTab(props) {
           {filtered.map((r) => (
             <InfoCard
               key={r.id}
-              title={<>{r.memberName}{r.badgeName && r.badgeName !== r.memberName && <span style={{ fontWeight: 400, fontSize: 12, color: "var(--text-secondary)" }}> · 🏷 {r.badgeName}</span>}</>}
+              title={<>{r.memberName}{r.badgeName && r.badgeName !== r.memberName && <span style={{ fontWeight: 400, fontSize: 12, color: "var(--text-secondary)" }}> · <Tag size={12} aria-hidden="true" /> {r.badgeName}</span>}</>}
               code={<>{r.regNumber}{positionOf[r.id] != null && <span> · #{positionOf[r.id]}</span>}</>}
               aside={<StatusBadge r={r} event={event} allRegs={all} />}
               meta={<>
@@ -298,8 +294,8 @@ export default function RegistrationsTab(props) {
                 {r.registeredAtTs && <span>{new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
               </>}
               badges={<>
-                <span className="badge badge-blue">{r.category}</span>
-                {r.role && <span className={`badge ${ROLE_BADGE[r.role]}`}>{r.role}</span>}
+                <span className="tag">{r.category}</span>
+                {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>}
               </>}
               actions={<RegActions reg={r} {...actionProps} resending={resendingId === r.id} />}
               dimmed={r.cancelled}
@@ -320,16 +316,16 @@ export default function RegistrationsTab(props) {
                     checked={filtered.length > 0 && filtered.every((r) => bulkSel.includes(r.id))}
                     onChange={(e) => setBulkSel(e.target.checked ? filtered.map((r) => r.id) : [])} />
                 </th>
-                <th style={{ width: 36, textAlign: "right", color: "var(--muted)", fontSize: 11 }}>#</th>
+                <th className="col-tab" style={{ width: 36, textAlign: "right", color: "var(--muted)", fontSize: 11 }}>#</th>
                 <Th k="statusSort">{t.statusH}</Th>
-                <Th k="memberName">{t.memberName}</Th>
-                <Th k="role">{t.cargo}</Th>
-                <Th k="category">{t.cat}</Th>
+                <Th k="memberName" className="col-name">{t.memberName}</Th>
+                <Th k="role" className="col-opt">{t.cargo}</Th>
+                <Th k="category" className="col-tab">{t.cat}</Th>
                 <Th k="church">{t.churchH}</Th>
-                <Th k="team">{t.teamH}</Th>
-                <Th k="fee">{t.feeH}</Th>
-                <Th k="registeredAtTs">{t.regDate}</Th>
-                <th>{t.regNum}</th>
+                <Th k="team" className="col-low">{t.teamH}</Th>
+                <Th k="fee" className="col-low">{t.feeH}</Th>
+                <Th k="registeredAtTs" className="col-low">{t.regDate}</Th>
+                <th className="col-low">{t.regNum}</th>
                 <th className="sticky-actions">{t.actions}</th>
               </tr>
             </thead>
@@ -337,7 +333,7 @@ export default function RegistrationsTab(props) {
               {filtered.map((r) => (
                 <tr key={r.id} style={{ opacity: r.cancelled ? 0.5 : 1, background: bulkSel.includes(r.id) ? "var(--sidebar-active-bg)" : "" }}>
                   <td><input type="checkbox" checked={bulkSel.includes(r.id)} onChange={() => toggleBulk(r.id)} /></td>
-                  <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                  <td className="col-tab" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                     {positionOf[r.id] != null && (
                       <span style={{
                         fontFamily: "monospace", fontSize: 11, fontWeight: 700,
@@ -356,30 +352,31 @@ export default function RegistrationsTab(props) {
                   <td>
                     <div style={{ fontWeight: 600 }}>{r.memberName}</div>
                     {r.badgeName && r.badgeName !== r.memberName && (
-                      <div style={{ fontSize: 11, color: "#6b7280" }}>🏷 {r.badgeName}</div>
+                      <div style={{ fontSize: 11, color: "#6b7280" }}><Tag size={14} aria-hidden="true" /> {r.badgeName}</div>
                     )}
                   </td>
-                  <td>
+                  <td className="col-opt">
                     {r.role ? (
-                      <span className={`badge ${ROLE_BADGE[r.role]}`}>{r.role}</span>
+                      <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>
                     ) : (
                       <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>
                     )}
                   </td>
-                  <td>
-                    <span className="badge badge-blue">{r.category}</span>
+                  <td className="col-tab">
+                    <span className="tag">{r.category}</span>
                   </td>
                   <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurchOf(r)}</td>
-                  <td style={{ fontSize: 12 }}>{r.team}</td>
-                  <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                  <td className="col-low" style={{ fontSize: 12 }}>{r.team}</td>
+                  <td className="col-low" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                     {r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee)}
                   </td>
-                  <td style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>
+                  <td className="col-low" style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>
                     {r.registeredAtTs
                       ? new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
                       : r.registeredAt || "—"}
                   </td>
                   <td
+                    className="col-low"
                     style={{
                       fontFamily: "monospace",
                       fontSize: 11,
@@ -470,14 +467,14 @@ export default function RegistrationsTab(props) {
           <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setReplaceTarget(null)}>
             <div className="modal" style={{ maxWidth: 420 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}>🔄 Substituir Inscrito</h3>
-                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)}>✕</button>
+                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18 }}><RefreshCw size={14} aria-hidden="true" /> Substituir Inscrito</h3>
+                <button className="btn btn-ghost btn-sm" onClick={() => setReplaceTarget(null)} aria-label={t.close}><X size={14} aria-hidden="true" /></button>
               </div>
-              <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
+              <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 8, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
                 <div style={{ fontWeight: 700, fontSize: 15 }}>{replaceTarget.memberName}</div>
                 <div style={{ color: "var(--muted)", fontFamily: "monospace", fontSize: 11 }}>{replaceTarget.regNumber}</div>
                 <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                  {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                 </div>
               </div>
               {!replaceCandidate ? (
@@ -517,7 +514,7 @@ export default function RegistrationsTab(props) {
                     <div style={{ fontWeight: 700, fontSize: 15, color: "#166534" }}>{replaceCandidate.name}</div>
                     {replaceCandidate.church && <div style={{ color: "var(--muted)" }}>{replaceCandidate.church}</div>}
                     <div style={{ color: "var(--muted)", marginTop: 4 }}>
-                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "✓ Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
+                      Recebe: {replaceTarget.fee ? `R$${replaceTarget.fee}` : "—"} · {replaceTarget.paid ? "Pago" : "Não pago"}{replaceTarget.exempt ? " · Isento" : ""}
                     </div>
                   </div>
                   <div className="fr">
@@ -572,7 +569,7 @@ export default function RegistrationsTab(props) {
       {confirmDelete && (
         <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setConfirmDelete(null)}>
           <div className="modal" style={{ maxWidth: 380, textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🗑️</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Trash2 size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>Excluir inscrição?</h3>
             <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>
               {confirmDelete.bulk
@@ -581,7 +578,7 @@ export default function RegistrationsTab(props) {
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmDelete(null)}>Cancelar</button>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={async () => {
+              <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={async () => {
                 const ids = confirmDelete.bulk ? confirmDelete.ids : [confirmDelete.id];
                 // Separate real UUIDs from optimistic tmp-ids
                 const realIds = ids.filter((id) => id && !String(id).startsWith("tmp-"));
@@ -605,14 +602,14 @@ export default function RegistrationsTab(props) {
       {confirmBulkCancel && (
         <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && setConfirmBulkCancel(false)}>
           <div className="modal" style={{ maxWidth: 380, textAlign: "center" }}>
-            <div style={{ fontSize: 36, marginBottom: 12 }}>🚫</div>
+            <div style={{ marginBottom: 12, color: "var(--danger)", lineHeight: 0 }} aria-hidden="true"><Ban size={36} strokeWidth={1.5} /></div>
             <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>Cancelar inscrições em atraso?</h3>
             <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>
               Cancelar <strong>{bulkSel.length}</strong> inscrições com pagamento em atraso? Esta ação não pode ser desfeita.
             </p>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" style={{ flex: 1 }} onClick={() => setConfirmBulkCancel(false)}>Manter</button>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={() => {
+              <button className="btn btn-danger-solid" style={{ flex: 1 }} onClick={() => {
                 bulkSel.forEach((id) => {
                   updateReg(id, { cancelled: true, cancelReason: "nonpayment_manual" }, { status: "Cancelado", note: "Cancelado em lote — pagamento em atraso" }, { silent: true });
                 });

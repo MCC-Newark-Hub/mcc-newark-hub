@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo, Fragment } from "react";
+import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { useT } from "@/i18n/strings";
 import { fmt, ROLE_BADGE, CATEGORIES, deadlineStatus } from "@/constants";
 import { buildTeamReport } from "@/lib/teamReport";
 import { staffGetContacts } from "@/lib/contactApi";
+import { Accessibility, Check, Circle, Hourglass, Tag, Zap } from "lucide-react";
 
 const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const byName = (a, b) => norm(a.memberName).localeCompare(norm(b.memberName));
@@ -13,6 +15,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
   const [onlyMissing, setOnlyMissing] = useState(false);
   const [leaderPhones, setLeaderPhones] = useState({});
   const [type, setType] = useState(ciaOnly ? "cia" : "summary");
+  const reportTabsRef = useActiveIntoView(type);
   const [repSearch, setRepSearch] = useState("");
   const [repCategory, setRepCategory] = useState("");
   const [repChurch, setRepChurch] = useState("");
@@ -362,12 +365,12 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
         return `<div class="stat-card" style="border-top:3px solid ${color}">
           <div style="font-size:22px;font-weight:700;color:${color}">${count}</div>
           <div style="font-size:11px;color:#6b7280">${label}</div>
-          <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${conf}✓</div>
+          <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${conf}<Check size={12} aria-hidden="true" /></div>
         </div>`;
       }).join("") + `<div class="stat-card" style="border-top:3px solid #1a3a6b">
         <div style="font-size:22px;font-weight:700;color:#1a3a6b">${ciaFiltered.length}</div>
         <div style="font-size:11px;color:#6b7280">Total</div>
-        <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${ciaFiltered.filter((r) => r.paid || r.exempt).length}✓</div>
+        <div style="font-size:10px;color:#2d8a4e;margin-top:2px">${ciaFiltered.filter((r) => r.paid || r.exempt).length}<Check size={12} aria-hidden="true" /></div>
       </div>`;
 
       const classBlocks = classesToPrint.map(({ cat, label, color }) => {
@@ -457,21 +460,14 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
 
   return (
     <div>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: 14,
-        }}
-      >
+      <div className="page-head">
         <h2 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 22 }}>{t.reports}</h2>
         <button className="btn btn-ghost btn-sm" onClick={printReport}>
           {t.print}
         </button>
       </div>
       {!ciaOnly && (
-        <div style={{ display: "flex", gap: 5, marginBottom: 16, flexWrap: "wrap" }}>
+        <div ref={reportTabsRef} className="tab-bar" style={{ marginBottom: 16 }}>
           {[
             [t.summaryTab, "summary"],
             ...(showFinancials ? [[t.pendPayTab, "pending"]] : []),
@@ -542,9 +538,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <th>{t.total}</th>
                     {showFinancials && <th>{t.paid}</th>}
                     {showFinancials && <th>{t.pending}</th>}
-                    {showFinancials && <th>{t.exempt}</th>}
-                    {showFinancials && <th>{t.collected}</th>}
-                    {showFinancials && <th>{t.toReceive}</th>}
+                    {showFinancials && <th className="col-wide">{t.exempt}</th>}
+                    {showFinancials && <th className="col-wide">{t.collected}</th>}
+                    {showFinancials && <th className="col-wide">{t.toReceive}</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -561,9 +557,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                           <td>{g.total}</td>
                           {showFinancials && <td style={{ color: "#2d8a4e", fontWeight: 600 }}>{g.paid}</td>}
                           {showFinancials && <td style={{ color: "#d4820a", fontWeight: 600 }}>{g.pendN}</td>}
-                          {showFinancials && <td style={{ color: "#6b7280" }}>{g.exempt}</td>}
-                          {showFinancials && <td style={{ color: "#2d8a4e", fontWeight: 600 }}>{fmt(g.coll)}</td>}
-                          {showFinancials && <td style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(g.pendA)}</td>}
+                          {showFinancials && <td className="col-wide" style={{ color: "#6b7280" }}>{g.exempt}</td>}
+                          {showFinancials && <td className="col-wide" style={{ color: "#2d8a4e", fontWeight: 600 }}>{fmt(g.coll)}</td>}
+                          {showFinancials && <td className="col-wide" style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(g.pendA)}</td>}
                         </tr>
                         {subGroups.map((sg) => (
                           <tr key={g.key + ":" + sg.key} style={{ background: "#f8f9fb" }}>
@@ -571,9 +567,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                             <td style={{ fontSize: 13 }}>{sg.total}</td>
                             {showFinancials && <td style={{ color: "#2d8a4e", fontSize: 13 }}>{sg.paid}</td>}
                             {showFinancials && <td style={{ color: "#d4820a", fontSize: 13 }}>{sg.pendN}</td>}
-                            {showFinancials && <td style={{ color: "#6b7280", fontSize: 13 }}>{sg.exempt}</td>}
-                            {showFinancials && <td style={{ color: "#2d8a4e", fontSize: 13 }}>{fmt(sg.coll)}</td>}
-                            {showFinancials && <td style={{ color: "#d4820a", fontSize: 13 }}>{fmt(sg.pendA)}</td>}
+                            {showFinancials && <td className="col-wide" style={{ color: "#6b7280", fontSize: 13 }}>{sg.exempt}</td>}
+                            {showFinancials && <td className="col-wide" style={{ color: "#2d8a4e", fontSize: 13 }}>{fmt(sg.coll)}</td>}
+                            {showFinancials && <td className="col-wide" style={{ color: "#d4820a", fontSize: 13 }}>{fmt(sg.pendA)}</td>}
                           </tr>
                         ))}
                       </Fragment>
@@ -584,9 +580,9 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <td>{er.length}</td>
                     {showFinancials && <td>{er.filter((r) => r.paid).length}</td>}
                     {showFinancials && <td>{pend.length}</td>}
-                    {showFinancials && <td>{er.filter((r) => r.exempt).length}</td>}
-                    {showFinancials && <td>{fmt(er.filter((r) => r.paid).reduce((s, r) => s + r.fee, 0))}</td>}
-                    {showFinancials && <td>{fmt(pend.reduce((s, r) => s + r.fee, 0))}</td>}
+                    {showFinancials && <td className="col-wide">{er.filter((r) => r.exempt).length}</td>}
+                    {showFinancials && <td className="col-wide">{fmt(er.filter((r) => r.paid).reduce((s, r) => s + r.fee, 0))}</td>}
+                    {showFinancials && <td className="col-wide">{fmt(pend.reduce((s, r) => s + r.fee, 0))}</td>}
                   </tr>
                 </tbody>
               </table>
@@ -629,7 +625,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <tr key={r.id}>
                       <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                       <td>
-                        <span className="badge badge-blue">{r.category}</span>
+                        <span className="tag">{r.category}</span>
                       </td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurch(r)}</td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{gaNameOf(r) || "—"}</td>
@@ -677,7 +673,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                       <tr key={r.id}>
                         <td style={{ fontWeight: 700, color: "#92400e" }}>#{r.wlPosition}</td>
                         <td style={{ fontWeight: 600 }}>{r.memberName}</td>
-                        <td><span className="badge badge-blue">{r.category}</span></td>
+                        <td><span className="tag">{r.category}</span></td>
                         <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurch(r)}</td>
                         <td style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(r.fee)}</td>
                         <td style={{ fontSize: 12, color: "#6b7280" }}>{r.registeredAt}</td>
@@ -736,11 +732,11 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                       <td style={{ fontWeight: 700, color: "#92400e" }}>#{r.wlPosition}</td>
                       <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                       <td>
-                        <span className="badge badge-blue">{r.category}</span>
+                        <span className="tag">{r.category}</span>
                       </td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                       <td style={{ fontWeight: 600 }}>{fmt(r.fee)}</td>
-                      <td>{r.paid ? <span className="badge badge-green">Pago ✓</span> : <span className="badge badge-yellow">Pendente</span>}</td>
+                      <td>{r.paid ? <span className="badge badge-green">Pago</span> : <span className="badge badge-yellow">Pendente</span>}</td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.registeredAt}</td>
                     </tr>
                   ))}
@@ -783,7 +779,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <tr key={r.id}>
                       <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                       <td>
-                        <span className="badge badge-blue">{r.category}</span>
+                        <span className="tag">{r.category}</span>
                       </td>
                       <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                       <td style={{ color: "#d4820a", fontWeight: 600 }}>{fmt(r.fee)}</td>
@@ -828,7 +824,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <tr key={r.id}>
                     <td style={{ fontWeight: 600 }}>{r.memberName}</td>
                     <td>
-                      <span className="badge badge-blue">{r.category}</span>
+                      <span className="tag">{r.category}</span>
                     </td>
                     <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                     <td style={{ fontWeight: 600 }}>{fmt(r.fee)}</td>
@@ -856,7 +852,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <th>{t.churchH}</th>
                   <th>{t.teamH}</th>
                   {showFinancials && <th>{t.statusH}</th>}
-                  <th>🏷</th>
+                  <th><Tag size={14} aria-hidden="true" /></th>
                   <th>{t.presH}</th>
                 </tr>
               </thead>
@@ -868,8 +864,8 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     <td style={{ fontWeight: 600 }}>
                       {r.memberName}
                       {r.excedente && (
-                        <span className="exc" style={{ marginLeft: 6 }}>
-                          ⚡
+                        <span className="badge badge-warn" style={{ marginLeft: 6 }} title={t.excedente} aria-label={t.excedente}>
+                          <Zap size={12} aria-hidden="true" />
                         </span>
                       )}
                     </td>
@@ -877,14 +873,14 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                       {r.badgeName || r.memberName}
                     </td>
                     <td>
-                      <span className="badge badge-blue">{r.category}</span>
+                      <span className="tag">{r.category}</span>
                     </td>
                     <td style={{ fontSize: 12, textAlign: "center" }}>{r.gender || "—"}</td>
                     <td style={{ fontSize: 12, color: "#6b7280" }}>{r.church}</td>
                     <td style={{ fontSize: 12 }}>{r.team}</td>
-                    {showFinancials && <td>{r.exempt ? t.exempt : r.paid ? `✓ ${t.paid}` : "⏳"}</td>}
+                    {showFinancials && <td>{r.exempt ? t.exempt : r.paid ? t.paid : <Hourglass size={14} aria-label={t.pending} />}</td>}
                     <td style={{ fontSize: 14, textAlign: "center" }}>
-                      {r.badgePrinted ? "✓" : "○"}
+                      {r.badgePrinted ? <Check size={14} aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
                     </td>
                     <td style={{ fontSize: 18 }}>☐</td>
                   </tr>
@@ -1001,7 +997,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                         <tr key={r.id}>
                           <td style={{ fontFamily: 'monospace', fontSize: 11 }}>{r.regNumber}</td>
                           <td style={{ fontWeight: 600 }}>{r.memberName}</td>
-                          <td><span className="badge badge-blue">{r.category}</span></td>
+                          <td><span className="tag">{r.category}</span></td>
                           <td style={{ fontSize: 12, color: '#6b7280' }}>{r.church}</td>
                         </tr>
                       ))}
@@ -1108,7 +1104,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                                   </span>
                                 )}
                               </td>
-                              <td style={{ textAlign: "center" }}>{r.checkedIn ? "✓" : "—"}</td>
+                              <td style={{ textAlign: "center" }}>{r.checkedIn ? <Check size={14} aria-hidden="true" /> : "—"}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1156,7 +1152,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                 </div>
                 {r.excedente && (
                   <div style={{ fontSize: 9, color: "#c4390a", fontWeight: 700, marginBottom: 2 }}>
-                    ⚡ EXCEDENTE
+                    <Zap size={14} aria-hidden="true" /> EXCEDENTE
                   </div>
                 )}
                 <div
@@ -1183,7 +1179,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                     {r.category}
                   </span>
                   {r.role && (
-                    <span className={`badge ${ROLE_BADGE[r.role]}`} style={{ fontSize: 9 }}>
+                    <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`} style={{ fontSize: 9 }}>
                       {r.role}
                     </span>
                   )}
@@ -1246,14 +1242,14 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <div key={cat} className="card" style={{ textAlign: "center", borderTop: `3px solid ${color}`, padding: "10px 14px", flex: "1 1 80px", cursor: "pointer" }} onClick={() => setCiaClassFilter(ciaClassFilter === cat ? "all" : cat)}>
                     <div style={{ fontSize: 22, fontWeight: 700, color }}>{count}</div>
                     <div style={{ fontSize: 11, color: "#6b7280" }}>{label}</div>
-                    <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{conf}✓</div>
+                    <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{conf}<Check size={12} aria-hidden="true" /></div>
                   </div>
                 );
               })}
               <div className="card" style={{ textAlign: "center", borderTop: "3px solid #1a3a6b", padding: "10px 14px", flex: "1 1 80px" }}>
                 <div style={{ fontSize: 22, fontWeight: 700, color: "#1a3a6b" }}>{ciaFiltered.length}</div>
                 <div style={{ fontSize: 11, color: "#6b7280" }}>Total</div>
-                <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{ciaFiltered.filter((r) => r.paid || r.exempt).length}✓</div>
+                <div style={{ fontSize: 10, color: "#2d8a4e", marginTop: 2 }}>{ciaFiltered.filter((r) => r.paid || r.exempt).length}<Check size={12} aria-hidden="true" /></div>
               </div>
             </div>
 
@@ -1266,7 +1262,7 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                   <div style={{ padding: "10px 16px", background: "var(--bg2)", borderBottom: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <span style={{ fontWeight: 700, fontSize: 14, color }}>{label}</span>
                     <div style={{ display: "flex", gap: 6 }}>
-                      <span className="badge badge-green">{rows.filter((r) => r.paid || r.exempt).length}✓</span>
+                      <span className="badge badge-green">{rows.filter((r) => r.paid || r.exempt).length}<Check size={12} aria-hidden="true" /></span>
                       <span className="badge badge-blue">{rows.length}</span>
                     </div>
                   </div>
@@ -1289,13 +1285,13 @@ export default function ReportsTab({ regs, event, wlRegs, exRegs, lang, members,
                               <td style={{ color: "#9ca3af", fontSize: 12 }}>{i + 1}</td>
                               <td style={{ fontWeight: 600 }}>
                                 {r.memberName}
-                                {r.acessibilidade && <span style={{ marginLeft: 5, fontSize: 12, color: "#0891b2" }}>♾</span>}
+                                {r.acessibilidade && <span style={{ marginLeft: 5, color: "#0891b2" }} aria-hidden="true"><Accessibility size={12} /></span>}
                               </td>
                               {ciaCols.church && <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurch(r)}</td>}
                               {ciaCols.status && (
                                 <td>
                                   <span className={`badge ${r.paid || r.exempt ? "badge-green" : "badge-yellow"}`} style={{ fontSize: 10 }}>
-                                    {r.exempt ? "Isento" : r.paid ? "✓ Pago" : "Pendente"}
+                                    {r.exempt ? "Isento" : r.paid ? "Pago" : "Pendente"}
                                   </span>
                                 </td>
                               )}

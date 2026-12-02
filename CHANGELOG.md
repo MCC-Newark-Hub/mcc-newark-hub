@@ -11,6 +11,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 - **Escalas: configurable schedules engine (foundation)** — one engine for every rotation instead of a hand-built screen per schedule. Pure modules, not yet on screen: `src/lib/scheduleEngine.js` (the Porta generator generalized to positions with their own people, week-unit schedules such as Flores, EBD-only schedules, and repetition rules that can be switched off; with every rule on it returns exactly what the Porta generator does), `src/lib/scheduleFilters.js` (who may fill a position: roles OR'd, instruments OR'd, gender, fields AND'd), `src/lib/scheduleCalendar.js` (calendar helpers moved out of `doorSchedule.js`, month weeks, view ranges, cross-schedule conflicts), `src/lib/scheduleData.js`, and `canManageSchedule` / `canConfigureSchedules` / `scheduleTeamNames` in `src/lib/sectionAccess.js` (team leaders manage the schedules of the teams they lead; only admins change rules). Tests in `src/test/scheduleEngine.test.js`, `scheduleFilters.test.js`, `scheduleCalendar.test.js`, `scheduleData.test.js`, `scheduleAccess.test.js`, `schedulesMigration.test.js`. Spec: `docs/superpowers/specs/2026-12-01-schedules-engine-design.md`.
+- Assistência › **Visitas**: pastors and GAs request, schedule and record visits to members, families and newcomers (away, sick, newcomer, routine), with the dirigente, the team, who of the family was home, notes and follow-ups; open / done lists, "not visited for 3 / 6 / 12 months", a report by church / GA with CSV, and the latest visits on the member card. A pastoral visit by the pastor alone is read in full only by the pastor; admins see its metadata.
+- New profile **Secretário(a) de GA** (`ga_secretary`): sees only Assistência › Visitas, for their GAs.
+
+### Database
+- Migration `062_visits.sql`: table `visits`, server-only (RLS on, no browser privileges), through `api/visits.js`.
+
+### Added
 - **Avisos (member alerts) for GA leaders, Secretaria, Pastor and Admin.** A "N avisos pendentes" panel at the top of the GA leader's screen, and a new **Avisos** tab in the Diretório for every profile (GA leaders see their groups, secretaries and pastors their churches, admins everyone). Each alert can be dismissed; it comes back when its number changes. The alerts:
   - **Promoção de Classe pendente**: class (0-3, Criança, Intermediário, Adolescente, Jovem, Adulto) that doesn't match the birth date and marital status. Classes are 0-3 = 0–2, Criança = 3–6, Intermediário = 7–10, Adolescente = 11–14, measured at the latest class promotion; from 15 the marital status decides, at any age: single → Jovem, married / widowed / divorced → Adulto. Promotions happen in set months (default March and August, changed in **Configurações › Listas**): birthdays up to the promotion month move up in it, the others wait for the next one.
   - **Promoção de Situação pendente**: Membro Não Batizado / Assistido aged 12+ → Candidato a Batismo; someone with a church function who isn't Membro → Membro; a CIA class marked Membro → Membro Não Batizado.
@@ -19,11 +26,104 @@ Versions follow [Semantic Versioning](https://semver.org/).
   - **Frequência de Culto em atraso**: no service census sent for the church in the last 4 weeks.
   The class and Situação pages show each member with age, marital status, current → suggested and the reason, with a button that applies the suggestion (a class change also updates the member's open registrations) and Editar Membro. Rules in `src/lib/memberAlerts.js`, reads and writes in `src/lib/memberAlertsData.js`.
 - Editar Membro: **Data de nascimento**, **Estado civil** (Solteiro(a), Casado(a), Viúvo(a), Divorciado(a)) and **Situação** (Membro, Membro Não Batizado, Visitante, Visitante Frequente, Assistido, Candidato a Batismo).
+- Dev-only UI sampler at `/dev/ui` (`src/dev/UiSampler.jsx`): every shared button, badge, status, label, input, tab, toggle, card, table and notice on one page, with PT/EN and light/dark switches, using made-up names only. It is the before/after reference for the look-and-feel refresh. The route exists only under `npm run dev` (`import.meta.env.DEV`), so production builds don't include it.
 
 ### Changed
+- **Clearer titles and role names; English mode filled in** (UI review, theme 2).
+  - Phones now show the selected event under the page title in the top bar (it was hidden below 768px).
+  - The Secretaria's top bar showed the person's own name; it now says "Secretaria", like the role switcher. The user list in Configurações says "Secretaria" instead of "Atendente", so the role has one name everywhere.
+  - Pastor: the top bar says "Pastoral" and the first tab "Visão Geral" (was "Dashboard Pastoral" / "Dashboard").
+  - Diretório: the menu item "Inscrições por GA" is now "Grupos de Assistência", the name of the page it opens.
+  - Assistência shows its name in the top bar, like the other sections.
+  - English mode: the admin menu (Summary, Treasury, Kitchen, Badges), the close/pause registration buttons, banners and confirmation, the Secretaria menu (Members, Families, Groups, Members with functions, Requests) and its "contact the Admin" notice, and the team leaders' tabs (Team, Teachers, Reports, Planning, Translation, Praise, "+ Over capacity") were still in Portuguese.
+- **Dark mode button hidden** until dark mode works (UI review, theme 3). With it on, the page background stayed cream and many titles and numbers were dark text on navy cards, so they couldn't be read (Visão Geral, Culto Profético, Frequência, Configurações). The choice wasn't saved either. Turn it back on with `DARK_MODE_READY` in `src/hub/HubTopbar.jsx` once the screens use the color tokens.
+- **Responsive finish** (responsive review, step 6):
+  - Tesouraria's six number cards fill one row on desktop and pair up on phones (`auto-fit, minmax(150px,1fr)`), instead of leaving one card alone on the last row.
+  - Famílias: "Excluir TODAS (N)" moved into the "Mais" menu as "Excluir todas (N)" / "Delete all (N)", like Membros and Grupos de Assistência.
+- **Long tab rows become one scrolling line** (responsive review, step 5): below 1200px, `.tab-bar` keeps its tabs on one line that scrolls sideways, with a fade at the edge, instead of wrapping into 3–6 rows (Relatórios has 13 tabs, Funções 11). The new `useActiveIntoView` hook scrolls the strip (not the page) so the selected tab stays in view. Applied to Relatórios, Inscrições (admin and Secretaria), the Diretório tabs and Funções. Desktop keeps the wrapping rows. New render test for Relatórios.
+- **Tables that fit the screen** (responsive review, step 4):
+  - **Column priority.** Wide tables drop their least important columns first instead of letting the sticky "Ações" column cover the middle ones (Igreja showed as one letter on a laptop and was hidden on an iPad). New classes in `index.css`: `.col-name` (name never under 160px), `.col-tab` (hidden on tablet), `.col-opt` (shown from 1600px), `.col-low` (shown from 1800px), `.col-wide` (hidden on phones). Every column is still in the row's detail view.
+    - Inscrições (admin and Secretaria): Função from 1600px; Equipe, Taxa, data and nº de inscrição from 1800px; "#" and Categoria off on tablet.
+    - Diretório › Membros: Família from 1600px; Crachá and Notas from 1800px; Gênero off on tablet. The function chips are neutral tags now, like everywhere else.
+    - Relatórios › Por igreja: on phones the table keeps Igreja, Total, Pago and Pendente.
+  - **Staff pages** (`.page-pad`) can now grow to 1440px, so large screens show the extra columns instead of empty margins.
+  - **Cells breathe less on tablet** (8px side padding), which is what lets Igreja fit at 820px.
+  - **Stacked cards** (Grupos, Famílias, Voluntários, Membros da Secretaria on phones): the title and its buttons share the first line and the details go on the line below, instead of the church landing between the buttons.
+- **Page headers that wrap, filters that fold** (responsive review, step 3):
+  - **Page headers** (`.page-head` + `.page-actions`) let the action buttons wrap under the title when they do not fit. On phones "+ Nova Equipe" in Equipes was cut off and Inscrições crowded its title. Applied to Equipes, Inscrições, Relatórios, Eventos, Crachás, Auditoria, Tesouraria, Grupos de Assistência, Usuários and the Visão Geral of an event.
+  - **New `FilterBar`** (`src/components/FilterBar.jsx`): on tablet and desktop the search and filters sit on one wrapping row at their natural width (selects no longer stretch across the page). On phones the search stays and the other filters fold behind **"Filtros (n)"**, so the list starts near the top. Used in Diretório › Membros and Funções.
+  - Crachás: the "0 selecionado(s) de 229 exibido(s)" line and its buttons wrap instead of squeezing into a narrow column.
+- **One width rule for pages** (responsive review, step 2):
+  - Staff pages (`.page-pad`) and the full-screen sections without a sidebar (Escalas, Culto Profético, Assistência, now `.section-page`) share one max width, 1200px. Before, they stopped at 900, 1000 or 1020px, so the same screen looked narrow in one section and wide in another. On phones the sections use 16px gutters instead of 24px.
+  - **Public pages share one frame**, `src/components/PublicShell.jsx` / `.public-page` + `.public-card` in three widths: `sm` 480px (forms), `md` 820px (boards), `lg` 1000px (calendars). Applied to Portaria (narrow while the month is unpublished, wide for the calendar), Orações 24h and Frequência, which now uses the same gradient frame as the other public pages instead of a plain background.
+- **Three screen tiers: phone, tablet, desktop** (responsive review, step 1):
+  - **Tablet (768–1199px)** no longer gets the full desktop chrome. The sidebar becomes an 84px icon rail (icon over a short label; the full name shows on hover), and the topbar keeps only the essentials, with language, theme, "Ver como", help and sign-out behind "•••". Before, on an iPad the topbar controls overlapped ("Ver co…") and the content had about 600px.
+  - **One breakpoint source:** new `useBreakpoint()` hook (`"phone" | "tablet" | "desktop"`) replaces `useWideScreen`. CSS phone rules now use `max-width:767px`, so 768px is tablet in both CSS and JS (it used to be phone in CSS and wide in JS).
+- **Less red** (visual refresh, step 6): red now only means an error or a loss of data.
+  - **"Excluir TODOS"** in Membros and Grupos de Assistência moved into a "Mais" menu, as "Excluir todos (N)" / "Delete all (N)". The confirmation step is unchanged.
+  - **Notices by meaning:** the public form's payment policy is now an info (blue) box; the "unpaid registrations go to the waitlist after N days" notices are warnings (amber); "Inscrições encerradas" is a neutral state chip; the "evento lotado" notice in the registration form is amber; the person-being-replaced card is neutral.
+  - **Hand-made red buttons** (Oração, Polos e Áreas, Listas, registration lookup) now use `btn-danger` (outline) or `btn-danger-solid` (inside confirmations).
+  - **Error boxes** use the `--danger-*` tokens, so they follow dark mode. New border tokens: `--ok-border`, `--warn-border`, `--danger-border`, `--info-border`.
+  - Raw hex colors in JSX: 1396 → 1303 (`HEX_BUDGET` lowered).
+- **Icons instead of emoji, part 2** (visual refresh, step 5):
+  - **What changed:** about 130 more emoji become Lucide icons or are dropped, in 36 files. That covers:
+    - button labels kept in `strings.js` (Aprovar, Negar, Pago, Imprimir, the check-in confirm button, the approval types): the emoji leave the string and an icon goes next to the button where it helps;
+    - the count chips on Equipes and Resumo ("5✓ 2⏳ 3○" now use check, hourglass and circle icons);
+    - the pause controls and banners, the deadline banner, the "Ocultar / Relatórios"-style toggles, group headers by family / church / GA, the reactivation and extension symbols, the step dots on the public form;
+    - "✓ Pago" / "✓ Ativo" become plain "Pago" / "Ativo", since the badge color already says it.
+  - **Accessibility:** buttons that ended up icon-only get a spoken name (Close, Edit, Delete, Remove), and the presence toggles in Equipes say the member's name and whether they are marked.
+  - **Left as is:** print and CSV output (☐ checkboxes, ✓ in printed tables), arrows (→ ←) used as typography, and the big-screen "😃".
+- **Icons instead of emoji, part 1** (visual refresh, step 5):
+  - **What changed:** 109 emoji written directly in screen markup are now Lucide icons, in 30 files. That covers:
+    - search fields (🔍), close buttons (✕), delete buttons (🗑);
+    - CSV buttons (🪪, 📇), the "Atribuir GA / Igreja / Família" bulk buttons, the "Vendo como" bar;
+    - the big symbols at the top of confirmation and check-in screens (🗑️, 🚫, ✅, 👋, 🔒, ⏳, 🎉, 💵);
+    - and the accessibility mark (♾ → the accessibility icon).
+  - **One style:** every icon uses the same line style and takes the text color. The large ones are tinted by meaning: red for delete or blocked, amber for wait or warning, green for done.
+  - **Icon-only buttons:** close and delete buttons that now show only an icon get a spoken label ("Fechar"/"Close", "Excluir"/"Delete").
+  - **No double marks:** the "excedente" and "em espera" pills on the capacity bar and in the registration detail lose their ⚡ and ⏳, since the pills already carry a colored dot.
+  - **What's left:** about 150 emoji inside text strings (toast messages, labels built in code, print and CSV output). Part 2 handles those.
+- **Cards, tabs, segmented controls and the Home screen** (visual refresh, step 4):
+  - **Cards:** flat, with a border and no shadow. Corners are 12px, and padding is 16px on phones. Shadows stay only on things that float (menus, modals, toasts).
+  - **Side stripes removed.** The colored stripe on the left of the Resumo totals card and of the selected event is gone. The selected event now gets a wine outline, and the waitlist summary gets the warning tint.
+  - **Tabs** (`.tab`): quiet when idle. The active tab gets a soft wine tint with wine text, like the sidebar, instead of a solid red block. They are 44px tall on touch screens. Diretório's Membros / Famílias / Grupos switcher was made of red buttons; it now uses these tabs, with the count in a small pill.
+  - **Segmented controls** (`.pt`, `ViewToggle`): one look, a grey track with the chosen option on white in wine. Long options wrap instead of being cut off.
+  - **New token `--primary-text`:** a lighter wine in dark mode, so active labels stay readable.
+  - **Home screen:** on phones the big tiles become compact rows (icon, title, description, chevron). The desktop keeps the grid with smaller tiles. Hover is CSS-only on real pointers, so it no longer sticks after a tap.
+  - The hex-color budget drops to 1,396.
+- **Status pills and attribute tags** (visual refresh, step 3):
+  - **Status vs. attribute.** A status (Pago, Pendente, Isento, Em Espera, Excedente, Cancelado, Atrasado) is a rounded pill with a colored dot. It is tinted by meaning: ok, warn, danger, info or neutral. An attribute (category, role, translation language, instrument) is a neutral square-cornered `.tag`. Before, "Adulto" was a blue pill and roles came in purple, green or yellow, so it all looked the same.
+  - **Emojis out of the pills:** "✓ Pago", "⏰ Atrasado" and "⚡Excedente" lose their emoji.
+  - **Readable sizes:** pills and tags are 12px instead of 11px, with token colors that pass contrast in light and dark mode. On admin Membros (phone), low-contrast text went from 195 to 8 items and text under 12px from 820 to 146.
+  - **One map for roles:** every role in `ROLE_BADGE` is a tag, and unknown roles fall back to a tag too.
+  - **New tokens and aliases:** `--info-bg`/`--info-fg`, and the old badge color names stay as aliases.
+  - **Fixes this needed:** `.icon-btn` inherits the text color, so it no longer turns black in dark mode. The hex-color budget drops to 1,400.
+- **New look for buttons, fields and labels** (visual refresh, step 2):
+  - **Buttons and form fields now really use Montserrat.** Before, they declared `font-family:'Montserrat',inherit`. That value is invalid, so browsers dropped it and showed Arial.
+  - **Buttons come in three levels:**
+    - primary: solid wine, without the red glow and the hover "jump";
+    - secondary: bordered, on the card color (`-ghost` is the same);
+    - tertiary: text only.
+  - **Delete buttons:** "Delete" style buttons are now a red outline. The solid red stays only on the final "yes" inside a confirmation (`.btn-danger-solid`: delete member, registration or event, close registrations, revoke a share link…).
+  - **Disabled buttons** are neutral grey instead of a washed-out pink.
+  - **New saving state:** `.is-loading` shows a spinner.
+  - **Sizes:** 40px default, 32px small, 28px extra small. On touch screens they keep a 44px tap area.
+  - **Fields:** 40px tall, thinner border and a clearer focus ring.
+  - **Labels:** 13px in normal case and the darker secondary text color, instead of 11px uppercase grey that failed contrast on the cream background. Table headers go from 10px to 12px.
+  - **New radius scale:** `--r-sm`, `--r-lg`, `--r-xl` and `--r-pill`.
+  - The topbar's "Ver como", "Trocar Função" and "Sair" stay transparent on the navy bar. `.tab` and `.link-btn` inherit the app font and text color, so the link no longer turns black in dark mode.
+- UI foundation for the revamp (no visible change). `FRONTEND_SYSTEM_GUIDELINES.md` is now in the repo, so every checkout and worktree has it. `src/index.css` gets the remaining design tokens: warn and neutral status tints (light and dark), the spacing scale (`--space-*`), the type scale (`--text-*`) and the motion curves and durations (`--ease-*`, `--dur-*`). Buttons, modals and toasts use the `--ease-out` curve. A `prefers-reduced-motion` block removes the press and slide motion for people who ask their phone for less motion. New test `src/test/hexRatchet.test.js` counts raw hex colors in JSX (1,402 today) and fails if the count grows, so dark-mode debt can only shrink.
 - CIA › Equipe (Professoras): "Coordenação" now holds only the people the leader puts there. Anyone without a teacher function and without a class goes to a new "Sem classe ainda" group instead (before, they all landed in Coordenação). Each person in a class gets "Aula", "Louvor" and "Apoio" buttons (one or more) to say what they do in the room. Stored inside the roster's `assignments` under `_funcs`, so no migration.
 
 ### Fixed
+- **Phones: nothing off the screen, nothing too small to tap** (UI review, theme 1).
+  - Inscrições and Equipes (admin) and Meus Grupos (GA leader): the buttons next to the page title wrap onto the next line instead of running off the right edge, so "+ Inscrever", "+ Nova Equipe", "Transferir Membro", "Membros com Funções" and "+ Novo Membro" are reachable again (new `.page-head` / `.page-actions` classes).
+  - Inscrições (Secretaria): the member search gets its own full-width row on phones; it had shrunk to a 48px square next to "+ Inscrever".
+  - 44px touch areas (`.icon-btn` / `.link-btn`) for the CIA presence ✓/○ and accessibility ♾ buttons (they were 10–11px), the edit/remove buttons on Oração 24h (12px), the remove-worker button on Portaria, and "← Início" on Consultar Inscrição.
+  - Hand-made buttons (filter chips, tabs, card buttons) render in Montserrat instead of Arial (`button{font-family:inherit}`).
+  - `/frequencia`: the EN button no longer covers the title and intro.
+- Month titles on the door schedule read "Dezembro de 2026" instead of "Dezembro De 2026" (new `monthTitle` in `src/lib/doorSchedule.js`, which capitalizes only the first letter).
+- "Novo GA" button showed two plus signs ("+ + Novo GA").
 - Editar Membro (Secretaria, líder de GA, CMS): saving a member no longer moves them to the editor's own church. The church now follows the member's group, or stays the member's own; only a new member without a group takes the editor's church. A secretary based in New York who sees every church had moved a Newark 2 member to New York this way (`src/lib/memberChurch.js`).
 
 ### Added
@@ -130,7 +230,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - **Project convention: English first, everything localized** — code, comments, docs and file names are written in English; Portuguese is a translation made on request; every user-facing string goes through `src/i18n/strings.js` (PT and EN).
 
 ### Database
-- **Migration 062** — schedules engine tables (`schedule_types`, `schedule_positions`, `schedule_people`, `schedule_months`, `schedule_assignments`; RLS disabled), six seeded schedules, Porta and Flores data copied in; old `door_*` / `schedule_rotations` kept for now.
+- **Migration 063** — schedules engine tables (`schedule_types`, `schedule_positions`, `schedule_people`, `schedule_months`, `schedule_assignments`; RLS disabled), six seeded schedules, Porta and Flores data copied in; old `door_*` / `schedule_rotations` kept for now.
 - **Migration 061** — `members.birth_date`, `members.marital_status`, `members.membership_status` (stable codes, checked), and `app_settings.class_promotion_months` (default `{3,8}`). Run it before deploying: Editar Membro now saves these columns.
 - **Migration 060** — `trumpet_guests.status` also accepts `online` (channel not known); `reported_status` (in_person | online) and `reported_at` for the presence a member reports on the members' page, waiting for the GA leader. Apply **before** deploying.
 - **Migration 059** — `trumpet_guests.pending` and `submit_key`, `trumpet_editions.self_open` for the Trombetas members' page. Tables stay server-only. **Apply before deploying** (the code filters on `pending`).

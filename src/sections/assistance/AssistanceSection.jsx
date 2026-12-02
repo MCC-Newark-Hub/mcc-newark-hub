@@ -1,18 +1,23 @@
 import { useState } from "react";
-import { Users, Megaphone } from "lucide-react";
+import { Users, Megaphone, HeartHandshake } from "lucide-react";
 import { STRINGS } from "@/i18n/strings";
 import { useAppDataContext } from "@/context/AppDataContext";
+import { useTopbarContent } from "@/context/TopbarContext";
 import CensusTab from "./CensusTab";
 import TrumpetsTab from "./TrumpetsTab";
+import VisitsTab from "./VisitsTab";
 
-// Assistência (Care): the service census (staff) and Trombetas e Festas (staff and GA leaders).
+// Assistência (Care): the service census (staff), Trombetas e Festas (staff and GA leaders) and Visitas (staff, GA
+// leaders and GA secretaries).
 const TABS = [
   { id: "census", icon: Users, color: "#b45309", pt: "Frequência", en: "Attendance", roles: ["admin", "clerk", "pastor"] },
   { id: "trumpets", icon: Megaphone, color: "#7c3aed", pt: "Trombetas e Festas", en: "Trumpets & Feasts", roles: ["admin", "clerk", "pastor", "ga_leader"] },
+  { id: "visits", icon: HeartHandshake, color: "#0f766e", pt: "Visitas", en: "Visits", roles: ["admin", "clerk", "pastor", "ga_leader", "ga_secretary"] },
 ];
 
 export default function AssistanceSection({ lang }) {
   const pt = lang !== "en";
+  useTopbarContent({ title: pt ? "Assistência" : "Assistance" });
   const { user } = useAppDataContext() || {};
   const roles = user?.sysRoles?.length ? user.sysRoles : [user?.sysRole].filter(Boolean);
   const visible = TABS.filter((t) => t.roles.some((r) => roles.includes(r)));
@@ -52,9 +57,10 @@ export default function AssistanceSection({ lang }) {
           );
         })}
       </div>
-      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 24px" }}>
+      <div className="section-page">
         {tab === "census" && <CensusTab lang={lang} />}
         {tab === "trumpets" && <TrumpetsTab lang={lang} />}
+        {tab === "visits" && <VisitsTab lang={lang} />}
       </div>
     </div>
   );

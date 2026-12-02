@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { monthServices, monthGrid, shiftMonth, generateSchedule, groupByDate, weekOf } from "@/lib/doorSchedule";
+import { monthServices, monthGrid, shiftMonth, generateSchedule, groupByDate, weekOf, monthTitle } from "@/lib/doorSchedule";
 
 const W = (id, ...days) => ({ id, name: id, days });
 const namesOn = (r, date, slot) => r.assignments.filter((a) => a.date === date && a.slot === slot).map((a) => a.workerId);
@@ -165,5 +165,12 @@ describe("groupByDate", () => {
   it("groups names by date and slot", () => {
     const m = groupByDate([{ service_date: "2026-10-04", slot: "ebd", worker_name: "João" }, { service_date: "2026-10-04", slot: "ebd", worker_name: "Ana" }]);
     expect(m.get("2026-10-04")).toEqual({ ebd: ["João", "Ana"] });
+  });
+});
+
+describe("monthTitle", () => {
+  it("capitalizes only the first letter", () => {
+    expect(monthTitle("2026-12", "pt")).toBe("Dezembro de 2026");
+    expect(monthTitle("2026-12", "en")).toBe("December 2026");
   });
 });

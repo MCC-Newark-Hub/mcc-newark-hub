@@ -168,6 +168,7 @@ export const ROLES_SYS = {
   CLERK: "clerk",
   PASTOR: "pastor",
   GA_LEADER: "ga_leader",
+  GA_SECRETARY: "ga_secretary",
   TEAM_LEADER: "team_leader",
   TREASURER: "treasurer",
 };
@@ -291,16 +292,18 @@ export const classifyVoice = (lowestNote, highestNote, voiceTypes) => {
     .map((v) => v.name);
 };
 
+// Roles are attributes, not statuses: every role renders as a neutral .tag
+// (className "badge tag"). Kept as a map so callers don't change.
 export const ROLE_BADGE = {
-  Pastor: "badge-purple",
-  Ungido: "badge-blue",
-  Diácono: "badge-green",
-  "Professor(a) de Seminário": "badge-yellow",
-  "": "badge-gray",
+  Pastor: "tag",
+  Ungido: "tag",
+  Diácono: "tag",
+  "Professor(a) de Seminário": "tag",
+  "": "tag",
 };
 
 export const STATUS_CFG = {
-  not_registered: { dot: "dot-gray", badge: "badge-gray" },
-  pending: { dot: "dot-yellow", badge: "badge-yellow" },
-  confirmed: { dot: "dot-green", badge: "badge-green" },
+  not_registered: { dot: "dot-gray", badge: "badge-gray has-dot" },
+  pending: { dot: "dot-yellow", badge: "badge-yellow has-dot" },
+  confirmed: { dot: "dot-green", badge: "badge-green has-dot" },
 };

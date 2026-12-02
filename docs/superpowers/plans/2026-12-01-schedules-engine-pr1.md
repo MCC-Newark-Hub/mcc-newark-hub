@@ -21,7 +21,7 @@ step 1 of section 7). PRs 2 (screens), 3 (calendar + public routes) and 4 (drop 
 
 - Work from `origin/main` in a fresh worktree on branch `feat/schedules-engine` (superpowers:using-git-worktrees). The
   current checkout (`fix/role-sync`) is behind `main` and has unrelated uncommitted work — do not touch it.
-- Migration number: the next free one on `main` — **062** at time of writing (`main` ends at `061_member_birth_marital_status.sql`). Re-check with `ls migrations | tail -3` before creating the file and rename everything in this plan if it moved.
+- Migration number: the next free one on `main` — **063** (062 went to `062_visits.sql` on `main`) (`main` ends at `061_member_birth_marital_status.sql`). Re-check with `ls migrations | tail -3` before creating the file and rename everything in this plan if it moved.
 - Every new table: `ALTER TABLE … DISABLE ROW LEVEL SECURITY;` + `GRANT ALL PRIVILEGES ON … TO anon, authenticated, service_role;` (CLAUDE.md "Critical — new tables"). These tables hold names, positions and dates only — no contacts — so they are browser-readable like `door_*`.
 - Every UPDATE/DELETE chains `.select()` and checks the result (CLAUDE.md).
 - Code, comments and docs in English; every UI string PT + EN (none in this PR).
@@ -44,7 +44,7 @@ step 1 of section 7). PRs 2 (screens), 3 (calendar + public routes) and 4 (drop 
 
 | File | Responsibility |
 |---|---|
-| Create `migrations/062_schedules_engine.sql` | Tables, RLS/grants, six seeded types and their positions, Porta + Flores data copy |
+| Create `migrations/063_schedules_engine.sql` | Tables, RLS/grants, six seeded types and their positions, Porta + Flores data copy |
 | Create `src/test/schedulesMigration.test.js` | Static checks on the migration text (RLS, grants, FKs, seeds) |
 | Create `src/lib/scheduleCalendar.js` | Slots, month keys, month services/weeks/units, grid, `weekOf`, view ranges, day grouping, cross-schedule conflicts |
 | Modify `src/lib/doorSchedule.js` | Import the moved helpers and `rng` instead of defining them; re-export the same names |
@@ -61,10 +61,10 @@ step 1 of section 7). PRs 2 (screens), 3 (calendar + public routes) and 4 (drop 
 
 ---
 
-### Task 1: Migration 062 — tables, seeds and data copy
+### Task 1: Migration 063 — tables, seeds and data copy
 
 **Files:**
-- Create: `migrations/062_schedules_engine.sql`
+- Create: `migrations/063_schedules_engine.sql`
 - Test: `src/test/schedulesMigration.test.js`
 
 **Interfaces:**
@@ -78,10 +78,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const sql = readFileSync(resolve(process.cwd(), "migrations/062_schedules_engine.sql"), "utf8");
+const sql = readFileSync(resolve(process.cwd(), "migrations/063_schedules_engine.sql"), "utf8");
 const TABLES = ["schedule_types", "schedule_positions", "schedule_people", "schedule_months", "schedule_assignments"];
 
-describe("migration 062 — schedules engine", () => {
+describe("migration 063 — schedules engine", () => {
   it.each(TABLES)("creates %s with RLS disabled and browser grants", (t) => {
     expect(sql).toMatch(new RegExp(`CREATE TABLE IF NOT EXISTS ${t}\\b`));
     expect(sql).toMatch(new RegExp(`ALTER TABLE ${t} DISABLE ROW LEVEL SECURITY;`));
@@ -114,12 +114,12 @@ describe("migration 062 — schedules engine", () => {
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `npx vitest run src/test/schedulesMigration.test.js`
-Expected: FAIL with `ENOENT: no such file or directory … 062_schedules_engine.sql`
+Expected: FAIL with `ENOENT: no such file or directory … 063_schedules_engine.sql`
 
 - [ ] **Step 3: Write the migration**
 
 ```sql
--- 062: Schedules engine (Escalas). One configurable engine for every rotation: Porta, Flores, Professoras,
+-- 063: Schedules engine (Escalas). One configurable engine for every rotation: Porta, Flores, Professoras,
 -- Tradução, Som/Projeção, Instrumentistas, and any schedule an admin adds later.
 --   schedule_types        one row per schedule: team in charge (its leaders manage it), mode (availability |
 --                         manual), unit (service | week), services covered, repetition rules.
@@ -327,8 +327,8 @@ Expected: PASS (8 tests)
 - [ ] **Step 5: Commit**
 
 ```bash
-git add migrations/062_schedules_engine.sql src/test/schedulesMigration.test.js
-git commit -m "Escalas: migration 062 for the configurable schedules engine"
+git add migrations/063_schedules_engine.sql src/test/schedulesMigration.test.js
+git commit -m "Escalas: migration 063 for the configurable schedules engine"
 ```
 
 ---
@@ -1378,7 +1378,7 @@ git commit -m "Escalas: data access for the schedules engine"
 - [ ] **Step 1: Add the README row**
 
 ```markdown
-| `062_schedules_engine.sql` | Creates the schedules engine tables — `schedule_types` (team in charge, mode, unit, services, rule switches), `schedule_positions` (head count + role / instrument / gender filter), `schedule_people` (availability, positions), `schedule_months` (draft / published) and `schedule_assignments` — RLS disabled. Seeds Portaria, Flores, Professoras, Tradução, Som/Projeção and Instrumentistas, and copies `door_*` into Portaria and `schedule_rotations` (Flores) into Flores. The old tables stay until a later migration drops them. Safe to apply before the code that uses it. |
+| `063_schedules_engine.sql` | Creates the schedules engine tables — `schedule_types` (team in charge, mode, unit, services, rule switches), `schedule_positions` (head count + role / instrument / gender filter), `schedule_people` (availability, positions), `schedule_months` (draft / published) and `schedule_assignments` — RLS disabled. Seeds Portaria, Flores, Professoras, Tradução, Som/Projeção and Instrumentistas, and copies `door_*` into Portaria and `schedule_rotations` (Flores) into Flores. The old tables stay until a later migration drops them. Safe to apply before the code that uses it. |
 ```
 
 - [ ] **Step 2: Add the tables to CLAUDE.md**
@@ -1397,7 +1397,7 @@ Under `### Added` (top of the list):
 Under `### Database` in `[Unreleased]` (create the heading if `[Unreleased]` has none, using the category names listed at the bottom of the file):
 
 ```markdown
-- **`062_schedules_engine.sql`** — schedules engine tables (RLS disabled), six seeded schedules, Porta and Flores data copied in; old `door_*` / `schedule_rotations` kept for now.
+- **`063_schedules_engine.sql`** — schedules engine tables (RLS disabled), six seeded schedules, Porta and Flores data copied in; old `door_*` / `schedule_rotations` kept for now.
 ```
 
 - [ ] **Step 4: Run the whole suite, lint and build**
@@ -1409,7 +1409,7 @@ Expected: all tests pass; lint reports no new errors in the files of this PR; bu
 
 ```bash
 git add migrations/README.md CLAUDE.md CHANGELOG.md
-git commit -m "Escalas: document migration 062 and the schedules engine foundation"
+git commit -m "Escalas: document migration 063 and the schedules engine foundation"
 ```
 
 - [ ] **Step 6: Hand the migration to the user (do not apply it yourself)**
@@ -1422,7 +1422,7 @@ SELECT id, name, days FROM door_workers
 WHERE NOT days <@ ARRAY['mon','tue','wed','thu','sat','ebd','sun']::text[];
 ```
 
-Tell the user to paste `migrations/062_schedules_engine.sql` into the Supabase SQL editor of the production project,
+Tell the user to paste `migrations/063_schedules_engine.sql` into the Supabase SQL editor of the production project,
 then run these checks and share the output:
 
 ```sql

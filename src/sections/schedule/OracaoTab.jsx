@@ -388,7 +388,7 @@ export default function OracaoTab({ lang }) {
           )}
           {period && <button className="btn btn-ghost" onClick={openEdit}>{pt ? "Editar" : "Edit"}</button>}
           {period && <button className="btn btn-ghost" onClick={openDuplicate} title={pt ? "Outra lista da mesma circular, com outro nome e abrangência" : "Another list of the same circular, with its own name and scope"}>{pt ? "Nova lista deste período" : "New list for this period"}</button>}
-          {period && <button className="btn btn-ghost" style={{ color: "#dc2626" }} onClick={deletePeriod}>{pt ? "Excluir" : "Delete"}</button>}
+          {period && <button className="btn btn-danger" onClick={deletePeriod}>{pt ? "Excluir" : "Delete"}</button>}
           {period && <button className="btn btn-ghost" onClick={() => { setError(""); setInfo(""); setShowSheetImport(true); }}>{STRINGS[pt ? "pt" : "en"].prayerImportButton}</button>}
           {period && otherPeriods.length > 0 && (
             <button className="btn btn-ghost" onClick={openImport}>{pt ? "Importar do período anterior" : "Import from previous period"}</button>
@@ -403,7 +403,7 @@ export default function OracaoTab({ lang }) {
       )}
 
       {error && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", color: "#991b1b", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 14 }}>
+        <div style={{ background: "var(--danger-bg)", border: "1px solid var(--danger-border)", color: "var(--danger-fg)", borderRadius: 8, padding: "10px 14px", fontSize: 13, marginBottom: 14 }}>
           {error}
         </div>
       )}
@@ -519,16 +519,18 @@ export default function OracaoTab({ lang }) {
                                   )}
                                 </div>
                                 <button
+                                  className="icon-btn"
                                   onClick={(e) => { e.stopPropagation(); setEditingRow(row); }}
                                   aria-label={fill(STRINGS[pt ? "pt" : "en"].prayerEditAria, { name: row.member_name })}
-                                  style={{ background: "none", border: "none", cursor: "pointer", color: "var(--muted)", padding: 0, lineHeight: 1, marginTop: 1 }}
+                                  style={{ color: "var(--muted)", lineHeight: 1 }}
                                 >
                                   <Pencil size={12} />
                                 </button>
                                 <button
+                                  className="icon-btn"
                                   onClick={(e) => { e.stopPropagation(); clearSlot(row); }}
                                   aria-label={pt ? "Remover" : "Remove"}
-                                  style={{ background: "none", border: "none", cursor: "pointer", color: "#dc2626", padding: 0, lineHeight: 1, marginTop: 1 }}
+                                  style={{ color: "var(--danger)", lineHeight: 1 }}
                                 >
                                   <X size={12} />
                                 </button>
@@ -671,7 +673,7 @@ export default function OracaoTab({ lang }) {
                 <ReasonsMarkdown reasons={parseReasons(form.reasonsText)} color="var(--text)" headingColor="var(--text)" />
               </div>
             )}
-            {formError && <div style={{ color: "#991b1b", fontSize: 13, marginBottom: 12 }}>{formError}</div>}
+            {formError && <div style={{ color: "var(--danger-fg)", fontSize: 13, marginBottom: 12 }}>{formError}</div>}
             <div style={{ display: "flex", gap: 10 }}>
               <button type="button" className="btn btn-ghost" style={{ flex: 1 }} disabled={saving} onClick={() => setForm(null)}>{pt ? "Cancelar" : "Cancel"}</button>
               <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={saving}>
@@ -806,7 +808,7 @@ export default function OracaoTab({ lang }) {
               />
             </div>
 
-            {error && <div style={{ color: "#991b1b", fontSize: 13, marginBottom: 12 }}>{error}</div>}
+            {error && <div style={{ color: "var(--danger-fg)", fontSize: 13, marginBottom: 12 }}>{error}</div>}
 
             <div style={{ display: "flex", gap: 10 }}>
               <button className="btn btn-ghost" onClick={() => setActiveSlot(null)} style={{ flex: 1 }}>{pt ? "Cancelar" : "Cancel"}</button>
