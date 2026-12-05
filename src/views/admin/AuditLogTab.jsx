@@ -4,6 +4,10 @@ import { useLang } from "@/i18n/strings";
 
 const ACTION_LABELS = {
   registration_created: "Inscrição criada",
+  registrations_closed: "Inscrições encerradas",
+  registrations_reopened: "Inscrições reabertas (após encerramento)",
+  registrations_paused: "Inscrições pausadas",
+  registrations_resumed: "Inscrições retomadas",
   registration_updated: "Inscrição atualizada",
   registration_marked_paid: "Marcado como pago",
   registration_cancelled: "Inscrição cancelada",

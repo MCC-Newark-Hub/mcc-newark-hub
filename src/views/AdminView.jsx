@@ -44,6 +44,7 @@ import MemberFunctionsView from "@/components/MemberFunctionsView";
 import { syncRegistrationNames, syncMemberToRegistrations } from "@/lib/syncMemberName";
 import { groupByFamily, familyIdOf } from "@/lib/family";
 import PauseControl from "@/components/PauseControl";
+import ReopenControl from "@/components/ReopenControl";
 import AcessibilidadeField from "@/components/directory/AcessibilidadeField";
 import NoGroupConfirm, { NoGroupTag } from "@/components/directory/NoGroupConfirm";
 import { isHubChurch, missingHubGroup } from "@/lib/hubGroup";
@@ -158,7 +159,7 @@ function PaymentStatusStrip({ paid, exempt, pend, total, wlPaid, wlExempt, wlPen
   );
 }
 
-function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang, toggleRegistrationPaused, setLeadersRegisterWhenPaused, closeRegistrations, navToRegs }) {
+function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang, toggleRegistrationPaused, setLeadersRegisterWhenPaused, closeRegistrations, reopenRegistrations, navToRegs }) {
   const t = useT();
   const [expandedCat, setExpandedCat] = useState({});
   const [expandedCh, setExpandedCh] = useState({});
@@ -200,6 +201,7 @@ function AdminOverview({ event, regs, activeCount, wlRegs, exRegs, members, lang
               <Lock size={14} aria-hidden="true" /> {t.regsClosedBadge}
             </span>
           )}
+          <ReopenControl event={event} onReopen={reopenRegistrations} lang={lang} />
         </div>
       </div>
       {event?.registrations_locked && (
