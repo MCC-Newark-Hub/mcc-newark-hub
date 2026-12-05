@@ -7,7 +7,7 @@ import { pickCurrentEvent } from "@/lib/eventId";
 import { buildRegNumber, noteRegNumber, parseRegNumber, regCounters } from "@/lib/regNumber";
 import { insertWithFreeRegNumber, isRegNumberConflict, takeRegSlot } from "@/lib/regInsert";
 import { regFeeFlags } from "@/lib/regFee";
-import { waitlistToPromote, PAUSE_FULL, PAUSE_WAITLIST } from "@/lib/pause";
+import { waitlistToPromote, closedPendingToRestore, CLOSED_WAITLIST_REASON, PAUSE_FULL, PAUSE_WAITLIST } from "@/lib/pause";
 import { mergeFreshRegs } from "@/lib/regRefresh";
 import { setInstrumentCatalog } from "@/lib/musicianFields";
 import { primaryRole, rolesOf } from "@/lib/memberRoles";
@@ -1039,6 +1039,33 @@ export function useAppData({ getUserRef, notify }) {
     logAudit("leaders_register_when_paused_changed", "event", event.id, event.name, { allowed: allowed });
   };
 
+  // Resuming (from a pause, or reopening closed registrations): move the waitlist into the
+  // spots still free (src/lib/pause.js). "Prazo encerrado" and manual waitlist entries stay.
+  // regsNow: the registrations as they are now (reopening passes them after restoring the
+  // pending people, which React state hasn't caught up with yet); note: prefix for the toast.
+  const promoteWaitlistOnResume = async function (byName, regsNow, note) {
+    var list = regsNow || regs;
+    var prefix = note ? note + " " : "";
+    var ids = waitlistToPromote(list, event);
+    if (!ids.length) {
+      notify("Inscrições reabertas." + (note ? " " + note : ""));
+      return;
+    }
+    var today = new Date().toISOString().slice(0, 10);
+    var entry = { status: "Confirmado", date: today, by: byName, note: "Confirmado da lista de espera (inscrições reabertas)" };
+    var byId = new Map(list.map(function (r) { return [r.id, r]; }));
+    var results = await Promise.all(ids.map(function (id) {
+      var timeline = [...(byId.get(id)?.timeline || []), entry];
+      return sb.from("registrations").update({ waitlisted: false, waitlist_reason: null, timeline: timeline }).eq("id", id).select("id")
+        .then(function (r) { return { id: id, ok: !r.error && r.data?.length === 1, timeline: timeline }; });
+    }));
+    var moved = results.filter(function (r) { return r.ok; });
+    var movedMap = new Map(moved.map(function (r) { return [r.id, r.timeline]; }));
+    setRegs(function (p) { return p.map(function (r) { return movedMap.has(r.id) ? { ...r, waitlisted: false, waitlistReason: null, timeline: movedMap.get(r.id) } : r; }); });
+    logAudit("waitlist_promoted_on_resume", "event", event.id, event.name, { count: moved.length });
+    notify("Inscrições reabertas. " + prefix + moved.length + " pessoa(s) da lista de espera → lista principal." + (moved.length < ids.length ? " " + (ids.length - moved.length) + " não puderam ser movidas." : ""));
+  };
+
   // Pause (mode "full" or "waitlist", see src/lib/pause.js) or resume. Resuming moves
   // the waitlist into the spots still free.
   const toggleRegistrationPaused = async function (mode) {
@@ -1061,24 +1088,7 @@ export function useAppData({ getUserRef, notify }) {
       notify(upd.registration_pause_mode === PAUSE_WAITLIST ? "Inscrições pausadas — novas inscrições vão para a lista de espera." : "Inscrições pausadas.");
       return;
     }
-    var ids = waitlistToPromote(regs, event);
-    if (!ids.length) {
-      notify("Inscrições reabertas.");
-      return;
-    }
-    var today = new Date().toISOString().slice(0, 10);
-    var entry = { status: "Confirmado", date: today, by: byName, note: "Confirmado da lista de espera (inscrições reabertas)" };
-    var byId = new Map(regs.map(function (r) { return [r.id, r]; }));
-    var results = await Promise.all(ids.map(function (id) {
-      var timeline = [...(byId.get(id)?.timeline || []), entry];
-      return sb.from("registrations").update({ waitlisted: false, waitlist_reason: null, timeline: timeline }).eq("id", id).select("id")
-        .then(function (r) { return { id: id, ok: !r.error && r.data?.length === 1, timeline: timeline }; });
-    }));
-    var moved = results.filter(function (r) { return r.ok; });
-    var movedMap = new Map(moved.map(function (r) { return [r.id, r.timeline]; }));
-    setRegs(function (p) { return p.map(function (r) { return movedMap.has(r.id) ? { ...r, waitlisted: false, waitlistReason: null, timeline: movedMap.get(r.id) } : r; }); });
-    logAudit("waitlist_promoted_on_resume", "event", event.id, event.name, { count: moved.length });
-    notify("Inscrições reabertas. " + moved.length + " pessoa(s) da lista de espera → lista principal." + (moved.length < ids.length ? " " + (ids.length - moved.length) + " não puderam ser movidas." : ""));
+    await promoteWaitlistOnResume(byName);
   };
 
   const closeRegistrations = async () => {
@@ -1088,9 +1098,9 @@ export function useAppData({ getUserRef, notify }) {
       .filter((r) => r.eventId === event.id && !r.paid && !r.exempt && !r.cancelled && !r.waitlisted)
       .map((r) => r.id);
     if (pendingIds.length > 0) {
-      setRegs((p) => p.map((r) => pendingIds.includes(r.id) ? { ...r, waitlisted: true, waitlistReason: "Prazo encerrado" } : r));
+      setRegs((p) => p.map((r) => pendingIds.includes(r.id) ? { ...r, waitlisted: true, waitlistReason: CLOSED_WAITLIST_REASON } : r));
       const { error: e1 } = await sb.from("registrations")
-        .update({ waitlisted: true, waitlist_reason: "Prazo encerrado" })
+        .update({ waitlisted: true, waitlist_reason: CLOSED_WAITLIST_REASON })
         .in("id", pendingIds);
       if (e1) { notify("Erro ao mover pendentes: " + e1.message); return; }
     }
@@ -1111,6 +1121,53 @@ export function useAppData({ getUserRef, notify }) {
     await sb.from("events").update({ registrations_locked: true, registration_paused: true }).eq("id", event.id);
     logAudit("registrations_closed", "event", event.id, event.name, { pending_moved: pendingIds.length, paid_promoted: paidWlIds.length });
     notify(`Inscrições encerradas. ${pendingIds.length} pendente(s) → lista de espera. ${paidWlIds.length} pago(s) → lista principal.`);
+  };
+
+  // Undo "Encerrar Inscrições": target "full" / "waitlist" leaves the event paused in that
+  // mode, "open" reopens it (and moves the waitlist into free spots, like resuming).
+  // Either way the unpaid people the closing moved to the waitlist go back to pending.
+  const reopenRegistrations = async (target) => {
+    if (!event || !event.registrations_locked) return;
+    const byName = getUser()?.name || "Sistema";
+    const upd = target === "open"
+      ? { registrations_locked: false, registration_paused: false }
+      : { registrations_locked: false, registration_paused: true, registration_pause_mode: target === PAUSE_WAITLIST ? PAUSE_WAITLIST : PAUSE_FULL };
+    const prev = { registrations_locked: true, registration_paused: event.registration_paused, registration_pause_mode: event.registration_pause_mode };
+    setEventState((cur) => cur ? { ...cur, ...upd } : cur);
+    setEvents((p) => p.map((e) => e.id === event.id ? { ...e, ...upd } : e));
+    const res = await sb.from("events").update(upd).eq("id", event.id).select("id");
+    if (res.error || !res.data?.length) {
+      notify("Erro: " + (res.error?.message || "evento não atualizado"));
+      setEventState((cur) => cur ? { ...cur, ...prev } : cur);
+      setEvents((p) => p.map((e) => e.id === event.id ? { ...e, ...prev } : e));
+      return;
+    }
+    // Pending people moved to the waitlist when it closed → back to the main list.
+    const restoreIds = closedPendingToRestore(regs, event);
+    let restored = 0;
+    let backIds = new Set();
+    if (restoreIds.length) {
+      const today = new Date().toISOString().slice(0, 10);
+      const entry = { status: "Pendente", date: today, by: byName, note: "De volta à lista principal (inscrições reabertas)" };
+      const byId = new Map(regs.map((r) => [r.id, r]));
+      const results = await Promise.all(restoreIds.map((id) => {
+        const timeline = [...(byId.get(id)?.timeline || []), entry];
+        return sb.from("registrations").update({ waitlisted: false, waitlist_reason: null, timeline }).eq("id", id).select("id")
+          .then((r) => ({ id, ok: !r.error && r.data?.length === 1, timeline }));
+      }));
+      const ok = new Map(results.filter((r) => r.ok).map((r) => [r.id, r.timeline]));
+      restored = ok.size;
+      backIds = new Set(ok.keys());
+      setRegs((p) => p.map((r) => ok.has(r.id) ? { ...r, waitlisted: false, waitlistReason: null, timeline: ok.get(r.id) } : r));
+      if (restored < restoreIds.length) notify((restoreIds.length - restored) + " pendente(s) não puderam voltar para a lista principal.");
+    }
+    logAudit("registrations_reopened", "event", event.id, event.name, { by: byName, to: target === "open" ? "open" : "paused", mode: upd.registration_pause_mode, pending_restored: restored });
+    if (target === "open") {
+      const regsNow = regs.map((r) => backIds.has(r.id) ? { ...r, waitlisted: false, waitlistReason: null } : r);
+      await promoteWaitlistOnResume(byName, regsNow, restored ? restored + " pendente(s) de volta à lista principal." : "");
+      return;
+    }
+    notify((upd.registration_pause_mode === PAUSE_WAITLIST ? "Inscrições reabertas como pausadas — novas inscrições vão para a lista de espera." : "Inscrições reabertas como pausadas.") + (restored ? " " + restored + " pendente(s) de volta à lista principal." : ""));
   };
 
   const updateSessionTtlHours = async (hours) => {
@@ -1189,6 +1246,7 @@ export function useAppData({ getUserRef, notify }) {
     toggleRegistrationPaused,
     setLeadersRegisterWhenPaused,
     closeRegistrations,
+    reopenRegistrations,
     updateSessionTtlHours,
     updatePaymentMarkerIds,
     updateClassPromotionMonths,

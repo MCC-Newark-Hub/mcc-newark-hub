@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { waitlistToPromote, pauseModeOf, PAUSED_WAITLIST_REASON } from "@/lib/pause";
+import { waitlistToPromote, pauseModeOf, closedPendingToRestore, PAUSED_WAITLIST_REASON, CLOSED_WAITLIST_REASON } from "@/lib/pause";
 
 const ev = { id: "E", capacity: 5 };
 const reg = (id, regNumber, extra = {}) => ({ id, regNumber, eventId: "E", createdAt: `2026-11-03T0${id.length}:00`, ...extra });
@@ -43,5 +43,25 @@ describe("pauseModeOf", () => {
   it("defaults to a full pause", () => {
     expect(pauseModeOf({})).toBe("full");
     expect(pauseModeOf({ registration_pause_mode: "waitlist" })).toBe("waitlist");
+  });
+});
+
+describe("closedPendingToRestore", () => {
+  it("returns only the unpaid people the closing moved to the waitlist", () => {
+    const regs = [
+      reg("p1", "P-001-1", { waitlisted: true, waitlistReason: CLOSED_WAITLIST_REASON }),
+      reg("paid", "P-002-1", { waitlisted: true, waitlistReason: CLOSED_WAITLIST_REASON, paid: true }),
+      reg("ex", "P-003-1", { waitlisted: true, waitlistReason: CLOSED_WAITLIST_REASON, exempt: true }),
+      reg("cx", "P-004-1", { waitlisted: true, waitlistReason: CLOSED_WAITLIST_REASON, cancelled: true }),
+      reg("cap", "P-005-1", { waitlisted: true, waitlistReason: "Capacidade esgotada" }),
+      reg("man", "P-006-1", { waitlisted: true, waitlistReason: "manual" }),
+      reg("main", "P-007-1"),
+      { ...reg("other", "P-008-1", { waitlisted: true, waitlistReason: CLOSED_WAITLIST_REASON }), eventId: "X" },
+    ];
+    expect(closedPendingToRestore(regs, ev)).toEqual(["p1"]);
+  });
+
+  it("returns nothing without an event", () => {
+    expect(closedPendingToRestore([reg("p1", "P-001-1")], null)).toEqual([]);
   });
 });
