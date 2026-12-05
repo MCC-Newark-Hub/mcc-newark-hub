@@ -1,73 +1,11 @@
-// Escala de Portaria: calendar helpers and the schedule generator (pure functions, no I/O).
+// Escala de Portaria: the original generator. The calendar helpers now live in scheduleCalendar.js and the generic
+// engine in scheduleEngine.js; this file goes away with DoorTab in PR 2 of the schedules engine.
+import { SCHEDULE_SLOTS, monthServices as servicesIn, weekOf, dayNumber } from "@/lib/scheduleCalendar";
+import { rng } from "@/lib/scheduleEngine";
 
-// Service days shown as columns of the availability matrix, in display order.
-// Sunday holds two services: the EBD (morning) and the Domingo service.
-export const DOOR_SLOTS = ["mon", "tue", "wed", "thu", "sat", "ebd", "sun"];
-
-// Which service slots happen on each JS weekday (0 = Sunday). Friday has no service.
-const SLOTS_BY_WEEKDAY = { 0: ["ebd", "sun"], 1: ["mon"], 2: ["tue"], 3: ["wed"], 4: ["thu"], 6: ["sat"] };
-
-// Service slots of one date ("2026-10-04" → ["ebd", "sun"]); empty on Fridays.
-export const slotsOnDate = (date) => SLOTS_BY_WEEKDAY[new Date(date + "T12:00:00").getDay()] || [];
-
-const pad = (n) => String(n).padStart(2, "0");
-export const monthKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-export const isMonthKey = (s) => /^\d{4}-(0[1-9]|1[0-2])$/.test(s || "");
-// "Dezembro de 2026" / "December 2026" for a "YYYY-MM" key. Only the first letter is capitalized:
-// CSS text-transform:capitalize would also turn "de" into "De".
-export function monthTitle(key, lang = "pt") {
-  const s = new Date(`${key}-01T12:00:00`).toLocaleDateString(lang === "en" ? "en-US" : "pt-BR", { month: "long", year: "numeric" });
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-export function shiftMonth(key, delta) {
-  const [y, m] = key.split("-").map(Number);
-  return monthKey(new Date(y, m - 1 + delta, 1));
-}
-
-// Every service of the month: [{ date: "2026-10-04", slot: "ebd" }, ...] in chronological order.
-export function monthServices(key) {
-  const [y, m] = key.split("-").map(Number);
-  const days = new Date(y, m, 0).getDate();
-  const out = [];
-  for (let d = 1; d <= days; d++) {
-    const date = `${key}-${pad(d)}`;
-    for (const slot of SLOTS_BY_WEEKDAY[new Date(y, m - 1, d).getDay()] || []) out.push({ date, slot });
-  }
-  return out;
-}
-
-// Calendar grid for a month: weeks (Sunday first) of { date, day } or null for padding cells.
-export function monthGrid(key) {
-  const [y, m] = key.split("-").map(Number);
-  const days = new Date(y, m, 0).getDate();
-  const cells = Array(new Date(y, m - 1, 1).getDay()).fill(null);
-  for (let d = 1; d <= days; d++) cells.push({ date: `${key}-${pad(d)}`, day: d });
-  while (cells.length % 7) cells.push(null);
-  const weeks = [];
-  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
-  return weeks;
-}
-
-// Week (Monday to Sunday, the church week) a date belongs to, as the date of its Monday.
-// EBD and the Sunday service close the week that began on the Monday before.
-export const weekOf = (date) => {
-  const d = new Date(date + "T12:00:00");
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-const dayNumber = (date) => Math.round(new Date(date + "T12:00:00").getTime() / 86400000);
-
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+export { slotsOnDate, monthKey, isMonthKey, monthTitle, shiftMonth, monthGrid, weekOf } from "@/lib/scheduleCalendar";
+export const DOOR_SLOTS = SCHEDULE_SLOTS;
+export const monthServices = (key) => servicesIn(key);
 
 /**
  * Builds the month's schedule.
