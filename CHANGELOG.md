@@ -10,6 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Reabrir Inscrições** (Resumo, admin): an event whose registrations were closed can go back to **Pausadas**, **Pausadas com lista de espera** or **Abertas**. Either way, the unpaid people that "Encerrar Inscrições" moved to the waitlist ("Prazo encerrado") go back to the main list as pending, with a timeline note. Choosing Abertas also moves the waitlist into free spots, as resuming a pause does. Paid people the closing promoted stay on the main list. Logged as `registrations_reopened`; Auditoria now names the close, reopen, pause and resume actions.
 - Assistência › **Visitas**: pastors and GAs request, schedule and record visits to members, families and newcomers (away, sick, newcomer, routine), with the dirigente, the team, who of the family was home, notes and follow-ups; open / done lists, "not visited for 3 / 6 / 12 months", a report by church / GA with CSV, and the latest visits on the member card. A pastoral visit by the pastor alone is read in full only by the pastor; admins see its metadata.
 - New profile **Secretário(a) de GA** (`ga_secretary`): sees only Assistência › Visitas, for their GAs.
 

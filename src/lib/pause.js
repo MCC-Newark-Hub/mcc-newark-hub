@@ -5,6 +5,8 @@
 export const PAUSE_FULL = "full";
 export const PAUSE_WAITLIST = "waitlist";
 export const PAUSED_WAITLIST_REASON = "Inscrições pausadas";
+// Set on the unpaid people that "Encerrar Inscrições" moves to the waitlist.
+export const CLOSED_WAITLIST_REASON = "Prazo encerrado";
 
 export const pauseModeOf = (event) => (event?.registration_pause_mode === PAUSE_WAITLIST ? PAUSE_WAITLIST : PAUSE_FULL);
 
@@ -42,4 +44,13 @@ export function waitlistToPromote(regs, event) {
     ids.push(...g.map((r) => r.id));
   }
   return ids;
+}
+
+// Reopening closed registrations: the unpaid people "Encerrar Inscrições" moved to the
+// waitlist go back to the main list as pending (they were there before it closed).
+export function closedPendingToRestore(regs, event) {
+  if (!event) return [];
+  return (regs || [])
+    .filter((r) => r.eventId === event.id && !r.cancelled && r.waitlisted && r.waitlistReason === CLOSED_WAITLIST_REASON && !r.paid && !r.exempt)
+    .map((r) => r.id);
 }
