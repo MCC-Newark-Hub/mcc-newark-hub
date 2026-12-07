@@ -98,11 +98,42 @@ describe("Inscrições church filter", () => {
     renderTab();
     fireEvent.change(screen.getByRole("combobox", { name: t.regChurchFilterLabel }), { target: { value: "Philadelphia, PA" } });
     fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
+    // Philadelphia is a street church by default, so only the street file comes out.
+    fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
+    expect(downloadBadgeCsv).toHaveBeenCalledTimes(1);
     const [filename, text] = downloadBadgeCsv.mock.calls[0];
-    expect(filename).toBe("crachas-Retiro-Philadelphia-PA.csv");
+    expect(filename).toBe("crachas-Retiro-Philadelphia-PA-mesa-rua.csv");
     expect(text).toContain("PA-r2");
     expect(text).toContain("PA-r3");
     expect(text).not.toContain("PA-r1");
+  });
+
+  it("Crachás CSV: one sorted file per table, remembering the street churches", () => {
+    vi.useFakeTimers();
+    const notify = vi.fn();
+    renderTab({ notify });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
+    const street = screen.getByRole("checkbox", { name: "Philadelphia, PA" });
+    expect(street.checked).toBe(true);
+    expect(screen.getByRole("checkbox", { name: "Newark, NJ" }).checked).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
+    vi.advanceTimersByTime(500);
+    vi.useRealTimers();
+    expect(downloadBadgeCsv.mock.calls.map(([f]) => f)).toEqual(["crachas-Retiro-mesa-rua.csv", "crachas-Retiro-mesa-estacionamento.csv"]);
+    const rua = downloadBadgeCsv.mock.calls[0][1];
+    expect(rua.indexOf("PA-r2")).toBeLessThan(rua.indexOf("PA-r3")); // Bia before Caio
+    expect(downloadBadgeCsv.mock.calls[1][1]).toContain("PA-r1");
+    expect(notify).toHaveBeenCalledWith(t.badgeTablesDone);
+    expect(JSON.parse(store.get("mcc_badge_street_churches"))).toEqual(["Philadelphia, PA"]);
+
+    // Unchecking Philadelphia leaves the street table empty: its file is skipped and the toast says so.
+    downloadBadgeCsv.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Philadelphia, PA" }));
+    fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
+    expect(downloadBadgeCsv.mock.calls.map(([f]) => f)).toEqual(["crachas-Retiro-mesa-estacionamento.csv"]);
+    expect(notify).toHaveBeenLastCalledWith(t.badgeTablesSkipped.replace("{table}", t.badgeTableStreet).replace("{done}", t.badgeTableParking));
+    expect(JSON.parse(store.get("mcc_badge_street_churches"))).toEqual([]);
   });
 
   it("hides the selector when the event has a single church", () => {

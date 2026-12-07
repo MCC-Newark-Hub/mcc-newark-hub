@@ -16,7 +16,7 @@ import { useSortable } from "@/hooks/useSortable";
 import { eventRequiresContact, needsOwnContact, hasFullContact } from "@/lib/contact";
 import { fetchContactStatus, staffGetContacts } from "@/lib/contactApi";
 import { contactExportRows, CONTACT_EXPORT_HEADERS, toCsv } from "@/lib/contactExport";
-import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, downloadBadgeCsv } from "@/lib/badgeCsv";
+import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, downloadBadgeCsv, splitBadgeRegsByTable, defaultStreetChurches, loadStreetChurches, saveStreetChurches } from "@/lib/badgeCsv";
 import { regChurchOptions, filterRegsByChurch } from "@/lib/regChurchFilter";
 import ContactChangeRequests from "@/components/ContactChangeRequests";
 import RegActions from "@/components/RegActions";
@@ -84,10 +84,35 @@ export default function RegistrationsTab(props) {
   const [church, setChurch] = useState("");
   const pickChurch = (c) => { setChurch(c); setBulkSel([]); };
   const churchRegs = () => filterRegsByChurch(regs, churchSel, liveChurchOf);
-  const exportBadgeCSV = () => {
-    const rows = badgeCsvRows(badgeCsvRegs(churchRegs(), event?.id), event, members);
-    downloadBadgeCsv(badgeCsvFilename(event, churchSel), badgeCsvText(rows));
+  // Crachás CSV: a dialog picks the churches of the street table; one CSV per table.
+  const [badgeDialog, setBadgeDialog] = useState(null); // { churches, street: Set }
+  const openBadgeDialog = () => {
+    const churches = regChurchOptions(badgeCsvRegs(churchRegs(), event?.id), liveChurchOf);
+    const saved = loadStreetChurches();
+    setBadgeDialog({ churches, street: new Set(saved ? saved.filter((c) => churches.includes(c)) : defaultStreetChurches(churches)) });
   };
+  const exportBadgeCSV = () => {
+    const { churches, street } = badgeDialog;
+    // Keep the remembered choice for churches that are not in this event.
+    saveStreetChurches([...(loadStreetChurches() || []).filter((c) => !churches.includes(c)), ...street]);
+    const tables = splitBadgeRegsByTable(badgeCsvRegs(churchRegs(), event?.id), [...street], liveChurchOf);
+    const files = [["rua", t.badgeTableStreet], ["estacionamento", t.badgeTableParking]].filter(([k]) => tables[k].length);
+    files.forEach(([k], i) => {
+      const save = () => downloadBadgeCsv(badgeCsvFilename(event, [churchSel, "mesa", k].filter(Boolean).join(" ")), badgeCsvText(badgeCsvRows(tables[k], event, members)));
+      // A short gap so the browser does not drop the second download.
+      if (i === 0) save(); else setTimeout(save, 400);
+    });
+    const skipped = [["rua", t.badgeTableStreet], ["estacionamento", t.badgeTableParking]].filter(([k]) => !tables[k].length).map(([, l]) => l);
+    notify && notify(!files.length ? t.badgeTablesNone
+      : skipped.length ? t.badgeTablesSkipped.replace("{table}", skipped[0]).replace("{done}", files[0][1])
+      : t.badgeTablesDone);
+    setBadgeDialog(null);
+  };
+  const toggleStreet = (c) => setBadgeDialog((d) => {
+    const street = new Set(d.street);
+    if (street.has(c)) street.delete(c); else street.add(c);
+    return { ...d, street };
+  });
   const [exportingContacts, setExportingContacts] = useState(false);
   const exportContactsCSV = async () => {
     setExportingContacts(true);
@@ -223,7 +248,7 @@ export default function RegistrationsTab(props) {
               </button>
             </>
           )}
-          <button className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={churchSel ? `${t.badgeCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={openBadgeDialog} title={churchSel ? `${t.badgeCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
           <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={churchSel ? `${t.contactsCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.contactsCsvTitle}><Contact size={14} aria-hidden="true" /> {exportingContacts ? "…" : t.contactsCsv}</button>
           {event?.registrations_locked && (
             <span style={{ fontSize: 12, fontWeight: 700, color: "var(--neutral-fg)", padding: "6px 10px", background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 6 }}><Lock size={14} aria-hidden="true" /> Encerrado</span>
@@ -564,6 +589,32 @@ export default function RegistrationsTab(props) {
               )}
             </div>
           </div>
+        );
+      })()}
+      {badgeDialog && (() => {
+        const tables = splitBadgeRegsByTable(badgeCsvRegs(churchRegs(), event?.id), [...badgeDialog.street], liveChurchOf);
+        return (
+          <Modal onClose={() => setBadgeDialog(null)} maxWidth={440}>
+            <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 4 }}>{t.badgeTablesTitle}</h3>
+            <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 12 }}>{t.badgeTablesHelp}</p>
+            <fieldset style={{ border: "none", padding: 0, margin: "0 0 12px" }}>
+              <legend style={{ fontWeight: 600, fontSize: 13, marginBottom: 4 }}>{t.badgeTableStreet}</legend>
+              {badgeDialog.churches.length === 0 && <p style={{ fontSize: 13, color: "var(--muted)" }}>{t.noRecords}</p>}
+              {badgeDialog.churches.map((c) => (
+                <label key={c} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontSize: 14, cursor: "pointer", margin: 0 }}>
+                  <input type="checkbox" checked={badgeDialog.street.has(c)} onChange={() => toggleStreet(c)} style={{ width: 18, height: 18 }} />
+                  {c}
+                </label>
+              ))}
+            </fieldset>
+            <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 16 }}>
+              {t.badgeTableStreet}: <strong>{tables.rua.length}</strong> · {t.badgeTableParking}: <strong>{tables.estacionamento.length}</strong>
+            </p>
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+              <button className="btn btn-tertiary" onClick={() => setBadgeDialog(null)}>{t.cancel}</button>
+              <button className="btn btn-primary" onClick={exportBadgeCSV} disabled={!tables.rua.length && !tables.estacionamento.length}><IdCard size={14} aria-hidden="true" /> {t.badgeTablesExport}</button>
+            </div>
+          </Modal>
         );
       })()}
       {badgeReg && (

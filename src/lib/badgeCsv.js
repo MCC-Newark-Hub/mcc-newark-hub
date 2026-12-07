@@ -40,3 +40,38 @@ export function downloadBadgeCsv(filename, text) {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+// ── Distribution tables ──
+// Badges are handed out at two tables: the street entrance ("Mesa da rua") and the parking
+// entrance ("Mesa do estacionamento"). The admin picks the street churches; every other church
+// goes to parking. Team members stay with their church (a family arrives together).
+
+export const BADGE_TABLES = ["rua", "estacionamento"];
+
+// First-time default for the street table: Philadelphia, Delaware and New York.
+const STREET_DEFAULT = /philadelphia|delaware|new york|,\s*(de|ny)\b/i;
+export const defaultStreetChurches = (churches) => (churches || []).filter((c) => STREET_DEFAULT.test(c));
+
+// Alphabetical by full name, as names appear in the list.
+export const sortBadgeRegs = (regs) =>
+  [...(regs || [])].sort((a, b) => (a.memberName || "").trim().localeCompare((b.memberName || "").trim(), "pt", { sensitivity: "base" }));
+
+// { rua: [...], estacionamento: [...] }, each sorted. `churchOf(reg)` is the church used to place the person.
+export function splitBadgeRegsByTable(regs, streetChurches, churchOf = (r) => r.church || "") {
+  const street = new Set(streetChurches || []);
+  const rua = [], estacionamento = [];
+  (regs || []).forEach((r) => (street.has(churchOf(r)) ? rua : estacionamento).push(r));
+  return { rua: sortBadgeRegs(rua), estacionamento: sortBadgeRegs(estacionamento) };
+}
+
+// Remembered on this device; null when never chosen.
+const STREET_KEY = "mcc_badge_street_churches";
+export function loadStreetChurches() {
+  try {
+    const v = JSON.parse(localStorage.getItem(STREET_KEY));
+    return Array.isArray(v) ? v.filter((c) => typeof c === "string") : null;
+  } catch { return null; }
+}
+export function saveStreetChurches(list) {
+  try { localStorage.setItem(STREET_KEY, JSON.stringify(list || [])); } catch { /* not remembered */ }
+}
