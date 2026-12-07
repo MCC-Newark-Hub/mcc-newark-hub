@@ -42,36 +42,83 @@ export function downloadBadgeCsv(filename, text) {
 }
 
 // ── Distribution tables ──
-// Badges are handed out at two tables: the street entrance ("Mesa da rua") and the parking
-// entrance ("Mesa do estacionamento"). The admin picks the street churches; every other church
-// goes to parking. Team members stay with their church (a family arrives together).
+// Badges are handed out at tables the admin sets up ("Mesa 1", "Mesa da rua"…). A table takes
+// churches and, optionally, groups: a role ("role:Pastor") or a team ("team:Professoras").
+// A person whose role or team is on a table goes there, from any church (first such table wins);
+// everyone else goes to their church's table, team members included. A church or a group sits
+// on one table at most. Each table becomes its own CSV (its own Canva batch).
 
-export const BADGE_TABLES = ["rua", "estacionamento"];
-
-// First-time default for the street table: Philadelphia, Delaware and New York.
+// First-time default: street table for Philadelphia, Delaware and New York; parking for the rest.
 const STREET_DEFAULT = /philadelphia|delaware|new york|,\s*(de|ny)\b/i;
-export const defaultStreetChurches = (churches) => (churches || []).filter((c) => STREET_DEFAULT.test(c));
+export function defaultBadgeTables(churches, names = ["Mesa da rua", "Mesa do estacionamento"]) {
+  const list = churches || [];
+  return [
+    { name: names[0], churches: list.filter((c) => STREET_DEFAULT.test(c)), groups: [] },
+    { name: names[1], churches: list.filter((c) => !STREET_DEFAULT.test(c)), groups: [] },
+  ];
+}
 
 // Alphabetical by full name, as names appear in the list.
 export const sortBadgeRegs = (regs) =>
   [...(regs || [])].sort((a, b) => (a.memberName || "").trim().localeCompare((b.memberName || "").trim(), "pt", { sensitivity: "base" }));
 
-// { rua: [...], estacionamento: [...] }, each sorted. `churchOf(reg)` is the church used to place the person.
-export function splitBadgeRegsByTable(regs, streetChurches, churchOf = (r) => r.church || "") {
-  const street = new Set(streetChurches || []);
-  const rua = [], estacionamento = [];
-  (regs || []).forEach((r) => (street.has(churchOf(r)) ? rua : estacionamento).push(r));
-  return { rua: sortBadgeRegs(rua), estacionamento: sortBadgeRegs(estacionamento) };
+// Puts `value` in `field` ("churches" or "groups") of table `index` only (null = no table).
+export const assignToTable = (tables, field, value, index) =>
+  tables.map((tb, i) => {
+    const rest = (tb[field] || []).filter((x) => x !== value);
+    return { ...tb, [field]: i === index ? [...rest, value] : rest };
+  });
+export const assignChurch = (tables, church, index) => assignToTable(tables, "churches", church, index);
+
+export const roleGroup = (role) => `role:${role}`;
+export const teamGroup = (team) => `team:${team}`;
+// The roles and teams present, as group keys: roles first, then teams; "Participante" is not a team.
+export function badgeGroupOptions(regs) {
+  const roles = new Set(), teams = new Set();
+  (regs || []).forEach((r) => {
+    if (r.role) roles.add(r.role);
+    if (r.team && r.team !== "Participante") teams.add(r.team);
+  });
+  const sort = (set) => [...set].sort((a, b) => a.localeCompare(b, "pt"));
+  return [...sort(roles).map(roleGroup), ...sort(teams).map(teamGroup)];
 }
 
-// Remembered on this device; null when never chosen.
-const STREET_KEY = "mcc_badge_street_churches";
-export function loadStreetChurches() {
+// { tables: [{ name, regs }], unassigned: [...] }, every list sorted. `churchOf(reg)` places the person.
+export function splitBadgeRegsByTables(regs, tables, churchOf = (r) => r.church || "") {
+  const at = new Map();
+  (tables || []).forEach((tb, i) => tb.churches.forEach((c) => { if (!at.has(c)) at.set(c, i); }));
+  const groupTable = (r) => (tables || []).findIndex((tb) => (tb.groups || []).some((g) => (r.role && g === roleGroup(r.role)) || (r.team && g === teamGroup(r.team))));
+  const out = (tables || []).map((tb) => ({ name: tb.name, regs: [] }));
+  const unassigned = [];
+  (regs || []).forEach((r) => {
+    const g = groupTable(r);
+    const i = g !== -1 ? g : at.get(churchOf(r));
+    (i == null ? unassigned : out[i].regs).push(r);
+  });
+  return { tables: out.map((tb) => ({ ...tb, regs: sortBadgeRegs(tb.regs) })), unassigned: sortBadgeRegs(unassigned) };
+}
+
+// File-name part for a table; repeated or empty names get their position.
+export function badgeTableSlugs(tables) {
+  const seen = new Set();
+  return (tables || []).map((tb, i) => {
+    let slug = (tb.name || "").trim() || `mesa ${i + 1}`;
+    if (seen.has(slug.toLowerCase())) slug = `${slug} ${i + 1}`;
+    seen.add(slug.toLowerCase());
+    return slug;
+  });
+}
+
+// Remembered on this device; null when never set up.
+const TABLES_KEY = "mcc_badge_tables";
+export function loadBadgeTables() {
   try {
-    const v = JSON.parse(localStorage.getItem(STREET_KEY));
-    return Array.isArray(v) ? v.filter((c) => typeof c === "string") : null;
+    const v = JSON.parse(localStorage.getItem(TABLES_KEY));
+    if (!Array.isArray(v) || !v.length) return null;
+    return v.filter((tb) => tb && typeof tb.name === "string" && Array.isArray(tb.churches))
+      .map((tb) => ({ name: tb.name, churches: tb.churches.filter((c) => typeof c === "string"), groups: Array.isArray(tb.groups) ? tb.groups.filter((g) => typeof g === "string") : [] }));
   } catch { return null; }
 }
-export function saveStreetChurches(list) {
-  try { localStorage.setItem(STREET_KEY, JSON.stringify(list || [])); } catch { /* not remembered */ }
+export function saveBadgeTables(tables) {
+  try { localStorage.setItem(TABLES_KEY, JSON.stringify(tables || [])); } catch { /* not remembered */ }
 }

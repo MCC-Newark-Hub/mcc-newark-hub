@@ -98,42 +98,62 @@ describe("Inscrições church filter", () => {
     renderTab();
     fireEvent.change(screen.getByRole("combobox", { name: t.regChurchFilterLabel }), { target: { value: "Philadelphia, PA" } });
     fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
-    // Philadelphia is a street church by default, so only the street file comes out.
+    // Philadelphia is on the street table by default, so only that file comes out.
     fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
     expect(downloadBadgeCsv).toHaveBeenCalledTimes(1);
     const [filename, text] = downloadBadgeCsv.mock.calls[0];
-    expect(filename).toBe("crachas-Retiro-Philadelphia-PA-mesa-rua.csv");
+    expect(filename).toBe("crachas-Retiro-Philadelphia-PA-Mesa-da-rua.csv");
     expect(text).toContain("PA-r2");
     expect(text).toContain("PA-r3");
     expect(text).not.toContain("PA-r1");
   });
 
-  it("Crachás CSV: one sorted file per table, remembering the street churches", () => {
+  it("Crachás CSV: one sorted file per table, a third table, and the setup is remembered", () => {
     vi.useFakeTimers();
     const notify = vi.fn();
     renderTab({ notify });
     fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
-    const street = screen.getByRole("checkbox", { name: "Philadelphia, PA" });
-    expect(street.checked).toBe(true);
-    expect(screen.getByRole("checkbox", { name: "Newark, NJ" }).checked).toBe(false);
+    const names = () => screen.getAllByRole("textbox", { name: t.badgeTableName }).map((i) => i.value);
+    expect(names()).toEqual([t.badgeTableStreet, t.badgeTableParking]);
+    fireEvent.click(screen.getByRole("button", { name: t.badgeTableAdd }));
+    expect(names()).toEqual([t.badgeTableStreet, t.badgeTableParking, "Mesa 3"]);
+    // Newark moves from parking to Mesa 3: parking is left empty.
+    const newark = screen.getAllByRole("checkbox", { name: /Newark, NJ/ });
+    expect(newark.map((c) => c.checked)).toEqual([false, true, false]);
+    fireEvent.click(newark[2]);
+    expect(screen.getAllByRole("checkbox", { name: /Newark, NJ/ }).map((c) => c.checked)).toEqual([false, false, true]);
     fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
-    vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(1000);
     vi.useRealTimers();
-    expect(downloadBadgeCsv.mock.calls.map(([f]) => f)).toEqual(["crachas-Retiro-mesa-rua.csv", "crachas-Retiro-mesa-estacionamento.csv"]);
+    expect(downloadBadgeCsv.mock.calls.map(([f]) => f)).toEqual(["crachas-Retiro-Mesa-da-rua.csv", "crachas-Retiro-Mesa-3.csv"]);
     const rua = downloadBadgeCsv.mock.calls[0][1];
     expect(rua.indexOf("PA-r2")).toBeLessThan(rua.indexOf("PA-r3")); // Bia before Caio
     expect(downloadBadgeCsv.mock.calls[1][1]).toContain("PA-r1");
-    expect(notify).toHaveBeenCalledWith(t.badgeTablesDone);
-    expect(JSON.parse(store.get("mcc_badge_street_churches"))).toEqual(["Philadelphia, PA"]);
+    expect(notify).toHaveBeenCalledWith(`${t.badgeTablesDone.replace("{n}", 2)} ${t.badgeTablesSkipped.replace("{tables}", t.badgeTableParking)}`);
+    expect(JSON.parse(store.get("mcc_badge_tables")).map((tb) => tb.churches)).toEqual([["Philadelphia, PA"], [], ["Newark, NJ"]]);
 
-    // Unchecking Philadelphia leaves the street table empty: its file is skipped and the toast says so.
+    // Reopening shows the saved tables; a church with no table goes to its own file.
     downloadBadgeCsv.mockClear();
     fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Philadelphia, PA" }));
+    expect(names()).toEqual([t.badgeTableStreet, t.badgeTableParking, "Mesa 3"]);
+    fireEvent.click(screen.getAllByRole("checkbox", { name: /Newark, NJ/ })[2]);
+    expect(screen.getByText(t.badgeTablesUnassigned.replace("{n}", 1))).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
-    expect(downloadBadgeCsv.mock.calls.map(([f]) => f)).toEqual(["crachas-Retiro-mesa-estacionamento.csv"]);
-    expect(notify).toHaveBeenLastCalledWith(t.badgeTablesSkipped.replace("{table}", t.badgeTableStreet).replace("{done}", t.badgeTableParking));
-    expect(JSON.parse(store.get("mcc_badge_street_churches"))).toEqual([]);
+    expect(downloadBadgeCsv.mock.calls[0][0]).toBe("crachas-Retiro-Mesa-da-rua.csv");
+  });
+
+  it("Crachás CSV: a table for one team takes it from every church", () => {
+    const withTeam = regs.map((r) => (r.id === "r1" || r.id === "r3" ? { ...r, team: "Professoras" } : r));
+    renderTab({ regs: withTeam });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
+    fireEvent.click(screen.getByRole("button", { name: t.badgeTableAdd }));
+    const team = screen.getAllByRole("checkbox", { name: new RegExp(`Professoras · ${t.badgeGroupTeam}`) });
+    fireEvent.click(team[2]);
+    fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
+    // Mesa 3 gets Ana (Newark) and Caio (Philadelphia); Bia stays at the street table.
+    expect(downloadBadgeCsv.mock.calls[0][0]).toBe("crachas-Retiro-Mesa-da-rua.csv");
+    expect(downloadBadgeCsv.mock.calls[0][1]).toContain("PA-r2");
+    expect(downloadBadgeCsv.mock.calls[0][1]).not.toContain("PA-r3");
   });
 
   it("hides the selector when the event has a single church", () => {
