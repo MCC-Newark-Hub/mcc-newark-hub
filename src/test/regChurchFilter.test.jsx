@@ -18,7 +18,7 @@ vi.mock("@/components/ContactChangeRequests", () => ({ default: () => null }));
 vi.mock("@/lib/badgeCsv", async (orig) => ({ ...(await orig()), downloadBadgeCsv: vi.fn() }));
 
 import RegistrationsTab from "@/views/admin/RegistrationsTab";
-import { regChurchOptions, filterRegsByChurch, inRegChurch } from "@/lib/regChurchFilter";
+import { regChurchOptions, regChurchFilterOptions, filterRegsByChurches, toggleHiddenChurch, NO_CHURCH } from "@/lib/regChurchFilter";
 import { downloadBadgeCsv } from "@/lib/badgeCsv";
 import { STRINGS } from "@/i18n/strings";
 
@@ -39,6 +39,15 @@ const regs = [
 
 const renderTab = (props = {}) =>
   render(<RegistrationsTab regs={regs} members={members} event={event} notify={() => {}} updateReg={vi.fn()} sendToWaitlist={vi.fn()} {...props} />);
+const openFilter = () => fireEvent.click(screen.getByRole("button", { name: new RegExp(t.regChurchFilterLabel) }));
+const closeFilter = () => fireEvent.keyDown(document, { key: "Escape" });
+// "Todas" off, then the one church back on: only that church.
+const onlyChurch = (church) => {
+  openFilter();
+  fireEvent.click(screen.getByRole("checkbox", { name: t.regChurchFilterAll }));
+  fireEvent.click(screen.getByRole("checkbox", { name: church }));
+  closeFilter();
+};
 const names = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[3].textContent);
 
 beforeEach(() => { store.clear(); store.set("mcc_view_mode_admin_regs", "table"); vi.clearAllMocks(); });
@@ -48,26 +57,55 @@ describe("regChurchFilter helpers", () => {
   it("lists each church once, sorted, without the placeholder", () => {
     expect(regChurchOptions([{ c: "Newark, NJ" }, { c: "—" }, { c: "" }, { c: "Chicago, IL" }, { c: "Newark, NJ" }], churchOf)).toEqual(["Chicago, IL", "Newark, NJ"]);
   });
-  it("an empty choice keeps everything", () => {
-    const list = [{ c: "A" }, { c: "B" }];
-    expect(filterRegsByChurch(list, "", churchOf)).toBe(list);
-    expect(filterRegsByChurch(list, "B", churchOf)).toEqual([{ c: "B" }]);
-    expect(inRegChurch({ c: "A" }, "", churchOf)).toBe(true);
+  it("filter options add the no-church entry last when someone has none", () => {
+    expect(regChurchFilterOptions([{ c: "B" }, { c: "" }, { c: "A" }], churchOf)).toEqual(["A", "B", NO_CHURCH]);
+    expect(regChurchFilterOptions([{ c: "B" }], churchOf)).toEqual(["B"]);
+  });
+  it("nothing switched off keeps everything; otherwise the switched-off churches drop out", () => {
+    const list = [{ c: "A" }, { c: "B" }, { c: "" }];
+    expect(filterRegsByChurches(list, [], churchOf)).toBe(list);
+    expect(filterRegsByChurches(list, ["A", NO_CHURCH], churchOf)).toEqual([{ c: "B" }]);
+  });
+  it("Todas toggles all on and all off; a church toggles itself", () => {
+    const opts = ["A", "B", "C"];
+    expect(toggleHiddenChurch([], null, opts)).toEqual(opts);
+    expect(toggleHiddenChurch(["B"], null, opts)).toEqual([]);
+    expect(toggleHiddenChurch([], "B", opts)).toEqual(["B"]);
+    expect(toggleHiddenChurch(["B", "C"], "B", opts)).toEqual(["C"]);
   });
 });
 
 describe("Inscrições church filter", () => {
-  it("starts on all churches and lists only this event's churches", () => {
+  it("starts on all churches and lists only this event's churches, all checked", () => {
     renderTab();
-    const select = screen.getByRole("combobox", { name: t.regChurchFilterLabel });
-    expect(select.value).toBe("");
-    expect([...select.options].map((o) => o.textContent)).toEqual([t.regChurchFilterAll, "Newark, NJ", "Philadelphia, PA"]);
+    expect(screen.getByRole("button", { name: new RegExp(t.regChurchFilterLabel) }).textContent).toContain(t.regChurchFilterAll);
+    openFilter();
+    const group = screen.getByRole("group", { name: t.regChurchFilterLabel });
+    const boxes = within(group).getAllByRole("checkbox");
+    expect(boxes.map((b) => b.closest("label").textContent)).toEqual([t.regChurchFilterAll, "Newark, NJ", "Philadelphia, PA"]);
+    expect(boxes.every((b) => b.checked)).toBe(true);
     expect(names().sort()).toEqual(["Ana", "Bia", "Caio"]);
+  });
+
+  it("all but one: unchecking a church hides it, Todas turns indeterminate, the button says how many", () => {
+    renderTab();
+    openFilter();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Newark, NJ" }));
+    expect(names().sort()).toEqual(["Bia", "Caio"]);
+    expect(screen.getByRole("checkbox", { name: t.regChurchFilterAll }).indeterminate).toBe(true);
+    expect(screen.getByRole("button", { name: new RegExp(t.regChurchFilterLabel) }).textContent).toContain("Philadelphia, PA");
+    // Todas brings everyone back.
+    fireEvent.click(screen.getByRole("checkbox", { name: t.regChurchFilterAll }));
+    expect(names().sort()).toEqual(["Ana", "Bia", "Caio"]);
+    // …and again switches every church off: the list is empty.
+    fireEvent.click(screen.getByRole("checkbox", { name: t.regChurchFilterAll }));
+    expect(screen.getByRole("button", { name: new RegExp(t.regChurchFilterLabel) }).textContent).toContain(t.regChurchFilterNone);
+    expect(screen.queryAllByRole("row").slice(1).filter((r) => within(r).queryAllByRole("cell").length > 3)).toHaveLength(0);
   });
 
   it("narrows by the church shown in the list, combined with the status chips and search", () => {
     renderTab();
-    fireEvent.change(screen.getByRole("combobox", { name: t.regChurchFilterLabel }), { target: { value: "Philadelphia, PA" } });
+    onlyChurch("Philadelphia, PA");
     expect(names().sort()).toEqual(["Bia", "Caio"]);
     fireEvent.click(screen.getByRole("button", { name: t.paidTab }));
     expect(names()).toEqual(["Caio"]);
@@ -79,7 +117,7 @@ describe("Inscrições church filter", () => {
   it("the Sem contato count follows the church", async () => {
     renderTab();
     await waitFor(() => expect(screen.getByRole("button", { name: `${t.noContactTab} (3)` })).toBeTruthy());
-    fireEvent.change(screen.getByRole("combobox", { name: t.regChurchFilterLabel }), { target: { value: "Newark, NJ" } });
+    onlyChurch("Newark, NJ");
     expect(screen.getByRole("button", { name: `${t.noContactTab} (1)` })).toBeTruthy();
   });
 
@@ -88,7 +126,7 @@ describe("Inscrições church filter", () => {
     const boxes = () => screen.getAllByRole("checkbox");
     fireEvent.click(boxes()[1]);
     expect(screen.getByRole("button", { name: /Excluir 1 selecionado/ })).toBeTruthy();
-    fireEvent.change(screen.getByRole("combobox", { name: t.regChurchFilterLabel }), { target: { value: "Philadelphia, PA" } });
+    onlyChurch("Philadelphia, PA");
     expect(screen.queryByRole("button", { name: /selecionado/ })).toBeNull();
     fireEvent.click(boxes()[0]);
     expect(screen.getByRole("button", { name: /Excluir 2 selecionado/ })).toBeTruthy();
@@ -96,7 +134,7 @@ describe("Inscrições church filter", () => {
 
   it("Crachás CSV exports only the chosen church", () => {
     renderTab();
-    fireEvent.change(screen.getByRole("combobox", { name: t.regChurchFilterLabel }), { target: { value: "Philadelphia, PA" } });
+    onlyChurch("Philadelphia, PA");
     fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
     // Philadelphia is on the street table by default, so only that file comes out.
     fireEvent.click(screen.getByRole("button", { name: t.badgeTablesExport }));
@@ -158,6 +196,24 @@ describe("Inscrições church filter", () => {
 
   it("hides the selector when the event has a single church", () => {
     renderTab({ regs: [regs[0]] });
-    expect(screen.queryByRole("combobox", { name: t.regChurchFilterLabel })).toBeNull();
+    expect(screen.queryByRole("button", { name: new RegExp(t.regChurchFilterLabel) })).toBeNull();
+  });
+
+  it("Crachás CSV: Todas on a table takes every church, off clears that table", () => {
+    renderTab();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(t.badgeCsv) }));
+    const all = () => screen.getAllByRole("checkbox", { name: new RegExp(`^${t.badgeTableAllChurches}`) });
+    expect(all().map((c) => c.checked)).toEqual([false, false]);
+    fireEvent.click(all()[0]);
+    expect(screen.getAllByRole("checkbox", { name: /Newark, NJ/ }).map((c) => c.checked)).toEqual([true, false]);
+    expect(all().map((c) => c.checked)).toEqual([true, false]);
+    // Then "all but Newark": Newark goes back to no table.
+    fireEvent.click(screen.getAllByRole("checkbox", { name: /Newark, NJ/ })[0]);
+    expect(all()[0].indeterminate).toBe(true);
+    expect(screen.getByText(t.badgeTablesUnassigned.replace("{n}", 1))).toBeTruthy();
+    fireEvent.click(all()[0]);
+    expect(screen.getAllByRole("checkbox", { name: /Philadelphia, PA/ }).map((c) => c.checked)).toEqual([true, false]);
+    fireEvent.click(all()[0]);
+    expect(screen.getAllByRole("checkbox", { name: /Philadelphia, PA/ }).map((c) => c.checked)).toEqual([false, false]);
   });
 });
