@@ -4,7 +4,17 @@
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
-export const BADGE_CSV_HEADERS = ["NOME", "SOBRENOME", "EQUIPE", "IGREJA", "CATEGORIA", "LOCAL", "MÊS E ANO", "Nro da Inscrição"];
+// "NOME NO CRACHÁ" is last so the columns a Canva template already reads keep their place.
+export const BADGE_CSV_HEADERS = ["NOME", "SOBRENOME", "EQUIPE", "IGREJA", "CATEGORIA", "LOCAL", "MÊS E ANO", "Nro da Inscrição", "NOME NO CRACHÁ"];
+
+// The name to print: the one set on the registration, else the member's badge name, else the full name.
+// (A registration with no badge name of its own carries the full name; see mapReg.)
+export function badgeNameOf(r, member) {
+  const full = (r.memberName || "").trim();
+  const own = (r.badgeName || "").trim();
+  if (own && own !== full) return own;
+  return (member?.badgeName || "").trim() || own || full;
+}
 
 // Active registrations of the event: not cancelled, not on the waitlist. `inScope(church)` narrows it (secretaries).
 export function badgeCsvRegs(regs, eventId, inScope = () => true) {
@@ -20,7 +30,7 @@ export function badgeCsvRows(regs, event, members) {
     const full = (r.memberName || "").trim();
     const nome = member?.firstName || full.split(/\s+/)[0] || "";
     const sobrenome = member?.lastName || full.split(/\s+/).slice(1).join(" ");
-    return [nome, sobrenome, r.team || "Participante", r.church || "", r.category || "", local, mesAno, r.regNumber || ""];
+    return [nome, sobrenome, r.team || "Participante", r.church || "", r.category || "", local, mesAno, r.regNumber || "", badgeNameOf(r, member)];
   });
 }
 
@@ -67,6 +77,13 @@ export const assignToTable = (tables, field, value, index) =>
   tables.map((tb, i) => {
     const rest = (tb[field] || []).filter((x) => x !== value);
     return { ...tb, [field]: i === index ? [...rest, value] : rest };
+  });
+// "Todas" on a table: `on` moves every value in `values` to table `index`; off takes them all off it.
+export const assignAllToTable = (tables, field, values, index, on) =>
+  tables.map((tb, i) => {
+    const rest = (tb[field] || []).filter((x) => !values.includes(x));
+    if (i === index) return { ...tb, [field]: on ? [...rest, ...values] : rest };
+    return on ? { ...tb, [field]: rest } : tb;
   });
 export const assignChurch = (tables, church, index) => assignToTable(tables, "churches", church, index);
 

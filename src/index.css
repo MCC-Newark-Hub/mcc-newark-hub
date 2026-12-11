@@ -589,6 +589,10 @@ label{font-size:13px;font-weight:600;color:var(--text-secondary);display:block;m
 .reg-presence{background:var(--card);color:var(--text);border:1px solid var(--border);display:inline-flex;align-items:center;gap:4px;}
 .reg-presence.on{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-fg);}
 .reg-presence.absent{background:var(--danger-bg);color:var(--danger-fg);border-color:var(--danger-fg);}
+/* Popover / dropdown: scale from the trigger, not the center (FRONTEND_SYSTEM_GUIDELINES.md § 5.5) */
+.popover{transition:opacity var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out);}
+@starting-style{.popover{opacity:0;transform:scale(.95);}}
+@media (prefers-reduced-motion:reduce){.popover{transition:none;}}
 .more-menu-btn{display:inline-flex;align-items:center;gap:4px;}
 .more-menu{z-index:1200;min-width:220px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-lg);padding:6px;display:flex;flex-direction:column;}
 .more-menu-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:40px;padding:8px 12px;border:none;border-radius:8px;background:transparent;color:var(--text);font:500 13px 'Montserrat',sans-serif;cursor:pointer;}
