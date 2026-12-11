@@ -16,7 +16,7 @@ import { useSortable } from "@/hooks/useSortable";
 import { eventRequiresContact, needsOwnContact, hasFullContact } from "@/lib/contact";
 import { fetchContactStatus, staffGetContacts } from "@/lib/contactApi";
 import { contactExportRows, CONTACT_EXPORT_HEADERS, toCsv } from "@/lib/contactExport";
-import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, downloadBadgeCsv } from "@/lib/badgeCsv";
+import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, downloadBadgeCsv, splitBadgeRegsByTables, defaultBadgeTables, assignToTable, badgeGroupOptions, badgeTableSlugs, loadBadgeTables, saveBadgeTables } from "@/lib/badgeCsv";
 import { regChurchOptions, filterRegsByChurch } from "@/lib/regChurchFilter";
 import ContactChangeRequests from "@/components/ContactChangeRequests";
 import RegActions from "@/components/RegActions";
@@ -24,7 +24,7 @@ import ExemptConfirm from "@/components/ExemptConfirm";
 import InfoCard from "@/components/InfoCard";
 import ViewToggle from "@/components/ViewToggle";
 import { useViewMode } from "@/hooks/useViewMode";
-import { Ban, Clock, Contact, IdCard, Lock, RefreshCw, Search, Tag, Ticket, Trash2, X } from "lucide-react";
+import { Ban, Clock, Contact, IdCard, Lock, Plus, RefreshCw, Search, Tag, Ticket, Trash2, X } from "lucide-react";
 
 const norm = (s) => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -84,9 +84,32 @@ export default function RegistrationsTab(props) {
   const [church, setChurch] = useState("");
   const pickChurch = (c) => { setChurch(c); setBulkSel([]); };
   const churchRegs = () => filterRegsByChurch(regs, churchSel, liveChurchOf);
+  // Crachás CSV: a dialog sets up the distribution tables and their churches; one CSV per table.
+  const [badgeDialog, setBadgeDialog] = useState(null); // { churches, groups, tables: [{ name, churches, groups }] }
+  const setBadgeTables = (fn) => setBadgeDialog((d) => ({ ...d, tables: fn(d.tables) }));
+  const openBadgeDialog = () => {
+    const active = badgeCsvRegs(churchRegs(), event?.id);
+    const churches = regChurchOptions(active, liveChurchOf);
+    setBadgeDialog({ churches, groups: badgeGroupOptions(active), tables: loadBadgeTables() || defaultBadgeTables(churches, [t.badgeTableStreet, t.badgeTableParking]) });
+  };
   const exportBadgeCSV = () => {
-    const rows = badgeCsvRows(badgeCsvRegs(churchRegs(), event?.id), event, members);
-    downloadBadgeCsv(badgeCsvFilename(event, churchSel), badgeCsvText(rows));
+    const { tables: setup } = badgeDialog;
+    saveBadgeTables(setup); // churches that are not in this event keep their table
+    const { tables, unassigned } = splitBadgeRegsByTables(badgeCsvRegs(churchRegs(), event?.id), setup, liveChurchOf);
+    const slugs = badgeTableSlugs(setup);
+    const files = tables.map((tb, i) => ({ part: slugs[i], regs: tb.regs })).filter((f) => f.regs.length);
+    if (unassigned.length) files.push({ part: t.badgeTableNone, regs: unassigned });
+    files.forEach((f, i) => {
+      const save = () => downloadBadgeCsv(badgeCsvFilename(event, [churchSel, f.part].filter(Boolean).join(" ")), badgeCsvText(badgeCsvRows(f.regs, event, members)));
+      // A short gap so the browser does not drop the next download.
+      if (i === 0) save(); else setTimeout(save, 400 * i);
+    });
+    const empty = tables.map((tb, i) => (tb.regs.length ? null : setup[i].name || slugs[i])).filter(Boolean);
+    const msg = [!files.length ? t.badgeTablesNone : t.badgeTablesDone.replace("{n}", files.length)];
+    if (files.length && empty.length) msg.push(t.badgeTablesSkipped.replace("{tables}", empty.join(", ")));
+    if (unassigned.length) msg.push(t.badgeTablesUnassignedDone.replace("{n}", unassigned.length));
+    notify && notify(msg.join(" "));
+    setBadgeDialog(null);
   };
   const [exportingContacts, setExportingContacts] = useState(false);
   const exportContactsCSV = async () => {
@@ -223,7 +246,7 @@ export default function RegistrationsTab(props) {
               </button>
             </>
           )}
-          <button className="btn btn-ghost btn-sm" onClick={exportBadgeCSV} title={churchSel ? `${t.badgeCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={openBadgeDialog} title={churchSel ? `${t.badgeCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
           <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={churchSel ? `${t.contactsCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.contactsCsvTitle}><Contact size={14} aria-hidden="true" /> {exportingContacts ? "…" : t.contactsCsv}</button>
           {event?.registrations_locked && (
             <span style={{ fontSize: 12, fontWeight: 700, color: "var(--neutral-fg)", padding: "6px 10px", background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 6 }}><Lock size={14} aria-hidden="true" /> Encerrado</span>
@@ -564,6 +587,73 @@ export default function RegistrationsTab(props) {
               )}
             </div>
           </div>
+        );
+      })()}
+      {badgeDialog && (() => {
+        const { tables, unassigned } = splitBadgeRegsByTables(badgeCsvRegs(churchRegs(), event?.id), badgeDialog.tables, liveChurchOf);
+        const tableOf = (field, v) => badgeDialog.tables.findIndex((tb) => (tb[field] || []).includes(v));
+        const tableName = (i) => badgeDialog.tables[i].name || `${t.badgeTableDefault} ${i + 1}`;
+        const groupLabel = (g) => (g.startsWith("role:") ? `${g.slice(5)} · ${t.badgeGroupRole}` : `${g.slice(5)} · ${t.badgeGroupTeam}`);
+        const checkRow = (i, field, value, label) => {
+          const on = tableOf(field, value);
+          return (
+            <label key={value} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontSize: 14, cursor: "pointer", margin: 0 }}>
+              <input type="checkbox" checked={on === i} onChange={() => setBadgeTables((ts) => assignToTable(ts, field, value, on === i ? null : i))} style={{ width: 18, height: 18 }} />
+              <span>{label}</span>
+              {on !== -1 && on !== i && <span style={{ fontSize: 12, color: "var(--muted)" }}>· {tableName(on)}</span>}
+            </label>
+          );
+        };
+        const subhead = { fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: ".04em", margin: "8px 0 0" };
+        const total = tables.reduce((n, tb) => n + tb.regs.length, 0) + unassigned.length;
+        return (
+          <Modal onClose={() => setBadgeDialog(null)} maxWidth={480}>
+            <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 4 }}>{t.badgeTablesTitle}</h3>
+            <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 12 }}>{t.badgeTablesHelp}</p>
+            {badgeDialog.tables.map((tb, i) => (
+              <fieldset key={i} className="card" style={{ padding: 12, margin: "0 0 10px" }}>
+                <legend className="sr-only">{tb.name || `${t.badgeTableDefault} ${i + 1}`}</legend>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
+                  <input
+                    aria-label={t.badgeTableName}
+                    value={tb.name}
+                    placeholder={`${t.badgeTableDefault} ${i + 1}`}
+                    onChange={(e) => setBadgeTables((ts) => ts.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                    style={{ flex: 1, fontWeight: 600 }}
+                  />
+                  <span style={{ fontSize: 13, color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{t.badgeTablePeople.replace("{n}", tables[i].regs.length)}</span>
+                  {badgeDialog.tables.length > 1 && (
+                    <button type="button" className="btn btn-tertiary btn-sm" aria-label={t.badgeTableRemove.replace("{name}", tb.name || `${t.badgeTableDefault} ${i + 1}`)}
+                      onClick={() => setBadgeTables((ts) => ts.filter((_, j) => j !== i))}>
+                      <Trash2 size={14} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                <p style={subhead}>{t.badgeTableChurches}</p>
+                {badgeDialog.churches.map((c) => checkRow(i, "churches", c, c))}
+                {badgeDialog.groups.length > 0 && (
+                  <details open={(tb.groups || []).length > 0}>
+                    <summary style={{ ...subhead, cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>{t.badgeTableGroups}</summary>
+                    <p style={{ fontSize: 12, color: "var(--muted)", margin: "0 0 4px" }}>{t.badgeTableGroupsHelp}</p>
+                    {badgeDialog.groups.map((g) => checkRow(i, "groups", g, groupLabel(g)))}
+                  </details>
+                )}
+              </fieldset>
+            ))}
+            <button type="button" className="btn btn-secondary btn-sm" style={{ marginBottom: 12 }}
+              onClick={() => setBadgeTables((ts) => [...ts, { name: `${t.badgeTableDefault} ${ts.length + 1}`, churches: [], groups: [] }])}>
+              <Plus size={14} aria-hidden="true" /> {t.badgeTableAdd}
+            </button>
+            {unassigned.length > 0 && (
+              <p className="badge badge-warn" style={{ display: "block", whiteSpace: "normal", fontSize: 13, marginBottom: 12 }}>
+                {t.badgeTablesUnassigned.replace("{n}", unassigned.length)}
+              </p>
+            )}
+            <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+              <button className="btn btn-tertiary" onClick={() => setBadgeDialog(null)}>{t.cancel}</button>
+              <button className="btn btn-primary" onClick={exportBadgeCSV} disabled={!total}><IdCard size={14} aria-hidden="true" /> {t.badgeTablesExport}</button>
+            </div>
+          </Modal>
         );
       })()}
       {badgeReg && (
