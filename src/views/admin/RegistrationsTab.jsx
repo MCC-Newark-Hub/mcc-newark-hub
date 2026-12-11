@@ -16,8 +16,9 @@ import { useSortable } from "@/hooks/useSortable";
 import { eventRequiresContact, needsOwnContact, hasFullContact } from "@/lib/contact";
 import { fetchContactStatus, staffGetContacts } from "@/lib/contactApi";
 import { contactExportRows, CONTACT_EXPORT_HEADERS, toCsv } from "@/lib/contactExport";
-import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, downloadBadgeCsv, splitBadgeRegsByTables, defaultBadgeTables, assignToTable, badgeGroupOptions, badgeTableSlugs, loadBadgeTables, saveBadgeTables } from "@/lib/badgeCsv";
-import { regChurchOptions, filterRegsByChurch } from "@/lib/regChurchFilter";
+import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, downloadBadgeCsv, splitBadgeRegsByTables, defaultBadgeTables, assignToTable, assignAllToTable, badgeGroupOptions, badgeTableSlugs, loadBadgeTables, saveBadgeTables } from "@/lib/badgeCsv";
+import { regChurchOptions, regChurchFilterOptions, filterRegsByChurches, churchFilterSummary } from "@/lib/regChurchFilter";
+import ChurchMultiFilter from "@/components/ChurchMultiFilter";
 import ContactChangeRequests from "@/components/ContactChangeRequests";
 import RegActions from "@/components/RegActions";
 import ExemptConfirm from "@/components/ExemptConfirm";
@@ -79,11 +80,11 @@ export default function RegistrationsTab(props) {
   const toggleBulk = (id) => setBulkSel((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id]);
   const t = useT();
 
-  // Church filter ("" = all). Narrows the list, the chip counts and both CSV exports;
-  // search and the status chips still apply on top of it in the list only.
-  const [church, setChurch] = useState("");
-  const pickChurch = (c) => { setChurch(c); setBulkSel([]); };
-  const churchRegs = () => filterRegsByChurch(regs, churchSel, liveChurchOf);
+  // Church filter: the churches switched off ([] = all). Narrows the list, the chip counts and both
+  // CSV exports; search and the status chips still apply on top of it in the list only.
+  const [hiddenChurches, setHiddenChurches] = useState([]);
+  const pickChurches = (h) => { setHiddenChurches(h); setBulkSel([]); };
+  const churchRegs = () => filterRegsByChurches(regs, churchHidden, liveChurchOf);
   // Crachás CSV: a dialog sets up the distribution tables and their churches; one CSV per table.
   const [badgeDialog, setBadgeDialog] = useState(null); // { churches, groups, tables: [{ name, churches, groups }] }
   const setBadgeTables = (fn) => setBadgeDialog((d) => ({ ...d, tables: fn(d.tables) }));
@@ -100,7 +101,7 @@ export default function RegistrationsTab(props) {
     const files = tables.map((tb, i) => ({ part: slugs[i], regs: tb.regs })).filter((f) => f.regs.length);
     if (unassigned.length) files.push({ part: t.badgeTableNone, regs: unassigned });
     files.forEach((f, i) => {
-      const save = () => downloadBadgeCsv(badgeCsvFilename(event, [churchSel, f.part].filter(Boolean).join(" ")), badgeCsvText(badgeCsvRows(f.regs, event, members)));
+      const save = () => downloadBadgeCsv(badgeCsvFilename(event, [churchPart, f.part].filter(Boolean).join(" ")), badgeCsvText(badgeCsvRows(f.regs, event, members)));
       // A short gap so the browser does not drop the next download.
       if (i === 0) save(); else setTimeout(save, 400 * i);
     });
@@ -123,7 +124,7 @@ export default function RegistrationsTab(props) {
     const csv = toCsv(CONTACT_EXPORT_HEADERS, contactExportRows(scoped, event?.id, contacts, liveChurchOf));
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     const a = document.createElement("a");
-    a.href = url; a.download = `contatos-${[event?.name || "evento", churchSel].filter(Boolean).join("-").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "")}.csv`; a.click();
+    a.href = url; a.download = `contatos-${[event?.name || "evento", churchPart].filter(Boolean).join("-").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "")}.csv`; a.click();
     URL.revokeObjectURL(url);
   };
   const restriction = getRegistrationRestriction(event, isFull);
@@ -134,10 +135,13 @@ export default function RegistrationsTab(props) {
   const [detail, setDetail] = useState(null);
   const all = regs.filter((r) => r.eventId === event?.id);
   const active = all.filter((r) => !r.cancelled && !r.waitlisted);
-  const churchOptions = regChurchOptions(all, liveChurchOf);
-  // A church that left the list (its last registration deleted) falls back to "all".
-  const churchSel = churchOptions.includes(church) ? church : "";
-  const inChurch = filterRegsByChurch(all, churchSel, liveChurchOf);
+  const churchOptions = regChurchFilterOptions(all, liveChurchOf);
+  // A church that left the list (its last registration deleted) drops out of the switched-off list.
+  const churchHidden = hiddenChurches.filter((c) => churchOptions.includes(c));
+  const churchNote = churchHidden.length ? churchFilterSummary(t, churchOptions, churchHidden) : "";
+  // Filename part: the church when only one is left, otherwise nothing extra.
+  const churchPart = churchOptions.length - churchHidden.length === 1 && churchHidden.length ? churchNote : "";
+  const inChurch = filterRegsByChurches(all, churchHidden, liveChurchOf);
   const isOverdue = (r) => !r.cancelled && !r.waitlisted && deadlineStatus(r, event, all)?.overdue;
   // Events that require phone + e-mail: which young people / adults still have none on file.
   const requireContact = eventRequiresContact(event);
@@ -246,8 +250,8 @@ export default function RegistrationsTab(props) {
               </button>
             </>
           )}
-          <button className="btn btn-ghost btn-sm" onClick={openBadgeDialog} title={churchSel ? `${t.badgeCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
-          <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={churchSel ? `${t.contactsCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchSel)}` : t.contactsCsvTitle}><Contact size={14} aria-hidden="true" /> {exportingContacts ? "…" : t.contactsCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={openBadgeDialog} title={churchNote ? `${t.badgeCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchNote)}` : t.badgeCsvTitle}><IdCard size={14} aria-hidden="true" /> {t.badgeCsv}</button>
+          <button className="btn btn-ghost btn-sm" onClick={exportContactsCSV} disabled={exportingContacts} title={churchNote ? `${t.contactsCsvTitle} — ${t.regChurchExportNote.replace("{church}", churchNote)}` : t.contactsCsvTitle}><Contact size={14} aria-hidden="true" /> {exportingContacts ? "…" : t.contactsCsv}</button>
           {event?.registrations_locked && (
             <span style={{ fontSize: 12, fontWeight: 700, color: "var(--neutral-fg)", padding: "6px 10px", background: "var(--neutral-bg)", border: "1px solid var(--border)", borderRadius: 6 }}><Lock size={14} aria-hidden="true" /> Encerrado</span>
           )}
@@ -264,18 +268,7 @@ export default function RegistrationsTab(props) {
             placeholder={`${t.searchMember}...`}
           />
         </div>
-        {churchOptions.length > 1 && (
-          <select
-            aria-label={t.regChurchFilterLabel}
-            title={t.regChurchFilterLabel}
-            value={churchSel}
-            onChange={(e) => pickChurch(e.target.value)}
-            style={{ width: "auto", minWidth: 160, maxWidth: 260, color: churchSel ? "var(--text)" : "var(--text-secondary)" }}
-          >
-            <option value="">{t.regChurchFilterAll}</option>
-            {churchOptions.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        )}
+        {churchOptions.length > 1 && <ChurchMultiFilter options={churchOptions} hidden={churchHidden} onChange={pickChurches} />}
         <div ref={filterTabsRef} className="tab-bar">
           {[
             [t.allTab, "all"],
@@ -604,6 +597,22 @@ export default function RegistrationsTab(props) {
             </label>
           );
         };
+        // "Todas" for a table's churches: on takes every church (from other tables too), off clears this table.
+        const allChurchesRow = (i) => {
+          const list = badgeDialog.churches;
+          const mine = list.filter((c) => tableOf("churches", c) === i).length;
+          const elsewhere = list.some((c) => { const o = tableOf("churches", c); return o !== -1 && o !== i; });
+          return (
+            <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontSize: 14, fontWeight: 600, cursor: "pointer", margin: 0, borderBottom: "1px solid var(--border)" }}>
+              <input type="checkbox" checked={mine === list.length}
+                ref={(el) => { if (el) el.indeterminate = mine > 0 && mine < list.length; }}
+                onChange={() => setBadgeTables((ts) => assignAllToTable(ts, "churches", list, i, mine !== list.length))}
+                style={{ width: 18, height: 18 }} />
+              <span>{t.badgeTableAllChurches}</span>
+              {elsewhere && mine !== list.length && <span style={{ fontSize: 12, fontWeight: 400, color: "var(--muted)" }}>· {t.badgeTableAllMoves}</span>}
+            </label>
+          );
+        };
         const subhead = { fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: ".04em", margin: "8px 0 0" };
         const total = tables.reduce((n, tb) => n + tb.regs.length, 0) + unassigned.length;
         return (
@@ -630,6 +639,7 @@ export default function RegistrationsTab(props) {
                   )}
                 </div>
                 <p style={subhead}>{t.badgeTableChurches}</p>
+                {badgeDialog.churches.length > 1 && allChurchesRow(i)}
                 {badgeDialog.churches.map((c) => checkRow(i, "churches", c, c))}
                 {badgeDialog.groups.length > 0 && (
                   <details open={(tb.groups || []).length > 0}>

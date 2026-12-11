@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, BADGE_CSV_HEADERS } from "@/lib/badgeCsv";
+import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, badgeNameOf, BADGE_CSV_HEADERS } from "@/lib/badgeCsv";
 import { regChurchFilter, clerkCities } from "@/lib/clerkScope";
 
 const NWK = "Newark, NJ - EUA";
@@ -26,9 +26,20 @@ describe("badge CSV", () => {
 
   it("builds the Canva columns: directory first/last name, team default, place and month", () => {
     expect(badgeCsvRows(badgeCsvRegs(regs, "e1"), event, members)).toEqual([
-      ["Ana", "Souza Lima", "Participante", NWK, "Adulto", "Newark", "Dezembro 2026", "0001"],
-      ["José", "da Silva", "Louvor", KRN, "Jovem", "Newark", "Dezembro 2026", "0002"],
+      ["Ana", "Souza Lima", "Participante", NWK, "Adulto", "Newark", "Dezembro 2026", "0001", "Ana S. Lima"],
+      ["José", "da Silva", "Louvor", KRN, "Jovem", "Newark", "Dezembro 2026", "0002", "José da Silva"],
     ]);
+  });
+
+  it("NOME NO CRACHÁ is the last column: registration's badge name, else the member's, else the full name", () => {
+    expect(BADGE_CSV_HEADERS.at(-1)).toBe("NOME NO CRACHÁ");
+    expect(BADGE_CSV_HEADERS.slice(0, 8)).toEqual(["NOME", "SOBRENOME", "EQUIPE", "IGREJA", "CATEGORIA", "LOCAL", "MÊS E ANO", "Nro da Inscrição"]);
+    const r = { memberName: "Maria Aparecida Souza" };
+    expect(badgeNameOf({ ...r, badgeName: "Cida" }, { badgeName: "Maria" })).toBe("Cida");
+    // mapReg fills badgeName with the full name when the registration has none: the member's wins then.
+    expect(badgeNameOf({ ...r, badgeName: "Maria Aparecida Souza" }, { badgeName: "Cida Souza" })).toBe("Cida Souza");
+    expect(badgeNameOf({ ...r, badgeName: "  " }, null)).toBe("Maria Aparecida Souza");
+    expect(badgeNameOf(r, { badgeName: "" })).toBe("Maria Aparecida Souza");
   });
 
   it("writes a BOM, the headers and quoted cells with CRLF", () => {

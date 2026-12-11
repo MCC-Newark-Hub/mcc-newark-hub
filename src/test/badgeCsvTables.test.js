@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { splitBadgeRegsByTables, sortBadgeRegs, defaultBadgeTables, assignChurch, assignToTable, badgeGroupOptions, badgeTableSlugs, loadBadgeTables, saveBadgeTables, badgeCsvFilename } from "@/lib/badgeCsv";
+import { splitBadgeRegsByTables, sortBadgeRegs, defaultBadgeTables, assignChurch, assignToTable, assignAllToTable, badgeGroupOptions, badgeTableSlugs, loadBadgeTables, saveBadgeTables, badgeCsvFilename } from "@/lib/badgeCsv";
 
 const store = new Map();
 vi.stubGlobal("localStorage", {
@@ -77,5 +77,15 @@ describe("badge distribution tables", () => {
     expect(loadBadgeTables()).toEqual([{ name: "Mesa 1", churches: ["Philadelphia, PA"], groups: [] }]);
     store.set("mcc_badge_tables", "not json");
     expect(loadBadgeTables()).toBeNull();
+  });
+});
+
+describe("assignAllToTable", () => {
+  const ts = [{ name: "A", churches: ["X"] }, { name: "B", churches: ["Y", "Z"] }];
+  it("on moves every value to the table, off the others", () => {
+    expect(assignAllToTable(ts, "churches", ["X", "Y", "Z"], 0, true).map((t) => t.churches)).toEqual([["X", "Y", "Z"], []]);
+  });
+  it("off clears only that table", () => {
+    expect(assignAllToTable(ts, "churches", ["X", "Y", "Z"], 1, false).map((t) => t.churches)).toEqual([["X"], []]);
   });
 });
