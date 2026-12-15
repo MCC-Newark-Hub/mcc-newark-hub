@@ -4,6 +4,7 @@ import { CHURCH_LIST, addDays } from "@/constants";
 import { sb } from "@/lib/supabase";
 import { APP_USER_COLUMNS } from "@/lib/appUsers";
 import { pickCurrentEvent } from "@/lib/eventId";
+import { fetchRegistrations, fetchApprovals, fetchMembers, fetchFamilies, fetchAssistanceGroups, fetchRosters, fetchEventRegNumbers } from "@/lib/appDataQueries";
 import { buildRegNumber, noteRegNumber, parseRegNumber, regCounters } from "@/lib/regNumber";
 import { insertWithFreeRegNumber, isRegNumberConflict, takeRegSlot } from "@/lib/regInsert";
 import { regFeeFlags } from "@/lib/regFee";
@@ -199,12 +200,12 @@ export function useAppData({ getUserRef, notify }) {
         var [evRes, memRes, famRes, gaRes, regRes, aprRes, rosRes, chrRes, usrRes, catRes, fnRes, teamsRes, setRes, instRes, voiceRes, immiRes, expCatRes, incTypeRes] =
           await Promise.all([
             sb.from("events").select("*").order("date"),
-            sb.from("members").select("*").order("name"),
-            sb.from("families").select("*"),
-            sb.from("assistance_groups").select("*"),
-            sb.from("registrations").select("*").order("created_at"),
-            sb.from("approvals").select("*").order("created_at"),
-            sb.from("rosters").select("*"),
+            fetchMembers(sb),
+            fetchFamilies(sb),
+            fetchAssistanceGroups(sb),
+            fetchRegistrations(sb),
+            fetchApprovals(sb),
+            fetchRosters(sb),
             sb.from("churches").select("*").order("display"),
             sb.from("app_users").select(APP_USER_COLUMNS),
             sb.from("categories").select("*").order("sort_order"),
@@ -271,8 +272,8 @@ export function useAppData({ getUserRef, notify }) {
     if (!force && Date.now() - lastRefreshRef.current < 5000) return;
     lastRefreshRef.current = Date.now();
     const [regRes, aprRes] = await Promise.all([
-      sb.from("registrations").select("*").order("created_at"),
-      sb.from("approvals").select("*").order("created_at"),
+      fetchRegistrations(sb),
+      fetchApprovals(sb),
     ]);
     if (!regRes.error && regRes.data) {
       const fresh = regRes.data.map(mapReg);
@@ -504,7 +505,7 @@ export function useAppData({ getUserRef, notify }) {
       groupSubmission: group ? group.submission : null,
       insert: function (row) { return sb.from("registrations").insert(row).select().single(); },
       loadNumbers: function (eventId) {
-        return sb.from("registrations").select("reg_number").eq("event_id", eventId).then(function (res) {
+        return fetchEventRegNumbers(sb, eventId).then(function (res) {
           if (res.error) throw res.error;
           return (res.data || []).map(function (x) { return { eventId: eventId, regNumber: x.reg_number }; });
         });

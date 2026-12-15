@@ -1,8 +1,5 @@
-import { describe, it, expect, vi } from "vitest";
-
-vi.mock("@/lib/supabase", () => ({ sb: {} }));
-
-import { fetchAllRows } from "@/lib/praiseData";
+import { describe, it, expect } from "vitest";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 
 // A fake query whose .range() serves slices of `rows`, like the Supabase API does (max 1000 per request).
 const fakeQuery = (rows, calls) => () => ({
