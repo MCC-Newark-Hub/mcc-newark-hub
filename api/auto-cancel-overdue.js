@@ -16,6 +16,7 @@
 
 import { remainingDeadlineDays } from "../src/constants/index.js";
 import { fmt, extractEmail, sendEmail, escapeHtml } from "./_lib/email.js";
+import { fetchAllRest } from "./_lib/restPages.js";
 
 // Days past the stated deadline before actually cancelling — gives staff time to log
 // an in-person/cash payment (which this church accepts) before this acts on it.
@@ -90,16 +91,17 @@ export default async function handler(req, res) {
   const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
 
   try {
+    // Registrations are paged: a single request stops at 1000 rows and would skip the newest.
     const [evRes, regRes] = await Promise.all([
       fetch(`${SUPABASE_URL}/rest/v1/events?select=*`, { headers }),
-      fetch(`${SUPABASE_URL}/rest/v1/registrations?select=*`, { headers }),
+      fetchAllRest(SUPABASE_URL, headers, "registrations", "select=*&order=id.asc"),
     ]);
-    if (!evRes.ok || !regRes.ok) {
-      res.status(502).json({ error: "supabase_fetch_failed", eventsStatus: evRes.status, registrationsStatus: regRes.status });
+    if (!evRes.ok || regRes.error) {
+      res.status(502).json({ error: "supabase_fetch_failed", eventsStatus: evRes.status, registrationsStatus: regRes.error || 200 });
       return;
     }
     const events = await evRes.json();
-    const allRegs = (await regRes.json()).map(mapReg);
+    const allRegs = regRes.rows.map(mapReg);
 
     const toWaitlist = [];
     for (const event of events) {

@@ -19,6 +19,9 @@ Versions follow [Semantic Versioning](https://semver.org/).
 - Assistência › **Visitas**: pastors and GAs request, schedule and record visits to members, families and newcomers (away, sick, newcomer, routine), with the dirigente, the team, who of the family was home, notes and follow-ups; open / done lists, "not visited for 3 / 6 / 12 months", a report by church / GA with CSV, and the latest visits on the member card. A pastoral visit by the pastor alone is read in full only by the pastor; admins see its metadata.
 - New profile **Secretário(a) de GA** (`ga_secretary`): sees only Assistência › Visitas, for their GAs.
 
+### Fixed
+- **Inscrições past the 1000th no longer vanish.** The Supabase API returns at most 1000 rows per request and says nothing when it cuts a list short. The Hub loaded every registration of every event in one request, oldest first, so once the total passed 1000 (497 today, plus 400–500 expected for January) the newest ones, the current event's, would have dropped off every staff screen: Inscrições, Tesouraria, Crachás, check-in, reports. Registrations, approvals, members, families, assistance groups and rosters are now read page by page, at start and on the catch-up reload, through `src/lib/appDataQueries.js`. The same goes for the number check when a new registration's number collides. `fetchAllRows` moved from `praiseData.js` to `src/lib/fetchAllRows.js`. `api/auto-cancel-overdue.js` pages registrations too (`api/_lib/restPages.js`), so it no longer misses overdue people past row 1000. Tests in `src/test/appDataQueries.test.js`, `fetchAllRows.test.js` and `restPages.test.js`.
+
 ### Changed
 - **Inscrições: filtro por igreja com caixas de seleção** (admin and pastor): the selector is now a list of checkboxes with "Todas as igrejas" on top, so several churches can be shown at once, for example "todas menos X, Y, Z".
   - The button shows "Todas as igrejas", the one church left, or "3 de 12 igrejas".

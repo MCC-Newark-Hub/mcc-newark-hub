@@ -3,20 +3,9 @@ import { sb } from "@/lib/supabase";
 import { normalizeCode, isValidCode, hasNumberPrefix, formatSongTitle, SUGGEST_DAYS } from "@/lib/praiseLists";
 import { logAuditEvent, publicActor, deviceInfo } from "@/lib/auditEvent";
 
-const UNIQUE_VIOLATION = "23505";
+import { fetchAllRows } from "@/lib/fetchAllRows";
 
-// The API returns at most 1000 rows per request, so read a table page by page (stable order
-// is required for the pages not to overlap or skip rows).
-const PAGE_SIZE = 1000;
-export async function fetchAllRows(buildQuery) {
-  const rows = [];
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await buildQuery().range(from, from + PAGE_SIZE - 1);
-    if (error) return { data: [], error };
-    rows.push(...(data || []));
-    if (!data || data.length < PAGE_SIZE) return { data: rows, error: null };
-  }
-}
+const UNIQUE_VIOLATION = "23505";
 
 // Whole catalogue, each song with its history merged in: last_sung_on / times_sung over every church
 // (praise_song_last_sung) and sung_by_church { "Newark, NJ": { last_sung_on, times_sung } } (praise_song_sung_by_church).
