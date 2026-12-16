@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Handshake, Search, Tag, Trash2, Users } from "lucide-react";
 import { useT, fill } from "@/i18n/strings";
 import { sb } from "@/lib/supabase";
+import { countMemberRegs } from "@/lib/appDataQueries";
 import Modal from "@/components/Modal";
 import RoleBadges from "@/components/directory/RoleBadges";
 import MemberEditModal from "@/components/directory/MemberEditModal";
@@ -34,7 +35,8 @@ export default function ScopedMembersPanel({ gaTools = false, list, members, set
 
   const openNew = () => { setEditingMember(newMemberForm()); setNewFamilyName(""); };
   const openEdit = (m) => { setEditingMember(memberToForm(m, families)); setNewFamilyName(""); };
-  const requestDelete = (m) => setConfirmDelete({ id: m.id, name: m.name, regCount: (regs || []).filter((r) => r.memberId === m.id && !r.cancelled).length });
+  // Counted in the database: registrations of archived events are not in `regs`.
+  const requestDelete = async (m) => setConfirmDelete({ id: m.id, name: m.name, regCount: await countMemberRegs(sb, m.id, regs) });
 
   const deleteNow = async () => {
     if (!confirmDelete || confirmDelete.regCount > 0) return;

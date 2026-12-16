@@ -10,6 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Eventos: Arquivar** (admin). A past event can be archived from Eventos. It moves to a collapsed "Arquivados" list, the app no longer opens on it, and its registrations are no longer loaded when the app starts, so the start-up load only carries the events in use. Nothing is deleted. Opening an archived event loads its registrations, and "Desarquivar" brings it back. The dialog warns when the event hasn't happened yet. Archiving and unarchiving go to the audit log. Deleting a member now counts their registrations in the database, archived events included, instead of only the registrations loaded in the app.
 - **Escalas: configurable schedules engine (foundation)** — one engine for every rotation instead of a hand-built screen per schedule. Pure modules, not yet on screen: `src/lib/scheduleEngine.js` (the Porta generator generalized to positions with their own people, week-unit schedules such as Flores, EBD-only schedules, and repetition rules that can be switched off; with every rule on it returns exactly what the Porta generator does), `src/lib/scheduleFilters.js` (who may fill a position: roles OR'd, instruments OR'd, gender, fields AND'd), `src/lib/scheduleCalendar.js` (calendar helpers moved out of `doorSchedule.js`, month weeks, view ranges, cross-schedule conflicts), `src/lib/scheduleData.js`, and `canManageSchedule` / `canConfigureSchedules` / `scheduleTeamNames` in `src/lib/sectionAccess.js` (team leaders manage the schedules of the teams they lead; only admins change rules). Tests in `src/test/scheduleEngine.test.js`, `scheduleFilters.test.js`, `scheduleCalendar.test.js`, `scheduleData.test.js`, `scheduleAccess.test.js`, `schedulesMigration.test.js`. Spec: `docs/superpowers/specs/2026-12-01-schedules-engine-design.md`.
 - **Crachás CSV: coluna "NOME NO CRACHÁ"** (admin and secretary): the last column of every badge file. It holds the badge name saved on the registration, otherwise the member's badge name, otherwise the full name. It goes last, so the columns a Canva template already reads stay where they are. The new column has to be connected to the template's name field in "Criar em massa" once.
 - **Crachás CSV por mesa: "Todas"** on each table's church list. Checking it moves every church to that table, including churches on other tables. Unchecking it clears that table. To get "all but X, Y", check Todas and then uncheck X and Y.
@@ -30,6 +31,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
   - The list, the chip counts and both CSV exports follow the checked churches, the same as before.
 
 ### Database
+- Migration `064_events_archived.sql`: `events.archived_at` and `archived_by`. Apply before deploying the code; until it is applied, the app loads every registration as before.
 - Migration `062_visits.sql`: table `visits`, server-only (RLS on, no browser privileges), through `api/visits.js`.
 
 ### Added

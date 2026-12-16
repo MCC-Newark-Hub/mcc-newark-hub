@@ -1,16 +1,16 @@
 import { useState } from "react";
 import QRCode from "qrcode";
-import { useT } from "@/i18n/strings";
+import { useT, fill } from "@/i18n/strings";
 import { CATEGORIES } from "@/constants";
 import { sb } from "@/lib/supabase";
 import Modal from "@/components/Modal";
 import { fetchEventTeams, importTeamsFromEvent } from "@/lib/rosterImport";
 import { cleanPrefix } from "@/lib/regNumber";
-import { nextEventId } from "@/lib/eventId";
+import { nextEventId, splitArchived } from "@/lib/eventId";
 import { eventRequiresContact } from "@/lib/contact";
-import { Calendar, Link, MapPin, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import { Archive, ArchiveRestore, Calendar, Link, MapPin, Pencil, Trash2, TriangleAlert } from "lucide-react";
 
-export default function EventsTab({ events, setEvents, event, setEvent, lang, notify, rosters, setRosters, logAudit }) {
+export default function EventsTab({ events, setEvents, event, setEvent, lang, notify, rosters, setRosters, logAudit, setEventArchived }) {
   const t = useT();
   const [showNew, setShowNew] = useState(false);
   const [editEvt, setEditEvt] = useState(null);
@@ -22,6 +22,21 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
   const [deleting, setDeleting] = useState(false);
   const [showForceDelete, setShowForceDelete] = useState(false);
   const [forceConfirmText, setForceConfirmText] = useState("");
+  const [confirmArchive, setConfirmArchive] = useState(null); // the event to archive
+  const [archiving, setArchiving] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
+  const { open: openEvents, archived: archivedEvents } = splitArchived(events);
+  const today = new Date().toISOString().slice(0, 10);
+
+  const archiveNow = async () => {
+    setArchiving(true);
+    const ok = await setEventArchived(confirmArchive, true);
+    setArchiving(false);
+    if (ok) { notify(t.evArchiveDone); setConfirmArchive(null); }
+  };
+  const unarchive = async (ev) => {
+    if (await setEventArchived(ev, false)) notify(t.evUnarchiveDone);
+  };
 
   const requestDelete = async (ev) => {
     setShowForceDelete(false);
@@ -118,6 +133,80 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
   const cur = isEditing ? editEvt : nEvt;
   const setCur = isEditing ? setEditEvt : setNEvt;
 
+  const renderCard = (e) => (
+        <div
+          className="card"
+          key={e.id}
+          style={{
+            marginBottom: 10,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderColor: event?.id === e.id ? "var(--primary)" : undefined,
+            boxShadow: event?.id === e.id ? "inset 0 0 0 1px var(--primary)" : undefined,
+            flexWrap: "wrap",
+            gap: 10,
+          }}
+        >
+          <div>
+            <div style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</div>
+            <div style={{ fontSize: 13, color: "#6b7280", marginTop: 2 }}>
+              <Calendar size={14} aria-hidden="true" /> {e.date} · <MapPin size={14} aria-hidden="true" /> {e.location} · {t.prefix}: {e.prefix} · {t.capacity}:{" "}
+              {e.capacity ?? "-"}
+            </div>
+            {e.archived_at && (
+              <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>
+                {fill(t.evArchivedOn, { date: e.archived_at.slice(0, 10), name: e.archived_by || "—" })}
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
+              {CATEGORIES.map((c) => (
+                <span key={c} className="badge badge-gray" style={{ fontSize: 10 }}>
+                  {c}: {e.fees?.[c] === 0 ? t.free : `$${e.fees?.[c]}`}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button className="btn btn-ghost btn-sm" onClick={() => setEvent(e)}>
+              {event?.id === e.id ? "Ativo" : t.select}
+            </button>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                setEditEvt({ ...e });
+                setShowNew(true);
+              }}
+              aria-label={t.edit}
+            >
+              <Pencil size={14} aria-hidden="true" />
+            </button>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => openQrModal(e.id)}
+            >
+              <Link size={14} aria-hidden="true" /> QR Auto-Check-in
+            </button>
+            {e.archived_at ? (
+              <button className="btn btn-ghost btn-sm" onClick={() => unarchive(e)}>
+                <ArchiveRestore size={14} aria-hidden="true" /> {t.evUnarchive}
+              </button>
+            ) : (
+              <button className="btn btn-ghost btn-sm" onClick={() => setConfirmArchive(e)}>
+                <Archive size={14} aria-hidden="true" /> {t.evArchive}
+              </button>
+            )}
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => requestDelete(e)}
+              aria-label={t.dirDelete}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+  );
+
   return (
     <div>
       <div className="page-head">
@@ -153,65 +242,34 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
         </button>
       </div>
 
-      {events.map((e) => (
-        <div
-          className="card"
-          key={e.id}
-          style={{
-            marginBottom: 10,
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderColor: event?.id === e.id ? "var(--primary)" : undefined,
-            boxShadow: event?.id === e.id ? "inset 0 0 0 1px var(--primary)" : undefined,
-            flexWrap: "wrap",
-            gap: 10,
-          }}
-        >
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 15 }}>{e.name}</div>
-            <div style={{ fontSize: 13, color: "#6b7280", marginTop: 2 }}>
-              <Calendar size={14} aria-hidden="true" /> {e.date} · <MapPin size={14} aria-hidden="true" /> {e.location} · {t.prefix}: {e.prefix} · {t.capacity}:{" "}
-              {e.capacity ?? "-"}
-            </div>
-            <div style={{ display: "flex", gap: 4, marginTop: 8, flexWrap: "wrap" }}>
-              {CATEGORIES.map((c) => (
-                <span key={c} className="badge badge-gray" style={{ fontSize: 10 }}>
-                  {c}: {e.fees?.[c] === 0 ? t.free : `$${e.fees?.[c]}`}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            <button className="btn btn-ghost btn-sm" onClick={() => setEvent(e)}>
-              {event?.id === e.id ? "Ativo" : t.select}
-            </button>
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setEditEvt({ ...e });
-                setShowNew(true);
-              }}
-              aria-label={t.edit}
-            >
-              <Pencil size={14} aria-hidden="true" />
-            </button>
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={() => openQrModal(e.id)}
-            >
-              <Link size={14} aria-hidden="true" /> QR Auto-Check-in
-            </button>
-            <button
-              className="btn btn-ghost btn-sm"
-              onClick={() => requestDelete(e)}
-              aria-label={t.dirDelete}
-            >
-              <Trash2 size={14} aria-hidden="true" />
-            </button>
-          </div>
+      {openEvents.map(renderCard)}
+
+      {archivedEvents.length > 0 && (
+        <div style={{ marginTop: 18 }}>
+          <button className="btn btn-ghost btn-sm" onClick={() => setShowArchived((v) => !v)} aria-expanded={showArchived}>
+            <Archive size={14} aria-hidden="true" /> {t.evArchived} ({archivedEvents.length}) {showArchived ? "▴" : "▾"}
+          </button>
+          {showArchived && <div style={{ marginTop: 10 }}>{archivedEvents.map(renderCard)}</div>}
         </div>
-      ))}
+      )}
+
+      {confirmArchive && (
+        <Modal onClose={() => !archiving && setConfirmArchive(null)} maxWidth={400}>
+          <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, marginBottom: 8 }}>{t.evArchiveTitle}</h3>
+          {(confirmArchive.date || "") >= today && (
+            <p style={{ color: "var(--danger)", fontSize: 14, marginBottom: 8 }}>
+              <TriangleAlert size={14} aria-hidden="true" /> {t.evArchiveFuture}
+            </p>
+          )}
+          <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 20 }}>{fill(t.evArchiveBody, { name: confirmArchive.name })}</p>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button className="btn btn-ghost" style={{ flex: 1 }} disabled={archiving} onClick={() => setConfirmArchive(null)}>{t.cancel}</button>
+            <button className="btn btn-primary" style={{ flex: 1 }} disabled={archiving} onClick={archiveNow}>
+              <Archive size={14} aria-hidden="true" /> {t.evArchive}
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {confirmDelete && (
         <Modal onClose={() => !deleting && setConfirmDelete(null)} maxWidth={360}>
