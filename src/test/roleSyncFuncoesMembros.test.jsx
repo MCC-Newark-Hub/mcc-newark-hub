@@ -33,7 +33,7 @@ function Both({ initial }) {
         <AdminDirectory tabs={["members"]} churches={[{ id: "c1", display: "Newark, NJ" }]} setChurches={() => {}} members={members} setMembers={setMembers}
           families={[]} setFamilies={() => {}} gas={[]} setGas={() => {}} rosters={[]} setRosters={() => {}} dbTeams={[]} setDbTeams={() => {}}
           dbInstruments={[]} setDbInstruments={() => {}} dbVoiceTypes={[]} setDbVoiceTypes={() => {}} dbCategories={[]} dbFunctions={[]}
-          dbImmigrationStatuses={[]} events={[]} regs={[]} setRegs={() => {}} notify={() => {}} logAudit={() => {}} />
+          events={[]} regs={[]} setRegs={() => {}} notify={() => {}} logAudit={() => {}} />
       </section>
     </>
   );

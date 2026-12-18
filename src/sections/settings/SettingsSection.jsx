@@ -44,7 +44,6 @@ function SettingsAdmin({ props, lang }) {
                 <ListasTab
                   dbFunctions={props.dbFunctions} setDbFunctions={props.setDbFunctions}
                   dbCategories={props.dbCategories} setDbCategories={props.setDbCategories}
-                  dbImmigrationStatuses={props.dbImmigrationStatuses} setDbImmigrationStatuses={props.setDbImmigrationStatuses}
                   dbExpenseCategories={props.dbExpenseCategories} setDbExpenseCategories={props.setDbExpenseCategories}
                   dbIncomeTypes={props.dbIncomeTypes} setDbIncomeTypes={props.setDbIncomeTypes}
                   notify={props.notify}

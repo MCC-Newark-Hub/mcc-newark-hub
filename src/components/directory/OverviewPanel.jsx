@@ -45,7 +45,6 @@ export default function OverviewPanel() {
     { key: "noGa", label: tt.ovrGapNoGa, rows: o.coverage.noGa },
     { key: "noFamily", label: tt.ovrGapNoFamily, rows: o.coverage.noFamily },
     ...(scope.all && !churchFilter ? [{ key: "noChurch", label: tt.ovrGapNoChurch, rows: o.coverage.noChurch }] : []),
-    { key: "noImmigration", label: tt.ovrGapNoImmigration, rows: o.coverage.noImmigration },
     { key: "gaNoLeader", label: tt.ovrGapGaNoLeader, rows: o.coverage.gasNoLeader.map((g) => ({ id: g.id, name: g.name, church: g.church, ga: "" })) },
   ];
 

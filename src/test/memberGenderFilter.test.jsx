@@ -14,7 +14,7 @@ const renderDirectory = () => render(
   <AdminDirectory churches={[{ id: "c1", display: "Newark, NJ" }]} setChurches={() => {}} members={MEMBERS} setMembers={() => {}}
     families={[]} setFamilies={() => {}} gas={[]} setGas={() => {}} rosters={[]} setRosters={() => {}} dbTeams={[]} setDbTeams={() => {}}
     dbInstruments={[]} setDbInstruments={() => {}} dbVoiceTypes={[]} setDbVoiceTypes={() => {}} dbCategories={[]} dbFunctions={[]}
-    dbImmigrationStatuses={[]} events={[]} regs={[]} setRegs={() => {}} notify={() => {}} logAudit={() => {}} />
+    events={[]} regs={[]} setRegs={() => {}} notify={() => {}} logAudit={() => {}} />
 );
 
 describe("Diretório › Membros: gender filter", () => {

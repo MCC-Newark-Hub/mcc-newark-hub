@@ -27,7 +27,7 @@ door_assignments ── month ──► door_months   └── worker_id ──
 worship_list_items ── list_id ──► worship_lists   └── song_id ──► praise_songs
 ```
 
-Tabelas isoladas (sem chave estrangeira): `app_users`, `app_settings`, `audit_log`, `org_responsibles`, `kitchen_plan`, `kitchen_meta`, `treasury_expenses`, `treasury_collections`, `categories`, `functions`, `instruments`, `voice_types`, `immigration_statuses`, `expense_categories`, `income_types`.
+Tabelas isoladas (sem chave estrangeira): `app_users`, `app_settings`, `audit_log`, `org_responsibles`, `kitchen_plan`, `kitchen_meta`, `treasury_expenses`, `treasury_collections`, `categories`, `functions`, `instruments`, `voice_types`, `expense_categories`, `income_types`.
 
 ---
 
@@ -37,7 +37,7 @@ Tabelas isoladas (sem chave estrangeira): `app_users`, `app_settings`, `audit_lo
 
 | Tabela | Para quê | Campos principais |
 |---|---|---|
-| `members` | Cadastro de pessoas (454) | `id` (texto), `name`, `badge_name`, `gender` (M/F), `category` (faixa de idade), `church`, `role`/`roles[]`, `family_id`, `ga_id`, `is_visitor`, `is_guest`, `immigration_status`, `allergies`, `special_needs`, `voice_type`, `instruments[]` |
+| `members` | Cadastro de pessoas (454) | `id` (texto), `name`, `badge_name`, `gender` (M/F), `category` (faixa de idade), `church`, `role`/`roles[]`, `family_id`, `ga_id`, `is_visitor`, `is_guest`, `allergies`, `special_needs`, `voice_type`, `instruments[]` |
 | `families` | Famílias | `id`, `name`, `member_ids[]` (**as duas pontas** `members.family_id` e `families.member_ids` convivem; usar `familyIdOf`) |
 | `assistance_groups` | Grupos de Assistência (GA) | `id`, `name`, `church`, `leader_id` |
 | `churches` | Igrejas | `display`, `city`, `state_code`, `country`, `address`, `pastor_id`, `church_type` (Igreja / Ponto de Pregação), `property_ownership` |
@@ -71,7 +71,7 @@ Tabelas isoladas (sem chave estrangeira): `app_users`, `app_settings`, `audit_lo
 | `app_users` | Contas do portal | `name`, `pin` (único), `sys_role`/`sys_roles[]`, `primary_role`, `church`, `churches[]`, `ga_ids[]`, `team_leads[]`, `active` |
 | `app_settings` | Configuração única | `session_ttl_hours` |
 | `audit_log` | Quem fez o quê | `actor_name`, `actor_role`, `action`, `entity_type`, `entity_id`, `entity_label`, `details` (jsonb) |
-| `immigration_statuses`, `expense_categories`, `income_types`, `instruments`, `voice_types` | Listas editáveis em Configurações | `name`, `sort_order` |
+| `expense_categories`, `income_types`, `instruments`, `voice_types` | Listas editáveis em Configurações | `name`, `sort_order` |
 
 ### 2.5 Regras no próprio banco
 - `registrations.reg_number` único; **uma inscrição ativa por pessoa e evento** (migração 013).

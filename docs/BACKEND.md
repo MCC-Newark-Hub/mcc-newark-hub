@@ -26,7 +26,7 @@ door_assignments ── month ──► door_months   └── worker_id ──
 worship_list_items ── list_id ──► worship_lists   └── song_id ──► praise_songs
 ```
 
-Standalone tables (no foreign key): `app_users`, `app_settings`, `audit_log`, `org_responsibles`, `kitchen_plan`, `kitchen_meta`, `treasury_expenses`, `treasury_collections`, `categories`, `functions`, `instruments`, `voice_types`, `immigration_statuses`, `expense_categories`, `income_types`.
+Standalone tables (no foreign key): `app_users`, `app_settings`, `audit_log`, `org_responsibles`, `kitchen_plan`, `kitchen_meta`, `treasury_expenses`, `treasury_collections`, `categories`, `functions`, `instruments`, `voice_types`, `expense_categories`, `income_types`.
 
 ---
 
@@ -36,7 +36,7 @@ Standalone tables (no foreign key): `app_users`, `app_settings`, `audit_log`, `o
 
 | Table | Purpose | Main fields |
 |---|---|---|
-| `members` | Directory of people (454) | `id` (text), `name`, `badge_name`, `gender` (M/F), `category` (age band), `church`, `role`/`roles[]`, `family_id`, `ga_id`, `is_visitor`, `is_guest`, `immigration_status`, `allergies`, `special_needs`, `voice_type`, `instruments[]` |
+| `members` | Directory of people (454) | `id` (text), `name`, `badge_name`, `gender` (M/F), `category` (age band), `church`, `role`/`roles[]`, `family_id`, `ga_id`, `is_visitor`, `is_guest`, `allergies`, `special_needs`, `voice_type`, `instruments[]` |
 | `families` | Families | `id`, `name`, `member_ids[]` (**both ends** `members.family_id` and `families.member_ids` coexist; use `familyIdOf`) |
 | `assistance_groups` | Assistance Groups (GA) | `id`, `name`, `church`, `leader_id` |
 | `churches` | Churches | `display`, `city`, `state_code`, `country`, `address`, `pastor_id`, `church_type` (Church / Preaching Point), `property_ownership` |
@@ -71,7 +71,7 @@ Standalone tables (no foreign key): `app_users`, `app_settings`, `audit_log`, `o
 | `app_users` | Portal accounts | `name`, `pin` (unique), `sys_role`/`sys_roles[]`, `primary_role`, `church`, `churches[]`, `ga_ids[]`, `team_leads[]`, `active` |
 | `app_settings` | Single configuration row | `session_ttl_hours` |
 | `audit_log` | Who did what | `actor_name`, `actor_role`, `action`, `entity_type`, `entity_id`, `entity_label`, `details` (jsonb) |
-| `immigration_statuses`, `expense_categories`, `income_types`, `instruments`, `voice_types` | Lists editable in Settings | `name`, `sort_order` |
+| `expense_categories`, `income_types`, `instruments`, `voice_types` | Lists editable in Settings | `name`, `sort_order` |
 
 ### 2.5 Rules inside the database
 - `registrations.reg_number` is unique; **one active registration per person and event** (migration 013).

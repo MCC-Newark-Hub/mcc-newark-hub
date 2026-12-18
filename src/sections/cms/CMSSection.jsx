@@ -6,7 +6,6 @@ import Sidebar from "@/components/Sidebar";
 import FuncoesTab from "@/views/admin/FuncoesTab";
 import OverviewPanel from "@/components/directory/OverviewPanel";
 import ReportsPanel from "@/components/directory/ReportsPanel";
-import ImmigrationReport from "@/components/directory/ImmigrationReport";
 import ScopedMembersPanel from "@/components/directory/ScopedMembersPanel";
 import FamiliesPanel from "@/components/directory/FamiliesPanel";
 import GroupsPanel from "@/components/directory/GroupsPanel";
@@ -154,13 +153,7 @@ function CMSAdmin({ props, lang }) {
             {sec === "overview" && <OverviewPanel />}
             {sec === "alerts" && <AlertsTab props={props} kind="admin" />}
             {DIRECTORY_GROUPS.filter((g) => g.id === sec).map((g) => <AdminDirectory key={g.id} {...props} tabs={g.tabs} title={pt ? g.pt : g.en} />)}
-            {sec === "reports" && (
-              <>
-                <ReportsPanel />
-                <h3 style={{ fontFamily: "'Lora',Georgia,serif", fontSize: 18, margin: "28px 0 12px" }}>{pt ? "Situação imigratória" : "Immigration status"}</h3>
-                <ImmigrationReport />
-              </>
-            )}
+            {sec === "reports" && <ReportsPanel />}
             {sec === "ga" && <AdminGA {...props} />}
             {sec === "funcoes" && <FuncoesTab members={props.members} setMembers={props.setMembers} gas={props.gas} notify={props.notify} logAudit={props.logAudit} />}
             {sec === "import" && <AdminImport members={props.members} setMembers={props.setMembers} families={props.families} setFamilies={props.setFamilies} gas={props.gas} setGas={props.setGas} rosters={props.rosters} setRosters={props.setRosters} churches={props.churches} setChurches={props.setChurches} notify={props.notify} />}

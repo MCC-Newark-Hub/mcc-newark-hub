@@ -1348,7 +1348,7 @@ function makeTh(sk, sd, toggle) {
 
 // ── Directory ─────────────────────────────────────────────────────────────────
 
-export function AdminDirectory({ churches, setChurches, members, setMembers, families, setFamilies, gas, setGas, rosters, setRosters, dbTeams, setDbTeams, dbInstruments, setDbInstruments, dbVoiceTypes, setDbVoiceTypes, dbCategories, dbFunctions, dbImmigrationStatuses, events, regs, setRegs, notify, logAudit , tabs: onlyTabs, title = "Diretório" }) {
+export function AdminDirectory({ churches, setChurches, members, setMembers, families, setFamilies, gas, setGas, rosters, setRosters, dbTeams, setDbTeams, dbInstruments, setDbInstruments, dbVoiceTypes, setDbVoiceTypes, dbCategories, dbFunctions, events, regs, setRegs, notify, logAudit , tabs: onlyTabs, title = "Diretório" }) {
   const t = useT();
   const ALL_TABS = [
     { id: "churches",    label: "Igrejas",               count: churches?.length },
@@ -1769,7 +1769,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
           return null;
         };
         const groups = makeGroups();
-        const editMember = (m) => openEdit(m, { firstName: m.firstName || '', lastName: m.lastName || '', name: m.name, badgeName: m.badgeName || "", gender: m.gender || "M", category: m.category, church: m.church || "", roles: m.roles || (m.role ? [m.role] : []), role: m.role || "", familyId: familyIdOf(m, families) || "", gaId: m.gaId || "", allergies: m.allergies || '', specialNeeds: m.specialNeeds || '', acessibilidade: !!m.acessibilidade, notes: m.notes || '', isGuest: m.isGuest || false, invitedBy: m.invitedBy || '', translationLanguages: m.translationLanguages || [], voiceType: m.voiceType || '', voiceLowestNote: m.voiceLowestNote || '', voiceHighestNote: m.voiceHighestNote || '', instruments: m.instruments || [], immigrationStatus: m.immigrationStatus || '' });
+        const editMember = (m) => openEdit(m, { firstName: m.firstName || '', lastName: m.lastName || '', name: m.name, badgeName: m.badgeName || "", gender: m.gender || "M", category: m.category, church: m.church || "", roles: m.roles || (m.role ? [m.role] : []), role: m.role || "", familyId: familyIdOf(m, families) || "", gaId: m.gaId || "", allergies: m.allergies || '', specialNeeds: m.specialNeeds || '', acessibilidade: !!m.acessibilidade, notes: m.notes || '', isGuest: m.isGuest || false, invitedBy: m.invitedBy || '', translationLanguages: m.translationLanguages || [], voiceType: m.voiceType || '', voiceLowestNote: m.voiceLowestNote || '', voiceHighestNote: m.voiceHighestNote || '', instruments: m.instruments || [] });
         const memberRoles = (m) => (m.roles && m.roles.length > 0 ? m.roles : (m.role ? [m.role] : []));
         const renderMemberCard = (m) => (
           <InfoCard
@@ -2003,16 +2003,6 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                     <div><label>Necessidades Especiais</label><textarea rows={2} value={formData.specialNeeds || ""} onChange={(e) => setFormData({ ...formData, specialNeeds: e.target.value })} placeholder="Ex: cadeira de rodas…" style={{ resize: "vertical" }} /></div>
                     <AcessibilidadeField category={formData.category || "Adulto"} checked={formData.acessibilidade} onChange={(v) => setFormData({ ...formData, acessibilidade: v })} />
                     <div><label>Notas</label><textarea rows={2} value={formData.notes || ""} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} style={{ resize: "vertical" }} /></div>
-                    <div>
-                      <label>Situação Imigratória</label>
-                      <select value={formData.immigrationStatus || ""} onChange={(e) => setFormData({ ...formData, immigrationStatus: e.target.value })}>
-                        <option value="">—</option>
-                        {(dbImmigrationStatuses && dbImmigrationStatuses.length > 0
-                          ? dbImmigrationStatuses.map((s) => s.name)
-                          : ["Cidadão", "Residente Permanente", "Com Visto", "Em Processo", "Sem Visto"]
-                        ).map((s) => <option key={s} value={s}>{s}</option>)}
-                      </select>
-                    </div>
                     {(() => {
                       const memberRosters = (rosters || []).filter((r) => (r.memberIds || []).includes(editing?.id));
                       const teamNames = [...new Set(memberRosters.map((r) => r.team))];
@@ -2033,7 +2023,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
                       if (!formData.name?.trim() && !formData.firstName?.trim()) { notify("Nome obrigatório."); return; }
                       const save = () => {
                       const fullName = formData.name?.trim() || ((formData.firstName || '') + ' ' + (formData.lastName || '')).trim();
-                      const row = { name: fullName, first_name: formData.firstName || null, last_name: formData.lastName || null, badge_name: formData.badgeName || fullName, gender: formData.gender || "M", category: formData.category || "Adulto", church: formData.church || "", ...memberRoleFields(formData.roles), family_id: formData.familyId || null, ga_id: formData.gaId || null, allergies: formData.allergies || null, special_needs: formData.specialNeeds || null, acessibilidade: isCiaCategory(formData.category || "Adulto") && !!formData.acessibilidade, notes: formData.notes || null, is_guest: formData.isGuest || false, invited_by: formData.isGuest ? (formData.invitedBy || null) : null, translation_languages: formData.translationLanguages || [], voice_type: formData.voiceType || null, ...(formData.voiceLowestNote ? { voice_lowest_note: formData.voiceLowestNote } : {}), ...(formData.voiceHighestNote ? { voice_highest_note: formData.voiceHighestNote } : {}), instruments: formData.instruments || [], ...(formData.immigrationStatus ? { immigration_status: formData.immigrationStatus } : {}) };
+                      const row = { name: fullName, first_name: formData.firstName || null, last_name: formData.lastName || null, badge_name: formData.badgeName || fullName, gender: formData.gender || "M", category: formData.category || "Adulto", church: formData.church || "", ...memberRoleFields(formData.roles), family_id: formData.familyId || null, ga_id: formData.gaId || null, allergies: formData.allergies || null, special_needs: formData.specialNeeds || null, acessibilidade: isCiaCategory(formData.category || "Adulto") && !!formData.acessibilidade, notes: formData.notes || null, is_guest: formData.isGuest || false, invited_by: formData.isGuest ? (formData.invitedBy || null) : null, translation_languages: formData.translationLanguages || [], voice_type: formData.voiceType || null, ...(formData.voiceLowestNote ? { voice_lowest_note: formData.voiceLowestNote } : {}), ...(formData.voiceHighestNote ? { voice_highest_note: formData.voiceHighestNote } : {}), instruments: formData.instruments || [] };
                       if (isNew) {
                         const nums = (members || []).map((m) => parseInt((m.id || "").replace(/^M/, ""), 10)).filter((n) => !isNaN(n));
                         const next = nums.length > 0 ? Math.max(...nums) + 1 : 1;
@@ -2155,7 +2145,7 @@ export function AdminDirectory({ churches, setChurches, members, setMembers, fam
               </BulkBar>
             )}
             <div style={{ display: "flex", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
-              <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => openNew({ firstName: "", lastName: "", name: "", badgeName: "", gender: "M", category: "Adulto", church: "", roles: [], role: "", familyId: "", gaId: "", allergies: "", specialNeeds: "", notes: "", isGuest: false, invitedBy: "", translationLanguages: [], voiceType: "", voiceLowestNote: "", voiceHighestNote: "", instruments: [], immigrationStatus: "" })}><Plus size={14} /> Novo Membro</button>
+              <button className="btn btn-primary" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => openNew({ firstName: "", lastName: "", name: "", badgeName: "", gender: "M", category: "Adulto", church: "", roles: [], role: "", familyId: "", gaId: "", allergies: "", specialNeeds: "", notes: "", isGuest: false, invitedBy: "", translationLanguages: [], voiceType: "", voiceLowestNote: "", voiceHighestNote: "", instruments: [] })}><Plus size={14} /> Novo Membro</button>
               <button className="btn btn-ghost btn-sm" style={{ display: "flex", alignItems: "center", gap: 6 }} onClick={() => {
                 const cols = ["Nome", "Nome Crachá", "Gênero", "Categoria", "Cargo(s)", "Igreja", "Grupo", "Família", "Notas"];
                 const esc = (v) => `"${String(v || "").replace(/"/g, '""')}"`;

@@ -5,7 +5,6 @@ import { sb } from "@/lib/supabase";
 const TYPES = [
   { key: "functions",            label: "Funções",              table: "functions",            nameCol: "name", hasGroup: true,  hasSort: true, extraCol: null, extraLabel: null },
   { key: "categories",           label: "Categorias",           table: "categories",           nameCol: "name", hasGroup: false, hasSort: true, extraCol: null, extraLabel: null },
-  { key: "immigration_statuses", label: "Situação Imigratória", table: "immigration_statuses", nameCol: "name", hasGroup: false, hasSort: true, extraCol: null, extraLabel: null },
   { key: "expense_categories",   label: "Categorias de Despesa", table: "expense_categories",  nameCol: "name", hasGroup: false, hasSort: true, extraCol: null, extraLabel: null },
   { key: "income_types",         label: "Tipos de Entrada",     table: "income_types",         nameCol: "name", hasGroup: false, hasSort: true, extraCol: null, extraLabel: null },
 ];
@@ -13,7 +12,6 @@ const TYPES = [
 export default function ListasTab({
   dbFunctions, setDbFunctions,
   dbCategories, setDbCategories,
-  dbImmigrationStatuses, setDbImmigrationStatuses,
   dbExpenseCategories, setDbExpenseCategories,
   dbIncomeTypes, setDbIncomeTypes,
   notify,
@@ -32,16 +30,14 @@ export default function ListasTab({
     if (activeType === "functions")          return dbFunctions           || [];
     if (activeType === "categories")         return dbCategories          || [];
     if (activeType === "expense_categories") return dbExpenseCategories   || [];
-    if (activeType === "income_types")       return dbIncomeTypes         || [];
-    return                                          dbImmigrationStatuses || [];
+    return                                          dbIncomeTypes         || [];
   };
 
   const setItems = (items) => {
     if (activeType === "functions")          return setDbFunctions(items);
     if (activeType === "categories")         return setDbCategories(items);
     if (activeType === "expense_categories") return setDbExpenseCategories(items);
-    if (activeType === "income_types")       return setDbIncomeTypes(items);
-    return                                          setDbImmigrationStatuses(items);
+    return                                          setDbIncomeTypes(items);
   };
 
   const sorted = [...getItems()].sort((a, b) =>

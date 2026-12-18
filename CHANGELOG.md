@@ -29,7 +29,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
   - A church that joins the event later starts checked.
   - The list, the chip counts and both CSV exports follow the checked churches, the same as before.
 
+### Removed
+- **Situação imigratória** (Diretório): the Hub no longer stores members' immigration status. Gone: the field on the member form, the "Situação imigratória" report in Diretório › Relatórios, the "Sem situação imigratória" gap in Visão Geral, and the "Situação Imigratória" list in Configurações › Listas. The 25 filled values were cleared in the database on 2026-12-17.
+
 ### Database
+- Migration `065_drop_immigration_status.sql`: drops `members.immigration_status` and the `immigration_statuses` table. Apply after this code is deployed.
 - Migration `062_visits.sql`: table `visits`, server-only (RLS on, no browser privileges), through `api/visits.js`.
 
 ### Added

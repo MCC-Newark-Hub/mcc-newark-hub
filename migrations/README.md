@@ -46,6 +46,7 @@ Run these files **in order** using the Supabase SQL editor or `psql`. Each migra
 | `059_trumpet_self_add.sql` | Members' page for Trombetas: `trumpet_guests.pending` (guests sent by members wait for the GA leader; counted nowhere) and `submit_key` (keyed hash of the sender's IP, for the daily limit), `trumpet_editions.self_open` (page on/off per year, off by default). Apply **before** deploying the code that reads `pending`. |
 | `058_trumpet_guest_status.sql` | `trumpet_guests.status` (invited / confirmed / in_person / zoom / youtube, default invited); present guests become in_person. `attended_at` is still set for in_person / zoom / youtube. Apply **before** deploying the code that reads `status`. Applied 2026-11-23. |
 | `063_schedules_engine.sql` | Creates the schedules engine tables — `schedule_types` (team in charge, mode, unit, services, rule switches), `schedule_positions` (head count + role / instrument / gender filter), `schedule_people` (availability, positions), `schedule_months` (draft / published) and `schedule_assignments` — RLS disabled. Seeds Portaria, Flores, Professoras, Tradução, Som/Projeção and Instrumentistas, and copies `door_*` into Portaria and `schedule_rotations` (Flores) into Flores. The old tables stay until a later migration drops them. Safe to apply before the code that uses it. |
+| `065_drop_immigration_status.sql` | Drops `members.immigration_status` and the `immigration_statuses` list: the Hub no longer stores immigration status. Apply **after** the code without the field is deployed. |
 
 ## How to run
 
