@@ -119,7 +119,6 @@ export function computeOverview({ members: allMembers = [], gas: allGas = [], fa
     noGa: ms.filter((m) => !m.gaId).map(item),
     noFamily: ms.filter((m) => !familyIdOf(m, families)).map(item),
     noChurch: ms.filter((m) => isUnsetChurch(m.church)).map(item),
-    noImmigration: ms.filter((m) => !m.immigrationStatus).map(item),
     gasNoLeader: gaList.filter((g) => !g.leader),
   };
 

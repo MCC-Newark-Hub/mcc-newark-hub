@@ -41,7 +41,6 @@ export function mapMember(m) {
     voiceLowestNote: m.voice_lowest_note || '',
     voiceHighestNote: m.voice_highest_note || '',
     instruments: m.instruments || [],
-    immigrationStatus: m.immigration_status || '',
     emergencyContact: m.emergency_contact || '',
     emergencyPhone: m.emergency_phone || '',
     birthDate: m.birth_date || '',
@@ -174,7 +173,6 @@ export function useAppData({ getUserRef, notify }) {
   };
   const [dbCategories, setDbCategories] = useState([]);
   const [dbFunctions, setDbFunctions] = useState([]);
-  const [dbImmigrationStatuses, setDbImmigrationStatuses] = useState([]);
   const [dbExpenseCategories, setDbExpenseCategories] = useState([]);
   const [dbIncomeTypes, setDbIncomeTypes] = useState([]);
   const [dbUsers, setDbUsers] = useState([]);
@@ -197,7 +195,7 @@ export function useAppData({ getUserRef, notify }) {
     async function loadAll() {
       setLoading(true);
       try {
-        var [evRes, memRes, famRes, gaRes, regRes, aprRes, rosRes, chrRes, usrRes, catRes, fnRes, teamsRes, setRes, instRes, voiceRes, immiRes, expCatRes, incTypeRes] =
+        var [evRes, memRes, famRes, gaRes, regRes, aprRes, rosRes, chrRes, usrRes, catRes, fnRes, teamsRes, setRes, instRes, voiceRes, expCatRes, incTypeRes] =
           await Promise.all([
             sb.from("events").select("*").order("date"),
             fetchMembers(sb),
@@ -214,7 +212,6 @@ export function useAppData({ getUserRef, notify }) {
             sb.from("app_settings").select("*").eq("id", 1).maybeSingle(),
             sb.from("instruments").select("*").order("sort_order"),
             sb.from("voice_types").select("*").order("sort_order"),
-            sb.from("immigration_statuses").select("*").order("sort_order"),
             sb.from("expense_categories").select("*").order("sort_order"),
             sb.from("income_types").select("*").order("sort_order"),
           ]);
@@ -243,7 +240,6 @@ export function useAppData({ getUserRef, notify }) {
         setDbUsers(usrRes.data || []);
         if (catRes.data && catRes.data.length > 0) setDbCategories(catRes.data);
         if (fnRes.data && fnRes.data.length > 0) setDbFunctions(fnRes.data);
-        if (immiRes.data    && immiRes.data.length    > 0) setDbImmigrationStatuses(immiRes.data);
         if (expCatRes.data  && expCatRes.data.length  > 0) setDbExpenseCategories(expCatRes.data);
         if (incTypeRes.data && incTypeRes.data.length > 0) setDbIncomeTypes(incTypeRes.data);
         setDbTeams((teamsRes.data || []).map(mapTeam));
@@ -1271,8 +1267,6 @@ export function useAppData({ getUserRef, notify }) {
     setDbCategories,
     dbFunctions,
     setDbFunctions,
-    dbImmigrationStatuses,
-    setDbImmigrationStatuses,
     dbExpenseCategories,
     setDbExpenseCategories,
     dbIncomeTypes,

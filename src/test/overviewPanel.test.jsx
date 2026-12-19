@@ -4,7 +4,7 @@ import OverviewPanel from "@/components/directory/OverviewPanel";
 import { AppDataContext } from "@/context/AppDataContext";
 
 const churches = [{ id: "c1", display: "Newark, NJ" }, { id: "c2", display: "Philadelphia, PA" }, { id: "c3", display: "New York, NY" }];
-const m = (id, church, extra = {}) => ({ id, name: `Pessoa ${id}`, church, gender: id % 2 ? "M" : "F", category: "Adulto", roles: [], gaId: "g1", familyId: "f1", immigrationStatus: "Cidadão", isGuest: false, ...extra });
+const m = (id, church, extra = {}) => ({ id, name: `Pessoa ${id}`, church, gender: id % 2 ? "M" : "F", category: "Adulto", roles: [], gaId: "g1", familyId: "f1", isGuest: false, ...extra });
 const members = [m(1, "Newark, NJ", { roles: ["Pastor"] }), m(2, "Newark, NJ", { gaId: null }), m(3, "Philadelphia, PA"), m(4, "New York, NY", { gaId: null }), m(5, "New York, NY")];
 const gas = [{ id: "g1", name: "Newark 1", church: "Newark, NJ", leaderId: "1" }];
 

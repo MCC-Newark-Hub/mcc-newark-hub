@@ -140,7 +140,7 @@ Door-duty schedule (public monthly calendar), 24h prayer agenda (public, per lis
 | Shared accounts (per-church Secretary, Admin) remove the name from the audit log | Medium | In progress: named accounts created, retirement under way |
 | Maintenance mode is on: only the administrator and Pr Nairon can sign in | Medium | Must be turned off for launch |
 | Some tables and functions existed only in code, with no migration (already fixed for three lists and the church scope) | Low | Review the rest |
-| Incomplete data (immigration status on 5 of 454 members; 163 without a group) | Low | Track through the Overview |
+| Incomplete data (163 members without a group) | Low | Track through the Overview |
 
 ---
 

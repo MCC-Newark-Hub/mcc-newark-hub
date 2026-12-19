@@ -123,7 +123,7 @@ Shows one card per module, depending on the profile:
 **Pending songs** · **Catalogue** (totals that double as category filters, search, edit the number, title and category) · **Lists** (every service list; open and edit any one, **[Finalize]**). Songs are shown by number only (`198 · TITLE`); the prefix is internal.
 
 ### 3.6 Settings (H5), tabs
-**Users & PINs** (create, **[Edit]**, **[Deactivate/Reactivate]**, choose profiles and churches) · **Lists** (immigration status, expense categories, income types, instruments, voices) · **Audit log** (who did what and when).
+**Users & PINs** (create, **[Edit]**, **[Deactivate/Reactivate]**, choose profiles and churches) · **Lists** (expense categories, income types, instruments, voices) · **Audit log** (who did what and when).
 
 ---
 

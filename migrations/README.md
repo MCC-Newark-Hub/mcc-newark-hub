@@ -47,6 +47,7 @@ Run these files **in order** using the Supabase SQL editor or `psql`. Each migra
 | `058_trumpet_guest_status.sql` | `trumpet_guests.status` (invited / confirmed / in_person / zoom / youtube, default invited); present guests become in_person. `attended_at` is still set for in_person / zoom / youtube. Apply **before** deploying the code that reads `status`. Applied 2026-11-23. |
 | `063_schedules_engine.sql` | Creates the schedules engine tables — `schedule_types` (team in charge, mode, unit, services, rule switches), `schedule_positions` (head count + role / instrument / gender filter), `schedule_people` (availability, positions), `schedule_months` (draft / published) and `schedule_assignments` — RLS disabled. Seeds Portaria, Flores, Professoras, Tradução, Som/Projeção and Instrumentistas, and copies `door_*` into Portaria and `schedule_rotations` (Flores) into Flores. The old tables stay until a later migration drops them. Safe to apply before the code that uses it. |
 | `064_events_archived.sql` | Adds `events.archived_at` / `archived_by` (Eventos › Arquivar). Archived events leave the event the app opens on, and their registrations load only when the event is opened. Apply **before** deploying the code that uses it. Applied 2026-12-16. |
+| `065_drop_immigration_status.sql` | Drops `members.immigration_status` and the `immigration_statuses` list: the Hub no longer stores immigration status. Apply **after** the code without the field is deployed. |
 
 ## How to run
 

@@ -3,12 +3,12 @@ import { scopeFor, churchesInScope, computeOverview, cityOf, isUnsetChurch } fro
 
 const CHURCHES = [{ display: "Newark, NJ" }, { display: "Philadelphia, PA" }, { display: "New York, NY" }, { display: "Toms River, NJ" }, { display: "Sem Igreja" }];
 const NOW = new Date("2026-10-13T12:00:00Z");
-const m = (id, church, extra = {}) => ({ id, name: `P${id}`, church, gender: "F", category: "Adulto", roles: [], gaId: "g1", familyId: "f1", immigrationStatus: "Cidadão", isGuest: false, ...extra });
+const m = (id, church, extra = {}) => ({ id, name: `P${id}`, church, gender: "F", category: "Adulto", roles: [], gaId: "g1", familyId: "f1", isGuest: false, ...extra });
 const MEMBERS = [
   m("1", "Newark, NJ", { gender: "M", roles: ["Pastor"] }),
   m("2", "Newark, NJ", { roles: ["Diácono", "Obreiro", "Grupo de Louvor"], gaId: null }),
   m("3", "Newark, NJ", { roles: ["Obreiro"], familyId: null, createdAt: "2026-10-10T00:00:00Z" }),
-  m("4", "Philadelphia, PA", { gender: "M", gaId: "g2", immigrationStatus: "" }),
+  m("4", "Philadelphia, PA", { gender: "M", gaId: "g2" }),
   m("5", "New York, NY"),
   m("6", "Sem Igreja"),
   m("7", "Toms River, NJ", { category: "Criança" }),
@@ -68,11 +68,11 @@ describe("computeOverview", () => {
     expect(run({ all: false, cities: ["Newark"] }, "New York, NY").total).toBe(0);
   });
 
-  it("finds the gaps: no group, no family (both directions), no immigration status, group without leader", () => {
+  it("finds the gaps: no group, no family (both directions), group without leader", () => {
     const o = run({ all: true, cities: [] });
     expect(o.coverage.noGa.map((x) => x.id)).toEqual(["2"]);
     expect(o.coverage.noFamily.map((x) => x.id)).toEqual(["3"]);
-    expect(o.coverage.noImmigration.map((x) => x.id)).toEqual(["4"]);
+    expect(o.coverage).not.toHaveProperty("noImmigration");
     expect(o.coverage.gasNoLeader.map((g) => g.name)).toEqual(["Philadelphia 1"]);
   });
 
