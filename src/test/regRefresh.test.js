@@ -19,4 +19,11 @@ describe("mergeFreshRegs: catch-up reload of registrations", () => {
     expect(mergeFreshRegs(local, []).map((r) => r.id)).toEqual(["tmp-003"]);
     expect(mergeFreshRegs(local, [{ id: "real", regNumber: "003" }]).map((r) => r.id)).toEqual(["real"]);
   });
+
+  it("keeps the registrations of archived events opened here: the reload leaves those events out", () => {
+    const local = [{ id: "old1", regNumber: "A-1", eventId: "EVT002" }, { id: "x", regNumber: "B-1", eventId: "EVT003" }];
+    const fresh = [{ id: "x", regNumber: "B-1", eventId: "EVT003" }];
+    expect(mergeFreshRegs(local, fresh, new Set(["EVT002"])).map((r) => r.id)).toEqual(["x", "old1"]);
+    expect(mergeFreshRegs(local, fresh).map((r) => r.id)).toEqual(["x"]);
+  });
 });

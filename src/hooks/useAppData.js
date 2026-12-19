@@ -4,7 +4,7 @@ import { CHURCH_LIST, addDays } from "@/constants";
 import { sb } from "@/lib/supabase";
 import { APP_USER_COLUMNS } from "@/lib/appUsers";
 import { pickCurrentEvent } from "@/lib/eventId";
-import { fetchRegistrations, fetchApprovals, fetchMembers, fetchFamilies, fetchAssistanceGroups, fetchRosters, fetchEventRegNumbers } from "@/lib/appDataQueries";
+import { fetchRegistrations, fetchApprovals, fetchMembers, fetchFamilies, fetchAssistanceGroups, fetchRosters, fetchEventRegNumbers, fetchEventRegistrations } from "@/lib/appDataQueries";
 import { buildRegNumber, noteRegNumber, parseRegNumber, regCounters } from "@/lib/regNumber";
 import { insertWithFreeRegNumber, isRegNumberConflict, takeRegSlot } from "@/lib/regInsert";
 import { regFeeFlags } from "@/lib/regFee";
@@ -263,6 +263,9 @@ export function useAppData({ getUserRef, notify }) {
   // then sees someone as "not registered" who registered an hour ago. So reload both
   // tables when the page comes back to the screen and when the channel reconnects.
   const lastRefreshRef = useRef(0);
+  // Archived events whose registrations are in `regs` (opened, or archived, in this session).
+  // The start-up load and the catch-up reload leave archived events out, so these are kept.
+  const archivedLoadedRef = useRef(new Set());
   // Uses only setters and refs, so it never changes (safe in effects and as a prop).
   const refreshRegs = useCallback(async function (force) {
     if (!force && Date.now() - lastRefreshRef.current < 5000) return;
@@ -274,7 +277,7 @@ export function useAppData({ getUserRef, notify }) {
     if (!regRes.error && regRes.data) {
       const fresh = regRes.data.map(mapReg);
       fresh.forEach(function (r) { noteRegNumber(counterRef.current, r); });
-      setRegs(function (p) { return mergeFreshRegs(p, fresh); });
+      setRegs(function (p) { return mergeFreshRegs(p, fresh, archivedLoadedRef.current); });
     } else if (regRes.error) console.error("registrations refresh failed:", regRes.error);
     if (!aprRes.error && aprRes.data) setApprovals(aprRes.data.map(mapApproval));
   }, []);
@@ -289,6 +292,21 @@ export function useAppData({ getUserRef, notify }) {
       window.removeEventListener("online", onOnline);
     };
   }, [refreshRegs]);
+
+  // An archived event's registrations are not loaded at start: load them when it is opened.
+  const loadEventRegs = useCallback(async function (eventId) {
+    const res = await fetchEventRegistrations(sb, eventId);
+    if (res.error) { notify("Erro ao carregar as inscrições do evento: " + res.error.message); return false; }
+    const loaded = res.data.map(mapReg);
+    setRegs(function (p) { return [...p.filter(function (r) { return r.eventId !== eventId; }), ...loaded]; });
+    return true;
+  }, [notify]);
+
+  useEffect(function () {
+    if (!event || !event.archived_at || archivedLoadedRef.current.has(event.id)) return;
+    archivedLoadedRef.current.add(event.id);
+    loadEventRegs(event.id).then(function (ok) { if (!ok) archivedLoadedRef.current.delete(event.id); });
+  }, [event, loadEventRegs]);
 
   // ── Real-time subscriptions ───────────────────────────────────────────────
   useEffect(function () {
@@ -1018,6 +1036,31 @@ export function useAppData({ getUserRef, notify }) {
     notify("Capacidade atualizada para " + newCapacity + ".");
   };
 
+  // Archive (archived = true) or bring back an event (migration 064). Nothing is deleted: an
+  // archived event leaves the event the app opens on and its registrations stop loading at start.
+  const setEventArchived = async function (target, archived) {
+    if (!target) return false;
+    var byName = getUser()?.name || "Sistema";
+    var upd = archived ? { archived_at: new Date().toISOString(), archived_by: byName } : { archived_at: null, archived_by: null };
+    var res = await sb.from("events").update(upd).eq("id", target.id).select("id");
+    if (res.error || !res.data?.length) {
+      notify("Erro: " + (res.error?.message || "evento não atualizado"));
+      return false;
+    }
+    setEvents(function (p) { return p.map(function (e) { return e.id === target.id ? { ...e, ...upd } : e; }); });
+    setEventState(function (cur) { return cur && cur.id === target.id ? { ...cur, ...upd } : cur; });
+    if (archived) {
+      // Its registrations are already here; keep them through the catch-up reloads.
+      archivedLoadedRef.current.add(target.id);
+    } else {
+      // Back in the start-up load; reload its list in case it was never loaded here.
+      archivedLoadedRef.current.delete(target.id);
+      await loadEventRegs(target.id);
+    }
+    logAudit(archived ? "event_archived" : "event_unarchived", "event", target.id, target.name, { by: byName });
+    return true;
+  };
+
   // Whether team leaders may register their teams while the event is paused (migration 046).
   const setLeadersRegisterWhenPaused = async function (allowed) {
     if (!event) return;
@@ -1238,6 +1281,7 @@ export function useAppData({ getUserRef, notify }) {
     setDbVoiceTypes,
     settings,
     updateEventCapacity,
+    setEventArchived,
     toggleRegistrationPaused,
     setLeadersRegisterWhenPaused,
     closeRegistrations,
