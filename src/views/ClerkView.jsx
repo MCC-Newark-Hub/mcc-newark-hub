@@ -4,6 +4,7 @@ import { Ban, BarChart2, BookOpen, ClipboardList, HeartHandshake, Home, Hourglas
 import { useT } from "@/i18n/strings";
 import { ROLE_BADGE, fmt, deadlineStatus } from "@/constants";
 import { sb } from "@/lib/supabase";
+import { countMemberRegs } from "@/lib/appDataQueries";
 import { eventSubtitle } from "@/lib/registrationDeadline";
 import { getRegistrationRestriction, restrictionLabel } from "@/lib/registrationAccess";
 import { useTopbarContent } from "@/context/TopbarContext";
@@ -203,8 +204,9 @@ function ClerkView(props) {
   const openNewMember = () => { setEditingMember(newMemberForm()); setNewFamilyName(""); };
   const openEditMember = (m) => { setEditingMember(memberToForm(m, families)); setNewFamilyName(""); };
 
-  const requestDeleteMember = (m) => {
-    const regCount = regs.filter((r) => r.memberId === m.id && !r.cancelled).length;
+  const requestDeleteMember = async (m) => {
+    // Counted in the database: registrations of archived events are not in `regs`.
+    const regCount = await countMemberRegs(sb, m.id, regs);
     setConfirmDeleteMember({ id: m.id, name: m.name, regCount });
   };
 

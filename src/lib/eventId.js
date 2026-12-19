@@ -7,8 +7,10 @@ export function nextEventId(events) {
 
 // The event a device opens on: the one it last used, unless that one is already over,
 // else the next upcoming active event, else the latest one. today: "YYYY-MM-DD".
+// Archived events are left out (unless every event is archived).
 export function pickCurrentEvent(events, storedId, today) {
-  const list = events || [];
+  const open = (events || []).filter((e) => !e.archived_at);
+  const list = open.length ? open : events || [];
   const stored = storedId && list.find((e) => e.id === storedId);
   if (stored && (stored.date || "") >= today) return stored;
   const upcoming = list
@@ -16,4 +18,13 @@ export function pickCurrentEvent(events, storedId, today) {
     .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   if (upcoming.length) return upcoming[0];
   return [...list].sort((a, b) => (a.date || "").localeCompare(b.date || "")).pop() || null;
+}
+
+// Eventos list: open events in their usual order, archived ones apart (most recently archived first).
+export function splitArchived(events) {
+  const list = events || [];
+  const archived = list
+    .filter((e) => e.archived_at)
+    .sort((a, b) => String(b.archived_at).localeCompare(String(a.archived_at)));
+  return { open: list.filter((e) => !e.archived_at), archived };
 }

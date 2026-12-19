@@ -15,6 +15,10 @@ vi.mock("@/components/directory/FamiliesPanel", () => ({
 vi.mock("@/components/directory/GroupsPanel", () => ({
   default: ({ gas, lockChurch, defaultChurch }) => <div>{`grupos:${gas.map((g) => g.name).join(",")}|trava:${!!lockChurch}:${defaultChurch}`}</div>,
 }));
+// The delete guard counts in the database; here the count is the test's own registrations.
+vi.mock("@/lib/appDataQueries", () => ({
+  countMemberRegs: async (_sb, memberId, regs) => (regs || []).filter((r) => r.memberId === memberId && !r.cancelled).length,
+}));
 vi.mock("@/views/AdminView", () => ({ AdminDirectory: () => <div>conteúdo-diretorio</div>, AdminGA: () => null, AdminImport: () => null }));
 
 const admin = { sysRole: "admin", sysRoles: ["admin"] };
@@ -169,7 +173,7 @@ describe("Diretório by profile", () => {
     expect(screen.getByText("+ New member")).toBeTruthy();
   });
 
-  it("a secretary deleting a member with an active registration is refused", () => {
+  it("a secretary deleting a member with an active registration is refused", async () => {
     render(
       <AppDataContext.Provider value={{ ...data, regs: [{ memberId: "m2", cancelled: false }], user: clerk, notify: () => {}, setMembers: () => {} }}>
         <CMSSection lang="pt" />
@@ -177,7 +181,7 @@ describe("Diretório by profile", () => {
     );
     openMenu("Membros (2)");
     fireEvent.click(screen.getAllByLabelText("Excluir")[1]); // sorted: Ana, Bruno
-    expect(screen.getByText("Bruno Newark tem 1 inscrição(ões) e não pode ser removido(a).")).toBeTruthy();
+    expect(await screen.findByText("Bruno Newark tem 1 inscrição(ões) e não pode ser removido(a).")).toBeTruthy();
     expect(screen.getByText("Fechar")).toBeTruthy();
   });
 });
