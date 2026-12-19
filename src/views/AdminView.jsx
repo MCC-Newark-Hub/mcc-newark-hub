@@ -88,7 +88,7 @@ function AdminView(props) {
             {sec === "teams" && <TeamsTab {...props} />}
             {sec === "approvals" && <ApprovalsPanel {...props} />}
             {sec === "reports" && <ReportsTab {...props} />}
-            {sec === "events" && <EventsTab events={props.events} setEvents={props.setEvents} event={props.event} setEvent={props.setEvent} lang={props.lang} notify={props.notify} rosters={props.rosters} setRosters={props.setRosters} logAudit={props.logAudit} setEventArchived={props.setEventArchived} />}
+            {sec === "events" && <EventsTab events={props.events} setEvents={props.setEvents} event={props.event} setEvent={props.setEvent} lang={props.lang} notify={props.notify} rosters={props.rosters} setRosters={props.setRosters} logAudit={props.logAudit} setEventArchived={props.setEventArchived} members={props.members} families={props.families} user={props.user} refreshRegs={props.refreshRegs} />}
             {sec === "kitchen" && (
               <>
                 <KitchenTab regs={props.regs} event={props.event} />

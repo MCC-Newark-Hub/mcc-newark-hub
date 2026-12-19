@@ -8,9 +8,10 @@ import { fetchEventTeams, importTeamsFromEvent } from "@/lib/rosterImport";
 import { cleanPrefix } from "@/lib/regNumber";
 import { nextEventId, splitArchived } from "@/lib/eventId";
 import { eventRequiresContact } from "@/lib/contact";
-import { Archive, ArchiveRestore, Calendar, Link, MapPin, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import { Archive, ArchiveRestore, Calendar, CopyPlus, Link, MapPin, Pencil, Trash2, TriangleAlert } from "lucide-react";
+import CopyEventModal from "./CopyEventModal";
 
-export default function EventsTab({ events, setEvents, event, setEvent, lang, notify, rosters, setRosters, logAudit, setEventArchived }) {
+export default function EventsTab({ events, setEvents, event, setEvent, lang, notify, rosters, setRosters, logAudit, setEventArchived, members, families, user, refreshRegs }) {
   const t = useT();
   const [showNew, setShowNew] = useState(false);
   const [editEvt, setEditEvt] = useState(null);
@@ -25,6 +26,7 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
   const [confirmArchive, setConfirmArchive] = useState(null); // the event to archive
   const [archiving, setArchiving] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  const [copyFrom, setCopyFrom] = useState(null); // source event of "Criar a partir deste"
   const { open: openEvents, archived: archivedEvents } = splitArchived(events);
   const today = new Date().toISOString().slice(0, 10);
 
@@ -181,6 +183,9 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
             >
               <Pencil size={14} aria-hidden="true" />
             </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setCopyFrom(e)}>
+              <CopyPlus size={14} aria-hidden="true" /> {t.evCopy}
+            </button>
             <button
               className="btn btn-ghost btn-sm"
               onClick={() => openQrModal(e.id)}
@@ -251,6 +256,27 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
           </button>
           {showArchived && <div style={{ marginTop: 10 }}>{archivedEvents.map(renderCard)}</div>}
         </div>
+      )}
+
+      {copyFrom && (
+        <CopyEventModal
+          source={copyFrom}
+          events={events}
+          members={members || []}
+          families={families || []}
+          user={user}
+          notify={notify}
+          logAudit={logAudit}
+          onClose={() => setCopyFrom(null)}
+          onCreated={(ev, newRosters) => {
+            if (ev) {
+              setEvents((p) => [...p, ev]);
+              setEvent(ev);
+            }
+            if (setRosters && newRosters?.length) setRosters((p) => [...p, ...newRosters]);
+          }}
+          onRegsSaved={() => refreshRegs?.(true)}
+        />
       )}
 
       {confirmArchive && (
