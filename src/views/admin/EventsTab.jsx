@@ -523,14 +523,14 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                   style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 6 }}
                 >
                   {CATEGORIES.map((c) => (
-                    <div key={c} style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontSize: 12, width: 110, color: "#4b5563", flexShrink: 0 }}>
+                    <div key={c} style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                      <span style={{ fontSize: 12, width: 96, color: "var(--muted)", flexShrink: 0 }}>
                         {c}
                       </span>
                       <input
                         type="number"
                         min={0}
-                        style={{ width: "auto", flex: 1 }}
+                        style={{ width: "auto", flex: 1, minWidth: 0 }}
                         value={cur.fees[c]}
                         onChange={(e) =>
                           setCur({ ...cur, fees: { ...cur.fees, [c]: Number(e.target.value) } })
@@ -560,13 +560,11 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                     </p>
                   )}
                   {importTeams.length > 0 && (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 4, marginTop: 8 }}>
                       {importTeams.map((it, i) => (
-                        <label
-                          key={it.team}
-                          style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}
-                        >
+                        <div key={it.team} className="cb" style={{ minHeight: 32 }}>
                           <input
+                            id={`ev-import-team-${i}`}
                             type="checkbox"
                             checked={it.checked}
                             onChange={(e) =>
@@ -575,8 +573,10 @@ export default function EventsTab({ events, setEvents, event, setEvent, lang, no
                               )
                             }
                           />
-                          {it.team} <span style={{ color: "#9ca3af" }}>({it.memberCount} membros)</span>
-                        </label>
+                          <label htmlFor={`ev-import-team-${i}`}>
+                            {it.team} <span style={{ color: "var(--muted)" }}>{fill(t.evCopyTeamMembers, { n: it.memberCount })}</span>
+                          </label>
+                        </div>
                       ))}
                     </div>
                   )}

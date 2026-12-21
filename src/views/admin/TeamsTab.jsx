@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useT } from "@/i18n/strings";
+import { useT, fill } from "@/i18n/strings";
 import { sb } from "@/lib/supabase";
 import { fetchEventTeams, importTeamsFromEvent } from "@/lib/rosterImport";
 import { canAssignToTeam } from "@/lib/teamAssignment";
@@ -263,15 +263,13 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
                 <p style={{ fontSize: 13, color: "#6b7280" }}>Este evento não possui equipes com membros.</p>
               )}
               {importTeams.length > 0 && (
-                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   {importTeams.map((it, i) => {
                     const existing = eventRosters.find((r) => r.team === it.team);
                     return (
-                      <label
-                        key={it.team}
-                        style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}
-                      >
+                      <div key={it.team} className="cb" style={{ minHeight: 32 }}>
                         <input
+                          id={`tm-import-team-${i}`}
                           type="checkbox"
                           checked={it.checked}
                           onChange={(e) =>
@@ -280,13 +278,13 @@ export default function TeamsTab({ event, events, regs, members, rosters, setRos
                             )
                           }
                         />
-                        {it.team} <span style={{ color: "#9ca3af" }}>({it.memberCount} membros)</span>
-                        {existing?.memberIds?.length > 0 && (
-                          <span style={{ color: "#b45309" }}>
-                            — será mesclado com {existing.memberIds.length} já existente(s)
-                          </span>
-                        )}
-                      </label>
+                        <label htmlFor={`tm-import-team-${i}`}>
+                          {it.team} <span style={{ color: "var(--muted)" }}>{fill(t.evCopyTeamMembers, { n: it.memberCount })}</span>
+                          {existing?.memberIds?.length > 0 && (
+                            <span style={{ color: "#b45309" }}> {fill(t.teamImportMerge, { n: existing.memberIds.length })}</span>
+                          )}
+                        </label>
+                      </div>
                     );
                   })}
                 </div>
