@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useActiveIntoView } from "@/hooks/useActiveIntoView";
 import { useT } from "@/i18n/strings";
 
@@ -17,6 +17,7 @@ import { eventRequiresContact, needsOwnContact, hasFullContact } from "@/lib/con
 import { fetchContactStatus, staffGetContacts } from "@/lib/contactApi";
 import { contactExportRows, CONTACT_EXPORT_HEADERS, toCsv } from "@/lib/contactExport";
 import { badgeCsvRegs, badgeCsvRows, badgeCsvText, badgeCsvFilename, downloadBadgeCsv, splitBadgeRegsByTables, defaultBadgeTables, assignToTable, assignAllToTable, badgeGroupOptions, badgeTableSlugs, loadBadgeTables, saveBadgeTables } from "@/lib/badgeCsv";
+import { groupRegs, makeFamilyOf } from "@/lib/regGroups";
 import { regChurchOptions, regChurchFilterOptions, filterRegsByChurches, churchFilterSummary } from "@/lib/regChurchFilter";
 import ChurchMultiFilter from "@/components/ChurchMultiFilter";
 import ContactChangeRequests from "@/components/ContactChangeRequests";
@@ -68,6 +69,9 @@ export default function RegistrationsTab(props) {
   const [badgeReg, setBadgeReg] = useState(null);
   const [resendingId, setResendingId] = useState(null);
   const [viewMode, setViewMode] = useViewMode("admin_regs");
+  // Agrupar por: none | family | church | category (category is the class: 0-3 … Adulto).
+  const [groupBy, setGroupBy] = useState("none");
+  const familyOf = useMemo(() => makeFamilyOf(members, families), [members, families]);
 
   const handleResend = async (reg) => {
     setResendingId(reg.id);
@@ -176,6 +180,7 @@ export default function RegistrationsTab(props) {
       norm(r.category).includes(q) ||
       norm(liveChurchOf(r)).includes(q) ||
       norm(r.team).includes(q) ||
+      norm(familyOf(r)?.name).includes(q) ||
       norm(statusSortOf(r)).includes(q);
     const mf =
       filter === "all" ||
@@ -188,8 +193,34 @@ export default function RegistrationsTab(props) {
       (filter === "overdue" && isOverdue(r)) ||
       (filter === "nocontact" && missingContact(r));
     return ms && mf;
-  }).map((r) => ({ ...r, statusSort: statusSortOf(r) }));
+  }).map((r) => ({ ...r, statusSort: statusSortOf(r), familyName: familyOf(r)?.name || "" }));
   const { sorted: filtered, Th } = useSortable(preFiltered, "memberName");
+  // Grouped view: same rows, same order inside each group; null when "Nenhum".
+  const groups = groupRegs(filtered, groupBy, { familyOf, churchOf: liveChurchOf });
+  const groupLabel = (g) => {
+    if (g.key === null) return groupBy === "family" ? t.regGroupNoFamily : groupBy === "church" ? t.regGroupNoChurch : t.regGroupNoCategory;
+    return g.label || t.regGroupFamilyUnnamed;
+  };
+  const toggleGroupSel = (g, on) => {
+    const ids = g.regs.map((r) => r.id);
+    setBulkSel((p) => (on ? [...new Set([...p, ...ids])] : p.filter((id) => !ids.includes(id))));
+  };
+  const groupSummary = (g) => (
+    <span className="reg-group-counts">
+      <span>{t.regGroupCount.replace("{n}", g.counts.total)}</span>
+      {g.counts.paid > 0 && <span className="badge badge-ok has-dot">{t.regGroupPaid.replace("{n}", g.counts.paid)}</span>}
+      {g.counts.pending > 0 && <span className="badge badge-warn has-dot">{t.regGroupPending.replace("{n}", g.counts.pending)}</span>}
+    </span>
+  );
+  const groupCheck = (g) => {
+    const allOn = g.regs.length > 0 && g.regs.every((r) => bulkSel.includes(r.id));
+    const someOn = !allOn && g.regs.some((r) => bulkSel.includes(r.id));
+    return (
+      <input type="checkbox" checked={allOn} aria-label={t.regGroupSelect.replace("{name}", groupLabel(g))}
+        ref={(el) => { if (el) el.indeterminate = someOn; }}
+        onChange={(e) => toggleGroupSel(g, e.target.checked)} />
+    );
+  };
   // Same actions for the table rows and the cards.
   // Extends each registration's payment deadline by the event's extension days (default 5), with a timeline note.
   const pendingPayment = (r) => r && !r.paid && !r.exempt && !r.cancelled && !r.waitlisted;
@@ -217,6 +248,98 @@ export default function RegistrationsTab(props) {
     onResend: handleResend,
     onDelete: setConfirmDelete,
   };
+
+  // One table row / one card; the plain list and the grouped list share them.
+  const COLS = 13;
+  const renderRow = (r) => (
+    <tr key={r.id} style={{ opacity: r.cancelled ? 0.5 : 1, background: bulkSel.includes(r.id) ? "var(--sidebar-active-bg)" : "" }}>
+      <td><input type="checkbox" checked={bulkSel.includes(r.id)} onChange={() => toggleBulk(r.id)} /></td>
+      <td className="col-tab" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+        {positionOf[r.id] != null && (
+          <span style={{
+            fontFamily: "monospace", fontSize: 11, fontWeight: 700,
+            color: positionOf[r.id] > ORIG_CAPACITY ? "#9d174d" : "var(--muted)",
+            background: positionOf[r.id] > ORIG_CAPACITY ? "#fce7f3" : "transparent",
+            padding: positionOf[r.id] > ORIG_CAPACITY ? "1px 5px" : undefined,
+            borderRadius: positionOf[r.id] > ORIG_CAPACITY ? 4 : undefined,
+          }}>
+            {positionOf[r.id]}
+          </span>
+        )}
+      </td>
+      <td>
+        <StatusBadge r={r} event={event} allRegs={all} />
+      </td>
+      <td>
+        <div style={{ fontWeight: 600 }}>{r.memberName}</div>
+        {r.badgeName && r.badgeName !== r.memberName && (
+          <div style={{ fontSize: 11, color: "#6b7280" }}><Tag size={14} aria-hidden="true" /> {r.badgeName}</div>
+        )}
+      </td>
+      <td className="col-tab" style={{ fontSize: 12 }}>
+        {r.familyName || <span style={{ color: "var(--muted)" }}>—</span>}
+      </td>
+      <td className="col-opt">
+        {r.role ? (
+          <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>
+        ) : (
+          <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>
+        )}
+      </td>
+      <td className="col-tab">
+        <span className="tag">{r.category}</span>
+      </td>
+      <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurchOf(r)}</td>
+      <td className="col-low" style={{ fontSize: 12 }}>{r.team}</td>
+      <td className="col-low" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+        {r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee)}
+      </td>
+      <td className="col-low" style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>
+        {r.registeredAtTs
+          ? new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+          : r.registeredAt || "—"}
+      </td>
+      <td
+        className="col-low"
+        style={{
+          fontFamily: "monospace",
+          fontSize: 11,
+          fontWeight: 600,
+          color: "#1a3a6b",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {r.regNumber}
+      </td>
+      <td className="sticky-actions">
+        <RegActions reg={r} {...actionProps} resending={resendingId === r.id} />
+      </td>
+    </tr>
+  );
+  const renderCard = (r) => (
+    <InfoCard
+      key={r.id}
+      title={<>{r.memberName}{r.badgeName && r.badgeName !== r.memberName && <span style={{ fontWeight: 400, fontSize: 12, color: "var(--text-secondary)" }}> · <Tag size={12} aria-hidden="true" /> {r.badgeName}</span>}</>}
+      code={<>{r.regNumber}{positionOf[r.id] != null && <span> · #{positionOf[r.id]}</span>}</>}
+      aside={<StatusBadge r={r} event={event} allRegs={all} />}
+      meta={<>
+        <span>{liveChurchOf(r)}</span>
+        {r.familyName && <span>{t.regFamilyH} {r.familyName}</span>}
+        {r.team && <span>{r.team}</span>}
+        <span style={{ fontWeight: 600, color: "var(--text)" }}>{r.exempt ? t.exempt : fmt(r.fee)}</span>
+        {r.registeredAtTs && <span>{new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
+      </>}
+      badges={<>
+        <span className="tag">{r.category}</span>
+        {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>}
+      </>}
+      actions={<RegActions reg={r} {...actionProps} resending={resendingId === r.id} />}
+      dimmed={r.cancelled}
+      selected={bulkSel.includes(r.id)}
+      onSelect={() => toggleBulk(r.id)}
+      selectLabel={r.memberName}
+    />
+  );
 
   return (
     <div>
@@ -290,6 +413,14 @@ export default function RegistrationsTab(props) {
             </button>
           ))}
         </div>
+        <div className="reg-group-pick">
+          <span id="reg-group-label" className="reg-group-pick-label">{t.regGroupLabel}</span>
+          <div className="pt" role="radiogroup" aria-labelledby="reg-group-label">
+            {[["none", t.regGroupNone], ["family", t.regGroupFamily], ["church", t.regGroupChurch], ["category", t.regGroupCategory]].map(([k, l]) => (
+              <button key={k} type="button" role="radio" aria-checked={groupBy === k} className={`pt-btn${groupBy === k ? " active" : ""}`} onClick={() => setGroupBy(k)}>{l}</button>
+            ))}
+          </div>
+        </div>
         <ViewToggle mode={viewMode} onChange={setViewMode} />
       </div>
       {/* Capacity history strip */}
@@ -318,32 +449,26 @@ export default function RegistrationsTab(props) {
         </div>
       )}
       {viewMode === "cards" ? (
+        groups ? (
+          <div>
+            {filtered.length === 0 && <p style={{ color: "var(--muted)", padding: 20 }}>{t.noRecords}</p>}
+            {groups.map((g) => (
+              <section key={String(g.key)} className="reg-group" aria-label={groupLabel(g)}>
+                <div className="reg-group-head">
+                  <label className="reg-group-check">{groupCheck(g)}</label>
+                  <h3>{groupLabel(g)}</h3>
+                  {groupSummary(g)}
+                </div>
+                <div className="info-cards">{g.regs.map(renderCard)}</div>
+              </section>
+            ))}
+          </div>
+        ) : (
         <div className="info-cards">
           {filtered.length === 0 && <p style={{ color: "var(--muted)", padding: 20 }}>{t.noRecords}</p>}
-          {filtered.map((r) => (
-            <InfoCard
-              key={r.id}
-              title={<>{r.memberName}{r.badgeName && r.badgeName !== r.memberName && <span style={{ fontWeight: 400, fontSize: 12, color: "var(--text-secondary)" }}> · <Tag size={12} aria-hidden="true" /> {r.badgeName}</span>}</>}
-              code={<>{r.regNumber}{positionOf[r.id] != null && <span> · #{positionOf[r.id]}</span>}</>}
-              aside={<StatusBadge r={r} event={event} allRegs={all} />}
-              meta={<>
-                <span>{liveChurchOf(r)}</span>
-                {r.team && <span>{r.team}</span>}
-                <span style={{ fontWeight: 600, color: "var(--text)" }}>{r.exempt ? t.exempt : fmt(r.fee)}</span>
-                {r.registeredAtTs && <span>{new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
-              </>}
-              badges={<>
-                <span className="tag">{r.category}</span>
-                {r.role && <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>}
-              </>}
-              actions={<RegActions reg={r} {...actionProps} resending={resendingId === r.id} />}
-              dimmed={r.cancelled}
-              selected={bulkSel.includes(r.id)}
-              onSelect={() => toggleBulk(r.id)}
-              selectLabel={r.memberName}
-            />
-          ))}
+          {filtered.map(renderCard)}
         </div>
+        )
       ) : (
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         <div className="table-wrap">
@@ -358,6 +483,7 @@ export default function RegistrationsTab(props) {
                 <th className="col-tab" style={{ width: 36, textAlign: "right", color: "var(--muted)", fontSize: 11 }}>#</th>
                 <Th k="statusSort">{t.statusH}</Th>
                 <Th k="memberName" className="col-name">{t.memberName}</Th>
+                <Th k="familyName" className="col-tab">{t.regFamilyH}</Th>
                 <Th k="role" className="col-opt">{t.cargo}</Th>
                 <Th k="category" className="col-tab">{t.cat}</Th>
                 <Th k="church">{t.churchH}</Th>
@@ -368,70 +494,22 @@ export default function RegistrationsTab(props) {
                 <th className="sticky-actions">{t.actions}</th>
               </tr>
             </thead>
-            <tbody>
-              {filtered.map((r) => (
-                <tr key={r.id} style={{ opacity: r.cancelled ? 0.5 : 1, background: bulkSel.includes(r.id) ? "var(--sidebar-active-bg)" : "" }}>
-                  <td><input type="checkbox" checked={bulkSel.includes(r.id)} onChange={() => toggleBulk(r.id)} /></td>
-                  <td className="col-tab" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-                    {positionOf[r.id] != null && (
-                      <span style={{
-                        fontFamily: "monospace", fontSize: 11, fontWeight: 700,
-                        color: positionOf[r.id] > ORIG_CAPACITY ? "#9d174d" : "var(--muted)",
-                        background: positionOf[r.id] > ORIG_CAPACITY ? "#fce7f3" : "transparent",
-                        padding: positionOf[r.id] > ORIG_CAPACITY ? "1px 5px" : undefined,
-                        borderRadius: positionOf[r.id] > ORIG_CAPACITY ? 4 : undefined,
-                      }}>
-                        {positionOf[r.id]}
-                      </span>
-                    )}
-                  </td>
-                  <td>
-                    <StatusBadge r={r} event={event} allRegs={all} />
-                  </td>
-                  <td>
-                    <div style={{ fontWeight: 600 }}>{r.memberName}</div>
-                    {r.badgeName && r.badgeName !== r.memberName && (
-                      <div style={{ fontSize: 11, color: "#6b7280" }}><Tag size={14} aria-hidden="true" /> {r.badgeName}</div>
-                    )}
-                  </td>
-                  <td className="col-opt">
-                    {r.role ? (
-                      <span className={`badge ${ROLE_BADGE[r.role] || "tag"}`}>{r.role}</span>
-                    ) : (
-                      <span style={{ color: "#9ca3af", fontSize: 12 }}>—</span>
-                    )}
-                  </td>
-                  <td className="col-tab">
-                    <span className="tag">{r.category}</span>
-                  </td>
-                  <td style={{ fontSize: 12, color: "#6b7280" }}>{liveChurchOf(r)}</td>
-                  <td className="col-low" style={{ fontSize: 12 }}>{r.team}</td>
-                  <td className="col-low" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-                    {r.exempt ? <span style={{ color: "#6b7280" }}>{t.exempt}</span> : fmt(r.fee)}
-                  </td>
-                  <td className="col-low" style={{ fontSize: 12, color: "#6b7280", whiteSpace: "nowrap" }}>
-                    {r.registeredAtTs
-                      ? new Date(r.registeredAtTs).toLocaleString("pt-BR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
-                      : r.registeredAt || "—"}
-                  </td>
-                  <td
-                    className="col-low"
-                    style={{
-                      fontFamily: "monospace",
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: "#1a3a6b",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {r.regNumber}
-                  </td>
-                  <td className="sticky-actions">
-                    <RegActions reg={r} {...actionProps} resending={resendingId === r.id} />
-                  </td>
+            {groups ? groups.map((g) => (
+              <tbody key={String(g.key)}>
+                <tr className="reg-group-row">
+                  <td>{groupCheck(g)}</td>
+                  <th scope="colgroup" colSpan={COLS - 1}>
+                    <span className="reg-group-name">{groupLabel(g)}</span>
+                    {groupSummary(g)}
+                  </th>
                 </tr>
-              ))}
+                {g.regs.map(renderRow)}
+              </tbody>
+            )) : (
+            <tbody>
+              {filtered.map(renderRow)}
             </tbody>
+            )}
           </table>
         </div>
       </div>
